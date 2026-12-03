@@ -43,7 +43,7 @@
     kind: 't', id: 't:' + t.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') + '#' + t.section,
     name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [], links: t.links || [],
     cat: t.cat, section: t.section, sub: t.sub || '', pick: !!t.pick, starred: !!t.starred, mine: !!t.mine, ord: i,
-    alt: t.alt || [], oss: !!t.oss, stars: t.stars, kw: t.kw || [],
+    alt: t.alt || [], oss: !!t.oss, via: t.via, stars: t.stars, kw: t.kw || [],
     // open source do OpenAlternative: dá pra usar sem conta (ou hospedar), leva o mesmo empurrão de "No Sign-Up"
     score: (t.mine ? 60 : 0) + (t.pick ? 30 : 0) + (t.starred ? 20 : 0) + (t.oss ? 5 : accountPenalty(t.tags || [])),
   }));
@@ -351,7 +351,7 @@
           <dt>${t('d.sec')}</dt><dd><button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button>${x.sub ? ` › <button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}" data-sub="${esc(x.sub)}">${esc(x.sub)}</button>` : ''}</dd>
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(' · ')}</dd>` : ''}
           ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(' · ')}</dd>` : ''}
-          ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes')}${x.stars ? ` · ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
+          ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? ` · ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
           ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(esc).join(' · ')}</dd>` : ''}</dl>
         ${actions}
         ${x.links.length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${x.links.map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}

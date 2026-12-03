@@ -1,13 +1,13 @@
 ---
 name: repo-scout
-description: Use sempre que o usuário precisar achar, escolher ou avaliar um repo/lib/ferramenta open source pra um projeto, ex. "que repo eu uso pra X", "tem algo pronto pra Y", "qual lib pra isso", "procura uma ferramenta pra Z", "quero construir X, o que eu aproveito?", "alternativas a org/repo", "tem uma skill do Claude pra X?", ou antes de sugerir qualquer ferramenta externa de memória. Também pra ferramentas que não são repo (site, app, extensão, serviço online): "qual ferramenta uso pra X", "tem um site que faça Y", "app grátis pra Z". Também pra ideias: "me dá ideias de projeto/app", "o que dá pra construir com X", "/repo-scout ideias". Cruza o site toolbox (~12k ferramentas curadas do FMHY + ~6k repos trending) com a GitHub Search API ao vivo.
+description: Use sempre que o usuário precisar achar, escolher ou avaliar um repo/lib/ferramenta open source pra um projeto, ex. "que repo eu uso pra X", "tem algo pronto pra Y", "qual lib pra isso", "procura uma ferramenta pra Z", "quero construir X, o que eu aproveito?", "alternativas a org/repo", "tem uma skill do Claude pra X?", ou antes de sugerir qualquer ferramenta externa de memória. Também pra ferramentas que não são repo (site, app, extensão, serviço online): "qual ferramenta uso pra X", "tem um site que faça Y", "app grátis pra Z". Também pra ideias: "me dá ideias de projeto/app", "o que dá pra construir com X", "/repo-scout ideias". Cruza o site toolbox (~13k ferramentas curadas do FMHY, OpenAlternative e awesome-selfhosted + ~6k repos trending) com a GitHub Search API ao vivo e com os downloads do PyPI/npm.
 ---
 
 # Repo Scout
 
 O compilado [ravena's toolbox](https://helena.schwantes.com.br/toolbox/) tem ~6k repos que passaram pelo GitHub Trending (Python e JavaScript, 2023 em diante), com categoria (inclui **Claude Skills**), rating (High/Medium/Low), estrelas, último commit, licença e repos parecidos pré-calculados. Esta skill cruza essa curadoria com o GitHub ao vivo pra achar repos que **contribuem diretamente** pra um projeto: coisa que o usuário instala e usa, ou estuda pra construir o dele.
 
-O mesmo site tem também **~12k ferramentas** (sites, apps, extensões, serviços online) importadas das páginas de ferramentas do [FMHY](https://github.com/fmhy/edit), sem as seções de pirataria de mídia e de contorno de paywall/captcha (jailbreaks e prompts, pesos de modelos, roleplay, temp mail e proxies entram). Cada uma tem categoria do site (AI, Developer, Game dev, Business, Internet & Search, Privacy & Security, Files & PDF, Text & Writing, Image & Design, Video, Audio, Social Media, System, Linux & macOS, Mobile, Learning, Useful Sites), seção do FMHY, ⭐ (favorita dos editores do FMHY), ✔ pick (curadoria própria, de `curated/ferramentas.md`) e "eu uso" (`mine`, o que a usuária já usa nos projetos dela, de `curated/i-use.json`; vem primeiro no ranking). Também entram ~870 alternativas open source do [OpenAlternative](https://openalternative.co) (seção "Open-source alternatives" dentro de cada categoria, com `alt`: os apps pagos que elas substituem, e `oss: true`); pra "alternativa grátis/open source ao X", busque `--tools "X"`, porque o nome do app pago entra na busca. Há uma categoria **Business** (CRM, ERP, RH, notas fiscais, formulários). **Game dev** junta engines, assets, sprites, mapas e material pra aprender a fazer jogos.
+O mesmo site tem também **~12k ferramentas** (sites, apps, extensões, serviços online) importadas das páginas de ferramentas do [FMHY](https://github.com/fmhy/edit), sem as seções de pirataria de mídia e de contorno de paywall/captcha (jailbreaks e prompts, pesos de modelos, roleplay, temp mail e proxies entram). Cada uma tem categoria do site (AI, Developer, Game dev, Business, Internet & Search, Privacy & Security, Files & PDF, Text & Writing, Image & Design, Video, Audio, Social Media, System, Linux & macOS, Mobile, Learning, Useful Sites), seção do FMHY, ⭐ (favorita dos editores do FMHY), ✔ pick (curadoria própria, de `curated/ferramentas.md`) e "eu uso" (`mine`, o que a usuária já usa nos projetos dela, de `curated/i-use.json`; vem primeiro no ranking). Também entram ~870 alternativas open source do [OpenAlternative](https://openalternative.co) (seção "Open-source alternatives" dentro de cada categoria, com `alt`: os apps pagos que elas substituem, e `oss: true`); pra "alternativa grátis/open source ao X", busque `--tools "X"`, porque o nome do app pago entra na busca. E ~960 softwares pra hospedar no próprio servidor, do [awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted-data) (seção "Self-hosted"; as tags trazem licença e plataforma, ex. `AGPL-3.0`, `Docker`); ferramentas do FMHY que também estão lá ganham o selo de open source. Há uma categoria **Business** (CRM, ERP, RH, notas fiscais, formulários). **Game dev** junta engines, assets, sprites, mapas e material pra aprender a fazer jogos.
 
 **Regra: nunca recomendar repo, lib ou ferramenta de memória. Toda recomendação sai de uma rodada do `scout.py`.**
 
@@ -39,8 +39,9 @@ python <pasta-da-skill>/scout.py --local "<kw1|kw2>" --cat "Claude Skills"
 - `--similar owner/repo`: os 5 repos mais parecidos (embeddings do compilado, só não arquivados). Combina com `--local`/`--gh`.
 - `--tools`: regex por palavra-chave contra nome, descrição, tags e seção das ferramentas do site. Mesmas regras do `--local`. Combina com tudo.
 - `--tcat`: filtra as ferramentas por categoria do site (parte do nome basta: `"Privacy"`, `"Image"`). Atenção: geradores de IA (imagem, vídeo, voz, música) ficam em `"AI"`, não em `"Image"`/`"Audio"`. Pra quem faz jogo (engine, sprite, tileset, asset de jogo), use `"Game dev"`.
-- Saída das ferramentas: `ferramentas[]` com `name, url, desc, tags, onde (categoria › seção › subseção), alt, oss, mine, pick, starred, hits, links` (GitHub e espelhos). Não tem sinal fresco: é a curadoria do FMHY, atualizada a cada 15 dias.
-- Saída JSON: `avisos` + `repos[]` com `name, fonte (ambos|compilado|candidato|github), rating, category, hits, stars, pushed, license, flags, desc, url`.
+- `--downloads N` (padrão 12, `0` desliga): pros N primeiros repos, acha o pacote no PyPI/npm cujo registro aponta pra aquele repo e traz os downloads do último mês. Leva uns segundos a mais.
+- Saída das ferramentas: `ferramentas[]` com `name, url, desc, tags, onde (categoria › seção › subseção), alt, oss (false, ou a fonte: "OpenAlternative" / "awesome-selfhosted"), mine, pick, starred, hits, links` (GitHub e espelhos). Não tem sinal fresco: é a curadoria das fontes, atualizada a cada 15 dias.
+- Saída JSON: `avisos` + `repos[]` com `name, fonte (ambos|compilado|candidato|github), rating, category, lang, hits, stars, pushed, license, flags, desc, url` e, nos N primeiros, `pacote` (`{eco: pypi|npm, nome, downloads_mes}` ou `null`).
 - Se `avisos` vier com erro, mostra pro usuário. `hits` = quantas palavras-chave bateram no compilado: hits 1 em termo genérico costuma ser ruído.
 
 ## Modo projeto
@@ -50,14 +51,17 @@ python <pasta-da-skill>/scout.py --local "<kw1|kw2>" --cat "Claude Skills"
 3. **Julgar** cada resultado, lendo `desc`:
    - Descarta o que não serve pra peça (ruído de palavra-chave).
    - Classifica o papel: **Dependência** (instala e usa), **Referência** (estuda a arquitetura) ou **Concorrente** (produto pronto, serve pra achar o diferencial). Prefere dependências.
+   - **Downloads** separam a lib que o mercado usa da que só tem estrelas: entre duas opções parecidas pra Dependência, a com muito mais `downloads_mes` costuma ser a aposta mais segura (mais exemplos, mais respostas prontas). `pacote: null` não desqualifica: muita coisa se instala por git, Docker ou binário; só diz como instala.
    - Flags: "pode estar abandonado" e "copyleft" não desqualificam sozinhos, mas avisa; copyleft nunca como dependência sem dizer.
    - **Curadoria primeiro**: repo `ambos`/`compilado` relevante e sem flag entra. Repo só `github` entra quando cobre peça que o compilado não cobre ou é claramente melhor; diz isso.
    - Se dúvida sobre um repo decisivo, lê o README: `gh api repos/<org/repo>/readme -H "Accept: application/vnd.github.raw" | head -c 3000`.
 4. **Output**: uma tabela, agrupada por peça, top 1 a 3 por peça:
 
-| Peça | Repo | Papel | Fonte | Licença | Último push | Por que serve |
-|---|---|---|---|---|---|---|
-| transcrição | `org/repo` | Dependência | ✅ ambos | MIT | há 2 dias | [1 frase específica pro projeto] |
+| Peça | Repo | Papel | Fonte | Licença | Último push | Downloads/mês | Por que serve |
+|---|---|---|---|---|---|---|---|
+| transcrição | `org/repo` | Dependência | ✅ ambos | MIT | há 2 dias | 22M (PyPI `pacote`) | [1 frase específica pro projeto] |
+
+Downloads: arredonda (22M, 1,1k); sem pacote, escreve "—".
 
 Fonte: ✅ ambos · 🗂️ compilado · 🧪 candidato · 🔍 github.
 
@@ -66,7 +70,7 @@ Fecha com: qual instalar primeiro e por quê (1 a 2 frases), e a "versão 2h" (i
 ## Modo ferramenta
 
 1. `scout.py --tools "<kw1|kw2|kw3>"` (+ `--tcat` se a categoria for óbvia). Se precisar de código também, emenda `--local`/`--gh` na mesma chamada.
-2. **Julgar** lendo `desc` e `tags`: descarta ruído de palavra-chave. Ordem de preferência: ✔ pick, depois ⭐, depois o resto. Tags como `Sign-Up`, `No Sign-Up`, `Unlimited`, `10 Daily`, `Self-Hosted` dizem custo e limite: repete as que importam pro pedido.
+2. **Julgar** lendo `desc` e `tags`: descarta ruído de palavra-chave. Ordem de preferência: ✔ pick, depois ⭐, depois o resto. Tags como `Sign-Up`, `No Sign-Up`, `Unlimited`, `10 Daily`, `Self-Hosted` dizem custo e limite: repete as que importam pro pedido. Se o usuário quer hospedar no próprio servidor ou não depender de serviço de terceiros, prefere a seção "Self-hosted" e avisa quando a tag diz `Depends on a third-party service`.
 3. Tabela, top 3 a 6: Ferramenta | Onde no site | ✔/⭐ | Limites (tags) | Por que serve (1 frase).
 4. Fecha recomendando uma, com o porquê. Avisa se a escolhida exige cadastro, tem limite diário ou se o uso comercial não está claro.
 5. Pedidos de OSINT sobre pessoas: mostra as ferramentas e lembra que dados pessoais são protegidos (LGPD/GDPR) mesmo quando públicos; não monta dossiê de pessoa privada.

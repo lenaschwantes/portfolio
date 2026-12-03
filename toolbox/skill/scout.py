@@ -7,6 +7,7 @@ Saída (stdout, JSON): {"avisos": [...], "repos": [{name, fonte, rating, categor
 Arquivados e repos que não existem mais saem da lista. Nomes renomeados viram o nome canônico.
 """
 import argparse
+import concurrent.futures as cf
 import datetime as dt
 import json
 import os
@@ -15,6 +16,10 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 SITE = "https://helena.schwantes.com.br/toolbox/"  # os mesmos dados que o site usa
@@ -28,7 +33,9 @@ CACHE_MAX_AGE = 7 * 86400  # ponytail: rebaixa o compilado 1x por semana; o pipe
 CANDIDATOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidatos.json")  # opcional, pessoal
 RATING = {"High": 0, "Medium": 1, "Low": 2}
 COPYLEFT = re.compile(r"gpl|-sa\b", re.I)  # GPL, AGPL, LGPL e Creative Commons share-alike (CC-BY-SA)
-GH_FIELDS = "fullName,description,stargazersCount,pushedAt,license,url,isArchived"
+GH_FIELDS = "fullName,description,stargazersCount,pushedAt,license,url,isArchived,language"
+UA = {"User-Agent": "repo-scout (+https://helena.schwantes.com.br/toolbox/)"}
+GH_REPO = re.compile(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?=[/#?\s\"']|$)", re.I)
 
 
 def gh(*args):
@@ -125,7 +132,7 @@ def search_tools(tools, pattern, top, cat=None):
             scored.append((-hits, not t.get("mine"), not t.get("pick"), not t.get("starred"), i, {
                 "name": t["name"], "url": t["url"], "desc": t.get("desc"), "tags": t.get("tags") or [],
                 "onde": " › ".join(x for x in (t.get("cat"), t.get("section"), t.get("sub")) if x),
-                "alt": t.get("alt") or [], "oss": bool(t.get("oss")), "mine": bool(t.get("mine")), "pick": bool(t.get("pick")), "starred": bool(t.get("starred")), "hits": hits,
+                "alt": t.get("alt") or [], "oss": t.get("via") or bool(t.get("oss")), "mine": bool(t.get("mine")), "pick": bool(t.get("pick")), "starred": bool(t.get("starred")), "hits": hits,
                 "links": [l["url"] for l in t.get("links") or [] if re.match(r"(?i)github|mirror", l["label"])],
             }))
     scored.sort(key=lambda s: s[:5])
@@ -172,6 +179,84 @@ def fresh_signal(names, avisos):
     return {names[i]: data.get(f"r{i}") for i in range(len(names))}
 
 
+def http_json(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=8) as r:
+        return json.load(r)
+
+
+_pypistats_lock, _pypistats_last = threading.Lock(), [0.0]
+
+
+def pypistats(pkg, get):
+    """pypistats.org devolve 429 com chamadas em paralelo: uma por vez, 1s de intervalo, 1 nova tentativa."""
+    url = f"https://pypistats.org/api/packages/{urllib.parse.quote(pkg.lower())}/recent"
+    with _pypistats_lock:
+        for tentativa in range(2):
+            time.sleep(max(0.0, _pypistats_last[0] + 1.0 - time.monotonic()))
+            _pypistats_last[0] = time.monotonic()
+            try:
+                return get(url)["data"]["last_month"]
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or tentativa:
+                    raise
+                time.sleep(3)
+
+
+def gh_repos_in(*vals):
+    """owner/repo (minúsculo) de toda URL do GitHub achada nos valores (strings, listas, dicts)."""
+    out = set()
+    for v in vals:
+        for s in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else [v]):
+            if isinstance(s, str):
+                out |= {f"{m[1]}/{m[2]}".lower() for m in GH_REPO.finditer(s)}
+    return out
+
+
+def package_candidates(name, lang):
+    """Nomes prováveis de pacote. Só chute: quem decide é o registro apontar de volta pro repo."""
+    owner, _, repo = name.partition("/")
+    base = re.sub(r"(?i)[.-]?(js|py)$", "", repo) or repo  # next.js -> next, foo-py -> foo
+    pypi = list(dict.fromkeys([repo, f"{owner}-{repo}", base]))
+    npm = list(dict.fromkeys(x.lower() for x in [repo, base, f"@{owner}/{repo}"]))
+    lang = (lang or "").lower()
+    return [("pypi", n) for n in pypi if lang not in ("javascript", "typescript")] + \
+           [("npm", n) for n in npm if lang != "python"]
+
+
+def find_package(name, lang, get=http_json):
+    """Pacote no PyPI/npm cujo registro aponta pra este repo, com downloads do último mês.
+    Vários batem (ex. forks republicados)? fica o mais baixado. Nenhum: None."""
+    alvo = name.lower()
+    best = None
+    for eco, pkg in package_candidates(name, lang):
+        try:
+            if eco == "pypi":
+                info = get(f"https://pypi.org/pypi/{urllib.parse.quote(pkg)}/json")["info"]
+                if alvo not in gh_repos_in(info.get("project_urls") or {}, info.get("home_page"), info.get("download_url")):
+                    continue
+                n = pypistats(pkg, get)
+            else:
+                meta = get(f"https://registry.npmjs.org/{urllib.parse.quote(pkg, safe='@/')}/latest")
+                if alvo not in gh_repos_in(meta.get("repository"), meta.get("homepage"), meta.get("bugs")):
+                    continue
+                n = get(f"https://api.npmjs.org/downloads/point/last-month/{urllib.parse.quote(pkg, safe='@/')}")["downloads"]
+        except Exception:  # 404 (nome não existe), timeout, rate limit: só não conta
+            continue
+        if best is None or n > best["downloads_mes"]:
+            best = {"eco": eco, "nome": pkg, "downloads_mes": n}
+    return best
+
+
+def add_downloads(repos, n, avisos):
+    """Downloads/mês dos n primeiros repos, em paralelo. Sinal de "usado como dependência de verdade"."""
+    alvo = repos[:n]
+    with cf.ThreadPoolExecutor(8) as ex:
+        for r, pkg in zip(alvo, ex.map(lambda r: find_package(r["name"], r.get("lang")), alvo)):
+            r["pacote"] = pkg
+    if alvo and not any(r["pacote"] for r in alvo):
+        avisos.append("nenhum pacote PyPI/npm encontrado pros repos (ou sem rede pros registros)")
+
+
 def flags_for(r, since):
     f = []
     if r["pushed"] and r["pushed"][:10] < since:
@@ -197,7 +282,7 @@ def merge(local, remote):
             "fonte": "candidato" if r.get("status") == "candidato" else "compilado",
             "rating": r.get("rating"), "category": r.get("category"), "desc": r.get("desc"),
             "stars": live["stargazerCount"], "pushed": live["pushedAt"],
-            "license": (live.get("licenseInfo") or {}).get("spdxId"), "hits": r.get("hits"),
+            "license": (live.get("licenseInfo") or {}).get("spdxId"), "hits": r.get("hits"), "lang": r.get("lang"),
         }
     for r in remote:
         if r.get("isArchived"):
@@ -211,6 +296,7 @@ def merge(local, remote):
             "name": r["fullName"], "url": r["url"], "fonte": "github", "rating": None, "category": None,
             "desc": r.get("description"), "stars": r["stargazersCount"], "pushed": r["pushedAt"],
             "license": ((r.get("license") or {}).get("key") or "").upper() or None, "hits": None,
+            "lang": r.get("language"),
         }
     return list(out.values())
 
@@ -225,6 +311,8 @@ def main():
     ap.add_argument("--tools", default="", help='regex por palavra-chave nas ~11k ferramentas do site (FMHY), ex. "tts|text to speech"')
     ap.add_argument("--tcat", help='filtra ferramentas por categoria do site, ex. "AI", "Video", "Privacy"')
     ap.add_argument("--top", type=int, default=12)
+    ap.add_argument("--downloads", type=int, default=12, metavar="N",
+                    help="busca pacote PyPI/npm e downloads/mês dos N primeiros repos (0 desliga)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -262,6 +350,8 @@ def main():
     repos.sort(key=lambda r: (order[r["fonte"]], -(r["hits"] or 0), bool(r["flags"]), -r["stars"]))
     if not any(r["fonte"] != "github" for r in repos):
         avisos.append("nada no compilado, só GitHub ao vivo")
+    if a.downloads:
+        add_downloads(repos, a.downloads, avisos)
 
     sys.stdout.reconfigure(encoding="utf-8")
     out = {"avisos": avisos, "repos": repos}
@@ -315,6 +405,27 @@ def selftest():
     assert flags_for(m["n/new"], "2025-10-01") == ["pode estar abandonado", "copyleft (AGPL-3.0)"]
     assert flags_for(m["modelscope/FunClip"], "2025-10-01") == []
     assert flags_for({"pushed": "2026-09-01", "license": "CC-BY-SA-4.0"}, "2025-10-01") == ["copyleft (CC-BY-SA-4.0)"]
+
+    assert gh_repos_in({"Source": "https://github.com/OpenAI/Whisper.git"}, ["git+https://github.com/a/b/issues"], None) == {"openai/whisper", "a/b"}
+    assert ("npm", "next") in package_candidates("vercel/next.js", "JavaScript")
+    assert all(e == "pypi" for e, _ in package_candidates("openai/whisper", "Python"))
+    fake = {  # registro de mentira: "whisper" no PyPI é outro projeto; um fork republicou o pacote oficial
+        "https://pypi.org/pypi/whisper/json": {"info": {"project_urls": {"Homepage": "https://github.com/graphite-project/whisper"}}},
+        "https://pypi.org/pypi/openai-whisper/json": {"info": {"project_urls": {"Source": "https://github.com/openai/whisper"}}},
+        "https://pypistats.org/api/packages/openai-whisper/recent": {"data": {"last_month": 6000}},
+        "https://registry.npmjs.org/next/latest": {"repository": {"url": "git+https://github.com/vercel/next.js.git"}},
+        "https://api.npmjs.org/downloads/point/last-month/next": {"downloads": 9000},
+        "https://registry.npmjs.org/@vercel/next.js/latest": {"repository": "https://github.com/vercel/next.js"},
+        "https://api.npmjs.org/downloads/point/last-month/@vercel/next.js": {"downloads": 3},
+    }
+
+    def get(url):
+        if url not in fake:
+            raise OSError("404")
+        return fake[url]
+    assert find_package("openai/whisper", "Python", get) == {"eco": "pypi", "nome": "openai-whisper", "downloads_mes": 6000}
+    assert find_package("vercel/next.js", "JavaScript", get) == {"eco": "npm", "nome": "next", "downloads_mes": 9000}  # mais baixado vence
+    assert find_package("x/nada", None, get) is None
     print("selftest ok")
 
 
