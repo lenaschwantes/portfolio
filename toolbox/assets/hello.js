@@ -1,4 +1,4 @@
-// toolbox — "oi" da ravena: card no canto com um avatar pixel art que fala sobre o site.
+// toolbox — "oi" da Helena: card no canto com um avatar pixel art que fala sobre o site.
 // Abre sozinho só na primeira visita (lembrado no navegador); depois fica um botão com o rosto para reabrir.
 // Sem scrim e sem roubar o foco quando abre sozinho; o leitor de tela recebe cada fala inteira, não letra a letra.
 (() => {
@@ -9,7 +9,7 @@
   const markSeen = () => { try { localStorage.setItem(KEY, '1'); } catch {} };
 
   // ── avatar: sprite sheet com 4 frames (idle, blink, talk, idle-alt) ──
-  // imagem gerada no Gemini a partir de referência da ravena (2000×500, 4 frames de 500×500)
+  // imagem gerada no Gemini a partir de referência da Helena (2000×500, 4 frames de 500×500)
   const avatar = () => `<div class="px-wrap" aria-hidden="true"><div class="px-me" data-f="idle"></div></div>`;
 
   const lines = () => [
