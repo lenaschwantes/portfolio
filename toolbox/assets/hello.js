@@ -10,7 +10,6 @@
 
   // ── avatar: sprite sheet com 4 frames (idle, blink, talk, idle-alt) ──
   // imagem gerada no Gemini a partir de referência da ravena (2000×500, 4 frames de 500×500)
-  const FRAME_X = { idle: '0', blink: '33.333%', talk: '66.667%' };
   const avatar = () => `<div class="px-me" data-f="idle" aria-hidden="true"></div>`;
 
   const lines = () => [
@@ -45,7 +44,7 @@
 
   const q = s => card.querySelector(s);
   const face = q('.px-me'), txt = q('.hello-txt'), next = q('.hello-next'), skip = q('.hello-skip'), skill = q('.hello-skill');
-  const setFace = f => { face.dataset.f = f; face.style.backgroundPosition = `-${FRAME_X[f]} 0`; };
+  const setFace = f => { face.dataset.f = f; };
 
   // ── som: blip sutil tipo Animal Crossing a cada ~4 letras ──
   let audioCtx;

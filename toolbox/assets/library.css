@@ -326,7 +326,9 @@
 .hello[hidden],.hello-btn[hidden],.hello [hidden]{display:none}
 @keyframes hello-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .hello-av{align-self:start;background:var(--field);border:2px solid var(--fg);padding:6px}
-.px-me{display:block;width:100%;aspect-ratio:1;background:url(ravena-sprite.png) no-repeat 0 0/400% 100%;image-rendering:pixelated}
+.px-me{display:block;width:100%;aspect-ratio:1;background:url(ravena-sprite.png) no-repeat 0 0/400% 100%;image-rendering:pixelated;will-change:background-position}
+.px-me[data-f="blink"]{background-position:-33.333% 0}
+.px-me[data-f="talk"]{background-position:-66.667% 0}
 .hello-main{min-width:0}
 .hello-say{display:grid;margin:2px 30px 10px 0;font:15px/1.5 var(--mono);cursor:pointer}
 .hello-say>span{grid-area:1/1}
