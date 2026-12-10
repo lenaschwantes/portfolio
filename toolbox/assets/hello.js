@@ -13,7 +13,7 @@
   const avatar = () => `<div class="px-me" data-f="idle" aria-hidden="true"></div>`;
 
   const lines = () => [
-    t('hello.1', { t: num(window.TOOLS?.length || window.TOOLS_META?.count || 0), r: num(window.REPOS?.length || window.TOOLS_META?.repos || 0) }),
+    t('hello.1', { t: num(TOOLS_META.count || 0), r: num(TOOLS_META.repos || 0) }),
     t('hello.2'), t('hello.3'), t('hello.4'),
   ];
 
