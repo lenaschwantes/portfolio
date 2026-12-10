@@ -244,6 +244,22 @@
 .rel .r-desc{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
 .hint-line{font-size:13px;color:var(--muted);margin-top:8px}
 
+/* ── tooltips ⓘ ── */
+.tip-wrap{white-space:nowrap}
+.tip-i{display:inline-block;cursor:help;font-style:normal;font-size:11px;color:var(--muted);margin-left:3px;position:relative;vertical-align:middle;line-height:1}
+.tip-i::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:normal;width:max-content;max-width:240px;padding:6px 10px;border-radius:6px;font:12px/1.4 var(--mono);background:var(--fg);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s;z-index:90}
+.tip-i:hover::after,.tip-i:focus::after{opacity:1}
+[data-tip].stamp{position:relative;cursor:help}
+[data-tip].stamp::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:normal;width:max-content;max-width:200px;padding:6px 10px;border-radius:6px;font:12px/1.4 var(--mono);background:var(--fg);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s;z-index:90}
+[data-tip].stamp:hover::after{opacity:1}
+
+/* ── clone details ── */
+.clone-details{margin-top:12px}
+.clone-details summary{cursor:pointer;font:13px/1.4 var(--mono);color:var(--muted);padding:8px 0;list-style:none}
+.clone-details summary::-webkit-details-marker{display:none}
+.clone-details summary::before{content:'▸ ';font-size:11px}
+.clone-details[open] summary::before{content:'▾ '}
+
 /* ── responsivo ── */
 @media (max-width:1100px){
   /* minmax(0,1fr): o TOOLBOX gigante (sem quebra) não pode alargar a coluna além da tela */
@@ -303,3 +319,32 @@
   .interlude{padding:var(--s5) var(--s3)}
   .il-list button{grid-template-columns:32px 1fr auto;gap:var(--s2)}
 }
+
+/* ── oi da ravena: card no canto com avatar pixel art (assets/hello.js) ── */
+.hello{position:fixed;right:16px;bottom:16px;z-index:55;width:min(440px,calc(100% - 32px));display:grid;grid-template-columns:88px 1fr;gap:14px;
+  padding:14px 14px 12px;background:var(--card);color:var(--fg);border:2px solid var(--fg);box-shadow:6px 6px 0 var(--me);animation:hello-in .32s steps(4,end)}
+.hello[hidden],.hello-btn[hidden],.hello [hidden]{display:none}
+@keyframes hello-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.hello-av{align-self:start;background:var(--field);border:2px solid var(--fg);padding:6px}
+.px-me{display:block;width:100%;aspect-ratio:1;background:url(ravena-sprite.png) no-repeat 0 0/400% 100%;image-rendering:pixelated}
+.hello-main{min-width:0}
+.hello-say{display:grid;margin:2px 30px 10px 0;font:15px/1.5 var(--mono);cursor:pointer}
+.hello-say>span{grid-area:1/1}
+.hello-ghost{visibility:hidden}
+.hello-caret{display:inline-block;width:.55em;height:1em;margin-left:2px;vertical-align:-2px;background:var(--me);animation:hello-caret 1s steps(1) infinite}
+.hello.typing .hello-caret{animation:none}
+@keyframes hello-caret{50%{opacity:0}}
+.hello-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hello-foot .spacer{flex:1}
+.hello-step{font-size:12px;color:var(--muted)}
+.hello .btn{min-height:36px;padding:0 12px;font-size:13px}
+.hello-x{position:absolute;top:4px;right:4px;width:32px;height:32px;font-size:20px}
+.hello-btn{position:fixed;right:16px;bottom:16px;z-index:55;width:56px;height:56px;padding:6px;background:var(--field);
+  border:2px solid var(--fg);box-shadow:4px 4px 0 var(--me);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.hello-btn:hover,.hello-btn:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--me)}
+@media (max-width:560px){
+  .hello{left:12px;right:12px;bottom:12px;width:auto;grid-template-columns:60px 1fr;gap:10px;padding:12px 10px 10px}
+  .hello-say{font-size:14px}
+  .hello-btn{right:12px;bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){.hello{animation:none}.hello-caret{animation:none}}

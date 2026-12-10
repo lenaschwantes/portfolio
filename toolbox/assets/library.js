@@ -24,6 +24,9 @@
   const fmtK = n => n == null ? '—' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
   const ago = d => { const n = ageDays(d); return n === Infinity ? '—' : n < 1 ? t('ago.today') : n < 30 ? t('ago.d', { n }) : n < 365 ? t('ago.mo', { n: Math.floor(n / 30) }) : t('ago.y', { n: (n / 365).toFixed(1) }); };
   const health = r => r.archived ? ['', t('h.archived')] : ageDays(r.pushed) <= 90 ? ['ok', t('h.active')] : ageDays(r.pushed) <= 365 ? ['warn', t('h.slowing')] : ['', t('h.inactive')];
+  let tipId = 0;
+  const tip = (text, key) => { const id = 'tip-' + (++tipId); return `<span class="tip-wrap">${text}<i class="tip-i" tabindex="0" role="img" aria-label="${esc(t(key))}" data-tip="${esc(t(key))}">ⓘ</i></span>`; };
+  const licTipKey = lic => COMMERCIAL.has(lic) ? 'tip.licFree' : /GPL|-SA/i.test(lic) ? 'tip.licCopy' : '';
 
   // ── cadastro: quem exige conta nova perde prioridade; conta de outro serviço (Google, Meta…) não conta ──
   const LINKED = /google|meta|facebook|discord|github|microsoft|apple|telegram|steam|reddit|twitter|\bx for\b/i;
@@ -142,7 +145,7 @@
     if (x.kind === 't') {
       return `<article class="card t${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
         <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${t('card.tool')} · ${esc(x.sub || secName(x.section))}</span>${saveBtn(x)}</div>
-        ${x.pick ? `<span class="stamp">${pickT()}</span>` : ''}
+        ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         <p class="c-desc">${hl(x.desc)}</p>
         <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.alt.length ? `<span class="alt">${t('card.alt', { x: x.alt.slice(0, 2).map(hl).join(', ') })}</span>` : ''}${x.tags.slice(0, x.alt.length ? 1 : 2).map(t => `<span>${hl(t)}</span>`).join('')}</div>
@@ -154,7 +157,7 @@
       <div class="c-top">${avatar(x.name, 28)}<span class="c-kind kind r">${t('card.repo')} · ${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)} · ${esc(secName(x.section))}</span>${saveBtn(x)}</div>
       <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener"><span style="color:var(--muted);font-weight:400">${hl(owner)}/</span>${hl(repo)}</a></h3>
       <p class="c-desc">${hl(x.desc || t('card.noDesc'))}</p>
-      <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}<span>★ ${fmtK(x.stars)}</span><span>${t('card.days', { n: x.days })}</span><span>${esc(x.license || t('card.noLic'))}</span><span><i class="dot ${h}"></i>${hlabel}</span></div>
+      <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}<span>${tip('★ ' + fmtK(x.stars), 'tip.stars')}</span><span>${tip(t('card.days', { n: x.days }), 'tip.trending')}</span><span>${esc(x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license || t('card.noLic'))}</span><span><i class="dot ${h}"></i>${hlabel}</span></div>
       <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
     </article>`;
   }
@@ -358,17 +361,20 @@
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub || secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
     }
     const [h, hlabel] = health(x), clone = `git clone ${x.url}.git`;
+    const licDisplay = x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license;
+    const licExtra = x.license && x.license !== 'NOASSERTION' ? (COMMERCIAL.has(x.license) ? ` · ${t('d.commercial')}` : /GPL|-SA/i.test(x.license) ? ` · ${t('d.copyleft')}` : '') : '';
+    const lKey = licTipKey(x.license || '');
     return `<span class="d-kind">${t('card.repo')} · ${esc(secName(x.section))}</span>
       <div class="d-title">${avatar(x.name, 44)}<h2>${esc(x.name)}</h2></div>
       <p class="d-desc">${esc(x.desc || t('card.noDesc'))}</p>
       <dl class="d-facts">${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}<dt>${t('d.status')}</dt><dd><i class="dot ${h}"></i>${hlabel}${x.pushed ? ` · ${t('d.lastCommit', { x: ago(x.pushed) })}` : ''}</dd>
-        <dt>${t('d.stars')}</dt><dd>${x.stars != null ? num(x.stars) : '—'}</dd>
-        <dt>${t('d.trending')}</dt><dd>${t('d.daysSince', { n: x.days })}${x.last_seen ? ` · ${t('d.lastOn', { x: x.last_seen })}` : ''}</dd>
+        <dt>${t('d.stars')}</dt><dd>${tip(x.stars != null ? num(x.stars) : '—', 'tip.stars')}</dd>
+        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? ` · ${t('d.lastOn', { x: x.last_seen })}` : ''), 'tip.trending')}</dd>
         <dt>${t('d.lang')}</dt><dd>${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)}</dd>
-        <dt>${t('d.lic')}</dt><dd>${x.license ? esc(x.license) + (COMMERCIAL.has(x.license) ? ` · ${t('d.commercial')}` : /GPL|-SA/i.test(x.license) ? ` · ${t('d.copyleft')}` : '') : t('d.noLic')}</dd>
+        <dt>${t('d.lic')}</dt><dd>${licDisplay ? (lKey ? tip(esc(licDisplay) + licExtra, lKey) : esc(licDisplay) + licExtra) : t('d.noLic')}</dd>
         <dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}" data-type="repos" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button></dd></dl>
       ${actions}
-      <div class="d-h">${t('d.use')}</div><div class="code"><code>${esc(clone)}</code><button data-copy="${esc(clone)}">${t('d.copyCmd')}</button></div>
+      <details class="clone-details"><summary>${t('d.clone')}</summary><div class="code"><code>${esc(clone)}</code><button data-copy="${esc(clone)}">${t('d.copyCmd')}</button></div></details>
       ${x.section === 'Claude Skills' ? `<p class="hint-line">${t('d.skill')}</p>` : ''}
       <div class="d-h">${t('d.similar')}</div><ul class="rel" id="similar"><li class="hint-line">${t('d.loading')}</li></ul>`;
   }
