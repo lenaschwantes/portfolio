@@ -62,9 +62,9 @@
   }
 
   // ── fala: duas letras a cada 30 ms; a boca abre e fecha enquanto digita ──
-  let step = 0, typing = null, mouth = null, blinkT = null;
+  let step = 0, typing = null, blinkT = null;
   function stopTyping() {
-    clearInterval(typing); clearInterval(mouth); typing = mouth = null;
+    clearInterval(typing); typing = null;
     card.classList.remove('typing'); setFace('idle');
   }
   function say(n) {
@@ -80,8 +80,8 @@
     let k = 0;
     txt.textContent = '';
     card.classList.add('typing');
+    setFace('talk');
     typing = setInterval(() => { k += 2; txt.textContent = text.slice(0, k); if (k % 4 === 0) blip(); if (k >= text.length) stopTyping(); }, 30);
-    mouth = setInterval(() => setFace(face.dataset.f === 'talk' ? 'idle' : 'talk'), 140);
   }
   const finishLine = () => { if (typing) { stopTyping(); txt.textContent = lines()[step]; return true; } return false; };
   function blinkLoop() {
