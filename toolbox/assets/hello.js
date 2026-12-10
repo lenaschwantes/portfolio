@@ -10,7 +10,7 @@
 
   // ── avatar: sprite sheet com 4 frames (idle, blink, talk, idle-alt) ──
   // imagem gerada no Gemini a partir de referência da ravena (2000×500, 4 frames de 500×500)
-  const avatar = () => `<div class="px-me" data-f="idle" aria-hidden="true"></div>`;
+  const avatar = () => `<div class="px-wrap" aria-hidden="true"><div class="px-me" data-f="idle"></div></div>`;
 
   const lines = () => [
     t('hello.1', { t: num(TOOLS_META.count || 0), r: num(TOOLS_META.repos || 0) }),
