@@ -1,4 +1,5 @@
 // toolbox — utilidades comuns: escape, toast, cópia, ícones, scroll suave e transição entre páginas
+if (window.top !== window.self) { document.documentElement.textContent = ''; window.top.location = window.self.location; }
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
