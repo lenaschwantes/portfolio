@@ -2,7 +2,7 @@
 // em blocos próprios dentro de cada uma. TOOLS vem de tools.js e REPOS de data.js.
 (() => {
   const { $, esc, safeUrl, toast, copy, icon } = TB;
-  const { t, cat: catName, sec: secName, num } = I18N;
+  const { t, cat: catName, sec: secName, tag: tagName, num } = I18N;
   const pickT = () => t('stamp');
 
   // ── categorias ─────────────────────────────────────────────────────────────
@@ -57,8 +57,53 @@
     archived: !!r.archived, last_seen: r.last_seen, ord: 100000 + i, mine: MINE_REPOS.has(r.name.toLowerCase()),
     score: (MINE_REPOS.has(r.name.toLowerCase()) ? 60 : 0) + ({ High: 15, Medium: 8 }[r.rating] || 0) + Math.min(r.days || 0, 300) / 30 - (r.archived ? 50 : 0),
   }));
-  ITEMS.forEach(x => { x.hay = (x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')).toLowerCase(); });
+  // busca bilíngue: minúsculas + sem acento, para o texto do item e para a consulta
+  const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); });
   const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+
+  // palavras genéricas descartadas na busca (PT e EN), já sem acento
+  const STOP = new Set(('de do da dos das no na nos nas ao aos a o os as e em para pra por com sem um uma uns umas que meu minha meus minhas seu sua ' +
+    'gratis gratuito gratuita gratuitos melhor melhores app aplicativo aplicativos programa programas ferramenta ferramentas site sites online ' +
+    'the a an to of for free best app apps tool tools software online alternative alternatives alternativa alternativas').split(' '));
+  // dicionário PT → EN: cada entrada vira um grupo de sinônimos; o item casa se contiver QUALQUER um
+  const PTEN = {
+    imagem: ['image', 'picture', 'photo'], imagens: ['image', 'picture', 'photo'], foto: ['photo', 'image', 'picture'], fotos: ['photo', 'image'],
+    editor: ['editor', 'edit'], editar: ['edit', 'editor'], senha: ['password'], senhas: ['password'], gerenciador: ['manager', 'management'],
+    transcrever: ['transcribe', 'transcription'], transcricao: ['transcription', 'transcribe'], audio: ['audio', 'sound'], som: ['sound', 'audio'],
+    anuncio: ['ad', 'ads', 'advert'], anuncios: ['ads', 'ad', 'advert'], bloqueador: ['blocker', 'block'], bloquear: ['block', 'blocker'],
+    planilha: ['spreadsheet', 'sheet'], planilhas: ['spreadsheet', 'sheet'], gravar: ['record', 'recorder', 'capture'], gravador: ['recorder', 'record'],
+    tela: ['screen'], vpn: ['vpn'], antivirus: ['antivirus'], tradutor: ['translator', 'translate', 'translation'], traducao: ['translation', 'translate', 'translator'],
+    traduzir: ['translate', 'translator', 'translation'], emulador: ['emulator'], emular: ['emulator', 'emulate'], nuvem: ['cloud'],
+    hospedado: ['hosted', 'selfhosted', 'self-hosted'], 'auto-hospedado': ['self-hosted', 'selfhosted', 'hosted'], autohospedado: ['self-hosted', 'selfhosted', 'hosted'], hospedagem: ['hosting', 'hosted'],
+    video: ['video'], videos: ['video'], converter: ['convert', 'converter'], conversor: ['converter', 'convert'], converdor: ['converter', 'convert'],
+    jogo: ['game'], jogos: ['game', 'games'], navegador: ['browser'], correio: ['mail', 'email'], email: ['email', 'mail'], 'e-mail': ['email', 'mail'],
+    mensagem: ['message', 'chat', 'messaging'], mensagens: ['message', 'chat', 'messaging'], conversa: ['chat'], desenho: ['draw', 'drawing'], desenhar: ['draw', 'drawing'],
+    musica: ['music', 'audio'], musicas: ['music'], backup: ['backup'], arquivo: ['file'], arquivos: ['file', 'files'], compactar: ['compress', 'zip'], comprimir: ['compress', 'zip'],
+    legenda: ['subtitle', 'caption'], legendas: ['subtitle', 'caption'], camera: ['camera'], mapa: ['map'], mapas: ['map', 'maps'], calendario: ['calendar'],
+    tarefa: ['task', 'todo'], tarefas: ['task', 'todo', 'tasks'], nota: ['note'], notas: ['note', 'notes'], anotacao: ['note', 'notetaking'], anotacoes: ['note', 'notes'],
+    baixar: ['download', 'downloader'], download: ['download', 'downloader'], enviar: ['upload', 'send'], upload: ['upload'], seguranca: ['security', 'secure'],
+    privacidade: ['privacy'], fonte: ['font'], fontes: ['font', 'fonts'], icone: ['icon'], icones: ['icon', 'icons'], cor: ['color', 'palette'], cores: ['color', 'palette', 'colors'],
+    pdf: ['pdf'], juntar: ['merge', 'combine', 'join'], unir: ['merge', 'combine', 'join'], dividir: ['split'], assinatura: ['signature', 'sign'],
+    teclado: ['keyboard'], mouse: ['mouse'], terminal: ['terminal', 'shell'], codigo: ['code'], programacao: ['programming', 'code', 'developer'],
+    criptografia: ['encryption', 'crypt'], criptografar: ['encrypt', 'encryption'], firewall: ['firewall'], monitor: ['monitor', 'monitoring'], monitoramento: ['monitoring', 'monitor'],
+    recuperar: ['recover', 'recovery'], recuperacao: ['recovery', 'recover'], particao: ['partition'], disco: ['disk', 'drive'], limpeza: ['clean', 'cleaner'], limpar: ['clean', 'cleaner'],
+    ia: ['ai'], inteligencia: ['ai', 'intelligence'], aprendizado: ['learning', 'learn'], aprender: ['learn', 'learning'],
+  };
+  // consulta → grupos de sinônimos; palavra sem tradução vira grupo literal (inglês e nomes próprios seguem funcionando)
+  function parseQuery(q) {
+    const raw = norm(q).split(/\s+/).filter(Boolean);
+    let toks = raw.filter(w => !STOP.has(w));
+    if (!toks.length) toks = raw;
+    return toks.map(w => PTEN[w] ? PTEN[w].slice() : [w]);
+  }
+  // dedup na exibição: a mesma URL aparece em várias seções do FMHY; mantém a primeira (melhor ranqueada)
+  const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[#?].*$/, '').replace(/\/+$/, '');
+  function dedup(items) {
+    const seen = new Set(), out = [];
+    for (const x of items) { const k = normUrl(x.url); if (k && seen.has(k)) continue; if (k) seen.add(k); out.push(x); }
+    return out;
+  }
   const nT = TOOLS.length, nR = REPOS.length;
 
   // ── salvos (migra as listas antigas de favoritos) ──────────────────────────
@@ -120,14 +165,16 @@
       if (S.lang && x.lang !== S.lang) return false;
       if (S.lic === 'commercial' && !COMMERCIAL.has(x.license)) return false;
       if (S.st === 'alive' && x.archived) return false;
-      if (S.st === 'active' && (x.archived || ageDays(x.pushed) > 90)) return false;
+      if (S.st === 'active' && ageDays(x.pushed) > 90) return false;
+      if (S.st !== 'all' && x.archived) return false;   // arquivados escondidos por padrão; "Incluir arquivados" (all) mostra
     } else if (repoFilters() && S.type === 'repos') return false;
-    return words.every(w => x.hay.includes(w));
+    return words.every(g => g.some(w => x.hay.includes(w)));
   }
   function order(list) {
     // nome bate: topo; busca pelo app pago que a ferramenta substitui ("photoshop" → GIMP): logo abaixo
-    const nameHit = x => !words.length ? 0 : words.every(w => x.name.toLowerCase().includes(w)) ? 100
-      : x.alt?.length && words.every(w => x.alt.join(' ').toLowerCase().includes(w)) ? 90 : 0;
+    const nm = x => x._nn ??= norm(x.name);
+    const nameHit = x => !words.length ? 0 : words.every(g => g.some(w => nm(x).includes(w))) ? 100
+      : x.alt?.length && words.every(g => g.some(w => x.nhay.includes(w))) ? 90 : 0;
     const by = {
       rec: (a, b) => (nameHit(b) + b.score) - (nameHit(a) + a.score) || a.ord - b.ord,
       name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
@@ -148,7 +195,7 @@
         ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         <p class="c-desc">${hl(x.desc)}</p>
-        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.alt.length ? `<span class="alt">${t('card.alt', { x: x.alt.slice(0, 2).map(hl).join(', ') })}</span>` : ''}${x.tags.slice(0, x.alt.length ? 1 : 2).map(t => `<span>${hl(t)}</span>`).join('')}</div>
+        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.alt.length ? `<span class="alt">${t('card.alt', { x: x.alt.slice(0, 2).map(hl).join(', ') })}</span>` : ''}${x.tags.slice(0, x.alt.length ? 1 : 2).map(tg => `<span>${hl(tagName(tg))}</span>`).join('')}</div>
         <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
       </article>`;
     }
@@ -275,7 +322,7 @@
     }
   }
   function renderExplore() {
-    list = order(ITEMS.filter(x => matches(x)));
+    list = dedup(order(ITEMS.filter(x => matches(x))));
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
     let html = `<div class="results-head"><h2>${title()}</h2>
@@ -319,8 +366,8 @@
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
   function render(opts = {}) {
-    words = S.q.toLowerCase().split(/\s+/).filter(Boolean);
-    const w = words.map(x => esc(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    words = S.q.trim() ? parseQuery(S.q) : [];
+    const w = words.flat().map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
     syncControls(); renderIndex();
     browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
@@ -355,7 +402,7 @@
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(' · ')}</dd>` : ''}
           ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(' · ')}</dd>` : ''}
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? ` · ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
-          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(esc).join(' · ')}</dd>` : ''}</dl>
+          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(' · ')}</dd>` : ''}</dl>
         ${actions}
         ${x.links.length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${x.links.map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub || secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;

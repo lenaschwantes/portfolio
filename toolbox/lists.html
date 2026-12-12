@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; script-src 'self'; connect-src 'self' https://toolbox-chaoticravena.goatcounter.com; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lists · ravena's toolbox</title>
+<meta name="description" content="Curated lists, directories and aggregators of open-source projects, free tools and alternatives to paid software.">
+<link rel="canonical" href="https://helena.schwantes.com.br/toolbox/lists.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/lists.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="ravena's toolbox, home"><svg class="raven" viewBox="0 0 33 32" aria-hidden="true" shape-rendering="crispEdges"><use href="favicon.svg#r"/></svg><span class="wordmark">ravena's <b>toolbox</b></span></a>
+  <nav class="topnav" aria-label="Site">
+    <a href="./" data-i18n="nav.library">Library</a>
+    <a href="agent.html" data-i18n="nav.agent">AI search</a>
+    <a href="lists.html" aria-current="page" data-i18n="nav.lists">Lists</a>
+    <a href="skill/" data-i18n-title="nav.skillTitle"><span class="long" data-i18n="nav.skillLong">Claude </span><span data-i18n="nav.skill">skill</span></a>
+  </nav>
+  <span class="spacer"></span>
+  <button class="lang-btn" data-setlang data-i18n-aria="lang.label"><span data-i18n="lang.other">PT</span></button>
+</header>
+
+<main class="lists-page">
+  <div class="lists-hero">
+    <h1 data-i18n="lists.title">Lists & directories</h1>
+    <p class="lists-lede" data-i18n="lists.lede">Other curated collections worth bookmarking. My toolbox pulls from some of these; the rest are good places to keep looking.</p>
+  </div>
+
+  <section class="list-section">
+    <h2 data-i18n="lists.gh">GitHub awesome lists</h2>
+    <p class="sec-desc" data-i18n="lists.ghDesc">Community-maintained lists on GitHub — easy to parse, often the best starting point.</p>
+    <div class="list-grid" id="gh-lists"></div>
+  </section>
+
+  <section class="list-section">
+    <h2 data-i18n="lists.dirs">Structured directories</h2>
+    <p class="sec-desc" data-i18n="lists.dirsDesc">Sites with metadata, filters and categories — more polished than raw lists.</p>
+    <div class="list-grid" id="dir-lists"></div>
+  </section>
+
+  <section class="list-section">
+    <h2 data-i18n="lists.niche">Niche & learning</h2>
+    <p class="sec-desc" data-i18n="lists.nicheDesc">Specialized collections for specific areas.</p>
+    <div class="list-grid" id="niche-lists"></div>
+  </section>
+
+  <section class="list-section">
+    <h2 data-i18n="lists.ai">AI directories</h2>
+    <p class="sec-desc" data-i18n="lists.aiDesc">Directories of AI tools — many items are paid, but useful for discovery.</p>
+    <div class="list-grid" id="ai-lists"></div>
+  </section>
+
+  <section class="list-section">
+    <h2 data-i18n="lists.ref">Reference only</h2>
+    <p class="sec-desc" data-i18n="lists.refDesc">No open data or API — useful to browse manually.</p>
+    <div class="list-grid" id="ref-lists"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot.risk">Links go to third-party sites I don't run. Check a site before you download or sign in to anything.</p>
+  <p data-i18n="foot.count">Visits are counted with GoatCounter: no cookies, nothing personal.</p>
+</footer>
+
+<script src="assets/i18n.js" defer></script>
+<script src="assets/site.js" defer></script>
+<script src="assets/lists.js" defer></script>
+<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js"></script>
+</body>
+</html>

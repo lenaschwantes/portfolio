@@ -4,7 +4,7 @@
 (() => {
   const D = {
     en: {
-      'nav.library': 'Library', 'nav.agent': 'AI search', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
+      'nav.library': 'Library', 'nav.agent': 'AI search', 'nav.lists': 'Lists', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Claude Code skill that searches this library and live GitHub for what fits your project', 'skill.lede': 'Ask Claude "is there a lib for X?" or "what can I use to build Y?" and it searches this library and live GitHub before answering, instead of suggesting tools from memory.', 'skill.install': 'Install', 'skill.copy': 'Copy', 'skill.needs': 'Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.', 'skill.try': 'Try it', 'skill.tryP': 'Or just ask Claude Code for a tool. The skill kicks in on its own.', 'skill.files': 'Files', 'skill.fSkill': 'instructions Claude reads', 'skill.fScout': 'the search script',
       'nav.saved': ' Saved', 'nav.hint': 'press / to search', 'lang.other': 'PT', 'lang.label': 'Ver em português',
       'hero.eyebrow': "ravena's toolbox · restocked",
@@ -23,7 +23,7 @@
       'type.all': 'All', 'type.tools': 'Tools', 'type.repos': 'Projects', 'type.label': 'Show',
       'sort.rec': 'Recommended first', 'sort.name': 'Name, A to Z', 'sort.stars': 'Most popular (projects)', 'sort.recent': 'Recently updated (projects)',
       'f.anyLang': 'Any language', 'f.anyLic': 'Any license', 'f.commercial': 'OK for commercial use',
-      'f.anyStatus': 'Any status', 'f.alive': 'Still maintained', 'f.active': 'Updated in last 90 days',
+      'f.anyStatus': 'Active (hides archived)', 'f.alive': 'Still maintained', 'f.active': 'Updated in last 90 days', 'f.archived': 'Include archived',
       'pick.all': 'Picked tools + top projects', 'pick.tools': 'Picked tools only', 'pick.repos': 'Top trending projects only',
       'foot.src': 'Tools from <a href="https://github.com/fmhy/edit" target="_blank" rel="noopener">FMHY</a>, <a href="https://openalternative.co" target="_blank" rel="noopener">OpenAlternative</a> and <a href="https://github.com/awesome-selfhosted/awesome-selfhosted-data" target="_blank" rel="noopener">awesome-selfhosted</a>, tool pages only; media piracy and paywall or captcha bypass are left out. Repos from <a href="https://github.com/bonfy/github-trending" target="_blank" rel="noopener">bonfy/github-trending</a> and the GitHub API. Updated twice a month.',
       'foot.code': 'Source on GitHub', 'foot.count': 'Visits are counted with GoatCounter: no cookies, nothing personal.', 'foot.risk': 'Links go to third-party sites I don\'t run. Check a site before you download or sign in to anything.', 'drawer.head': 'Details · Esc to close', 'drawer.close': 'Close details',
@@ -69,6 +69,7 @@
       'agent.s2': 'Describe what you want to build, in a sentence or two.',
       'agent.s3': 'Open a result to see it in the library, with similar repos and how to install it.',
       'agent.provider': 'AI provider', 'agent.key': 'API key', 'agent.keyNote': 'Stays in this browser and goes only to the provider you pick. Use a key with a spending limit.', 'agent.keyForget': 'Forget key', 'agent.keyGone': 'Key removed from this browser', 'agent.keySaved': 'Key saved only in this browser.',
+      'agent.model': 'Model (optional)', 'agent.modelNote': 'Leave blank for the default. If the provider retires a model, paste a current model id here.',
       'agent.askLabel': 'What do you want to build?', 'agent.ph': 'e.g. a bot that transcribes WhatsApp voice notes', 'agent.btn': 'Find repos',
       'agent.loadingModel': 'Loading the search model', 'agent.starting': 'Starting...',
       'st.loading': 'Loading repos...', 'st.newData': 'New data found, clearing cache...', 'st.emb': 'Loading precomputed embeddings...',
@@ -76,9 +77,15 @@
       'st.asking': 'asking the AI...', 'st.done': '>> done', 'st.wait': 'Still loading, try again in a moment...',
       'st.noResults': 'No matching repos. Try describing the project in other words.', 'st.why': 'WHY', 'st.recent': 'RECENT:', 'st.remove': 'Remove',
       'st.waiting': 'waiting...',
+      'lists.title': 'Lists & directories', 'lists.lede': 'Other curated collections worth bookmarking. My toolbox pulls from some of these; the rest are good places to keep looking.',
+      'lists.gh': 'GitHub awesome lists', 'lists.ghDesc': 'Community-maintained lists on GitHub — easy to parse, often the best starting point.',
+      'lists.dirs': 'Structured directories', 'lists.dirsDesc': 'Sites with metadata, filters and categories — more polished than raw lists.',
+      'lists.niche': 'Niche & learning', 'lists.nicheDesc': 'Specialized collections for specific areas.',
+      'lists.ai': 'AI directories', 'lists.aiDesc': 'Directories of AI tools — many items are paid, but useful for discovery.',
+      'lists.ref': 'Reference only', 'lists.refDesc': 'No open data or API — useful to browse manually.',
     },
     pt: {
-      'nav.library': 'Biblioteca', 'nav.agent': 'Busca IA', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
+      'nav.library': 'Biblioteca', 'nav.agent': 'Busca IA', 'nav.lists': 'Listas', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Skill do Claude Code que busca nesta biblioteca e no GitHub o que serve para o seu projeto', 'skill.lede': 'Pergunte ao Claude "tem uma lib pra X?" ou "o que eu uso pra construir Y?" e ele busca nesta biblioteca e no GitHub antes de responder, em vez de sugerir ferramenta de memória.', 'skill.install': 'Instalar', 'skill.copy': 'Copiar', 'skill.needs': 'Precisa de Python 3. A busca ao vivo no GitHub também precisa do <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logado.', 'skill.try': 'Testar', 'skill.tryP': 'Ou só peça uma ferramenta ao Claude Code. A skill entra sozinha.', 'skill.files': 'Arquivos', 'skill.fSkill': 'instruções que o Claude lê', 'skill.fScout': 'o script de busca',
       'nav.saved': ' Salvos', 'nav.hint': 'aperte / para buscar', 'lang.other': 'EN', 'lang.label': 'View in English',
       'hero.eyebrow': 'a caixa de ferramentas da ravena · reabastecida em',
@@ -97,7 +104,7 @@
       'type.all': 'Tudo', 'type.tools': 'Ferramentas', 'type.repos': 'Projetos', 'type.label': 'Mostrar',
       'sort.rec': 'Recomendados primeiro', 'sort.name': 'Nome, de A a Z', 'sort.stars': 'Mais populares (projetos)', 'sort.recent': 'Atualizados recentemente (projetos)',
       'f.anyLang': 'Qualquer linguagem', 'f.anyLic': 'Qualquer licença', 'f.commercial': 'Pode usar comercialmente',
-      'f.anyStatus': 'Qualquer status', 'f.alive': 'Ainda mantidos', 'f.active': 'Atualizado nos últimos 90 dias',
+      'f.anyStatus': 'Ativos (esconde arquivados)', 'f.alive': 'Ainda mantidos', 'f.active': 'Atualizado nos últimos 90 dias', 'f.archived': 'Incluir arquivados',
       'pick.all': 'Ferramentas escolhidas + projetos em alta', 'pick.tools': 'Só ferramentas escolhidas', 'pick.repos': 'Só os projetos mais em alta',
       'foot.src': 'Ferramentas do <a href="https://github.com/fmhy/edit" target="_blank" rel="noopener">FMHY</a>, do <a href="https://openalternative.co" target="_blank" rel="noopener">OpenAlternative</a> e do <a href="https://github.com/awesome-selfhosted/awesome-selfhosted-data" target="_blank" rel="noopener">awesome-selfhosted</a>, só as páginas de ferramentas; pirataria de mídia e contorno de paywall ou captcha ficam de fora. Repos do <a href="https://github.com/bonfy/github-trending" target="_blank" rel="noopener">bonfy/github-trending</a> e da API do GitHub. Atualizado duas vezes por mês.',
       'foot.code': 'Código no GitHub', 'foot.count': 'As visitas são contadas com o GoatCounter: sem cookies e sem dado pessoal.', 'foot.risk': 'Os links levam a sites de terceiros que não são meus. Confira o site antes de baixar algo ou fazer login.', 'drawer.head': 'Detalhes · Esc para fechar', 'drawer.close': 'Fechar detalhes',
@@ -143,6 +150,7 @@
       'agent.s2': 'Descreva o que você quer construir, em uma ou duas frases.',
       'agent.s3': 'Abra um resultado para vê-lo na biblioteca, com repos parecidos e como instalar.',
       'agent.provider': 'Provedor de IA', 'agent.key': 'Chave de API', 'agent.keyNote': 'Fica só neste navegador e vai só para o provedor escolhido. Use uma chave com limite de gastos.', 'agent.keyForget': 'Apagar chave', 'agent.keyGone': 'Chave apagada deste navegador', 'agent.keySaved': 'Chave salva só neste navegador.',
+      'agent.model': 'Modelo (opcional)', 'agent.modelNote': 'Deixe em branco para o padrão. Se o provedor aposentar um modelo, cole aqui um id de modelo atual.',
       'agent.askLabel': 'O que você quer construir?', 'agent.ph': 'ex.: um bot que transcreve áudios do WhatsApp', 'agent.btn': 'Buscar repos',
       'agent.loadingModel': 'Carregando o modelo de busca', 'agent.starting': 'Iniciando...',
       'st.loading': 'Carregando repos...', 'st.newData': 'Dados novos, limpando o cache...', 'st.emb': 'Carregando embeddings pré-calculados...',
@@ -150,6 +158,12 @@
       'st.asking': 'consultando a IA...', 'st.done': '>> concluído', 'st.wait': 'Ainda carregando, tente de novo em instantes...',
       'st.noResults': 'Nenhum repo encontrado. Tente descrever o projeto com outras palavras.', 'st.why': 'POR QUÊ', 'st.recent': 'RECENTES:', 'st.remove': 'Remover',
       'st.waiting': 'aguardando...',
+      'lists.title': 'Listas e diretórios', 'lists.lede': 'Outras coleções curadas que valem um bookmark. Meu toolbox puxa de algumas dessas; o resto são bons lugares para continuar procurando.',
+      'lists.gh': 'Listas awesome do GitHub', 'lists.ghDesc': 'Listas mantidas pela comunidade no GitHub — fáceis de parsear, geralmente o melhor ponto de partida.',
+      'lists.dirs': 'Diretórios estruturados', 'lists.dirsDesc': 'Sites com metadados, filtros e categorias — mais polidos que listas brutas.',
+      'lists.niche': 'Nicho e aprendizado', 'lists.nicheDesc': 'Coleções especializadas para áreas específicas.',
+      'lists.ai': 'Diretórios de IA', 'lists.aiDesc': 'Diretórios de ferramentas de IA — muitos itens são pagos, mas úteis para descoberta.',
+      'lists.ref': 'Só referência', 'lists.refDesc': 'Sem dados abertos ou API — úteis para navegar manualmente.',
     },
   };
   // nomes das categorias (os dados vêm em inglês)
@@ -194,6 +208,21 @@
     'Claude Skills': 'Skills do Claude', 'Data & Analytics': 'Dados e análise', 'Audio & Voice': 'Áudio e voz',
   };
 
+  // tags mais comuns traduzidas (licenças, plataformas e rótulos técnicos ficam como estão: são universais)
+  const TAG_PT = {
+    'Depends on a third-party service': 'Depende de serviço de terceiros',
+    'Proprietary': 'Proprietário', '⊘ Proprietary': '⊘ Proprietário',
+    'Forever': 'Para sempre', 'Forever (w/ Account)': 'Para sempre (com conta)', 'Forever (w/ account)': 'Para sempre (com conta)',
+    'Unlimited': 'Ilimitado', 'Guides': 'Guias', 'Resources': 'Recursos', 'Learning': 'Aprendizado',
+    'Viewers': 'Visualizadores', 'All Platforms': 'Todas as plataformas', 'Practice': 'Prática',
+    'News': 'Notícias', 'Code': 'Código', 'Unknown': 'Desconhecida',
+    'Requires Sign-Up': 'Exige cadastro', 'Sign-Up': 'Cadastro', 'No Sign-Up': 'Sem cadastro', 'No signup': 'Sem cadastro',
+    'Requires Signup': 'Exige cadastro', 'Signup Required': 'Exige cadastro', 'May Require Sign-Up': 'Pode exigir cadastro',
+    'Google Sign-Up': 'Cadastro Google', 'Meta Sign-Up': 'Cadastro Meta', 'Google Login': 'Login Google',
+    'Google Login or Phone # Required': 'Exige login Google ou telefone', 'Requires Phone #': 'Exige telefone',
+    'NVIDIA Required': 'Exige conta NVIDIA', 'Whitelisting Required': 'Exige aprovação (whitelist)', 'Terminate Old Accounts': 'Encerra contas antigas',
+  };
+
   const KEY = 'toolbox.lang';
   const fromUrl = new URLSearchParams(location.search).get('l');
   let lang = ['en', 'pt'].includes(fromUrl) ? fromUrl : null;
@@ -205,6 +234,7 @@
   const t = (k, vars = {}) => (D[lang][k] ?? D.en[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
   const cat = c => lang === 'pt' ? (CAT_PT[c] || c) : c;
   const sec = s => lang === 'pt' ? (SEC_PT[s] || s) : s;
+  const tag = tg => lang === 'pt' ? (TAG_PT[tg] || tg) : tg;
   const num = n => Number(n).toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US');
 
   function apply(root = document) {
@@ -228,5 +258,5 @@
     .replace('useful tools and open-source repos', 'ferramentas úteis e projetos open source')
     .replace(/^Agent ·/, 'Busca IA ·');
 
-  window.I18N = { lang, t, cat, sec, num, apply, set };
+  window.I18N = { lang, t, cat, sec, tag, num, apply, set };
 })();

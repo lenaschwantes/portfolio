@@ -23,15 +23,19 @@
     const PROVIDERS = {
         anthropic:  { endpoint: 'https://api.anthropic.com/v1/messages',                                                      model: 'claude-sonnet-5-5',                placeholder: 'sk-ant-...' },
         groq:       { endpoint: 'https://api.groq.com/openai/v1/chat/completions',                                             model: 'llama-3.3-70b-versatile',          placeholder: 'gsk_...'    },
-        gemini:     { endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',    model: 'gemini-1.5-flash',                 placeholder: 'AIza...'    },
-        openrouter: { endpoint: 'https://openrouter.ai/api/v1/chat/completions',                                               model: 'google/gemini-2.0-flash-exp:free', placeholder: 'sk-or-...'  }
+        // endpoint do Gemini é só a base; o modelo entra na URL em tempo de execução, então dá pra trocar sem mexer no código
+        gemini:     { endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/',                                    model: 'gemini-2.0-flash',                 placeholder: 'AIza...'    },
+        openrouter: { endpoint: 'https://openrouter.ai/api/v1/chat/completions',                                               model: 'google/gemma-4-31b-it:free',       placeholder: 'sk-or-...'  }
     };
+    // modelo efetivo: override salvo pelo usuário, senão o padrão do provedor
+    const modelFor = p => (localStorage.getItem(`model_${p}`) || '').trim() || PROVIDERS[p].model;
 
     // ── UI refs ───────────────────────────────────────────────────────────
     const $ = id => document.getElementById(id);
     const ui = {
         provider:     $('provider-select'),
         apiKey:       $('api-key'),
+        model:        $('model-input'),
         keyWarn:      $('api-key-warning'),
         query:        $('query-input'),
         searchBtn:    $('search-btn'),
@@ -46,17 +50,23 @@
     };
 
     // ── api key persistence ────────────────────────────────────────────────
+    const syncModelField = p => { ui.model.placeholder = PROVIDERS[p].model; ui.model.value = localStorage.getItem(`model_${p}`) || ''; };
     ui.provider.addEventListener('change', () => {
         const p = ui.provider.value;
         ui.apiKey.placeholder = PROVIDERS[p].placeholder;
         const saved = localStorage.getItem(`api_key_${p}`) || '';
         ui.apiKey.value = saved;
         ui.keyWarn.classList.toggle('hidden', !saved);
+        syncModelField(p);
     });
     ui.apiKey.addEventListener('input', () => {
         const p = ui.provider.value;
         localStorage.setItem(`api_key_${p}`, ui.apiKey.value);
         ui.keyWarn.classList.toggle('hidden', !ui.apiKey.value);
+    });
+    ui.model.addEventListener('input', () => {
+        const p = ui.provider.value, v = ui.model.value.trim();
+        v ? localStorage.setItem(`model_${p}`, v) : localStorage.removeItem(`model_${p}`);
     });
     // apagar a chave salva deste provedor
     $('key-forget').addEventListener('click', () => {
@@ -68,6 +78,7 @@
     const _initKey = localStorage.getItem(`api_key_${ui.provider.value}`) || '';
     ui.apiKey.value = _initKey;
     if (_initKey) ui.keyWarn.classList.remove('hidden');
+    syncModelField(ui.provider.value);
 
     // ── hash ──────────────────────────────────────────────────────────────
     async function hashStr(str) {
@@ -283,19 +294,20 @@
     // ── llm (non-streaming) ───────────────────────────────────────────────
     async function callLLM(provider, apiKey, system, userContent) {
         const cfg = PROVIDERS[provider];
+        const model = modelFor(provider);
         const headers = { 'Content-Type': 'application/json' };
 
         if (provider === 'anthropic') {
             Object.assign(headers, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
-            const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model: cfg.model, max_tokens: 2000, system, messages: [{ role: 'user', content: userContent }] }) });
+            const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: 2000, system, messages: [{ role: 'user', content: userContent }] }) });
             return (await res.json()).content?.[0]?.text ?? '';
         }
         if (provider === 'gemini') {
-            const res = await fetch(`${cfg.endpoint}?key=${apiKey}`, { method: 'POST', headers, body: JSON.stringify({ contents: [{ parts: [{ text: `${system}\n\n${userContent}` }] }] }) });
+            const res = await fetch(`${cfg.endpoint}${encodeURIComponent(model)}:generateContent?key=${apiKey}`, { method: 'POST', headers, body: JSON.stringify({ contents: [{ parts: [{ text: `${system}\n\n${userContent}` }] }] }) });
             return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? '';
         }
         headers['Authorization'] = `Bearer ${apiKey}`;
-        const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model: cfg.model, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
+        const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
         return (await res.json()).choices?.[0]?.message?.content ?? '';
     }
 
@@ -320,18 +332,19 @@
     }
     async function callLLMStream(provider, apiKey, system, userContent, onToken) {
         const cfg = PROVIDERS[provider];
+        const model = modelFor(provider);
         const headers = { 'Content-Type': 'application/json' };
         let full = '';
         const emit = t => { full += t; onToken(t); };
 
         if (provider === 'anthropic') {
             Object.assign(headers, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
-            const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model: cfg.model, max_tokens: 2000, stream: true, system, messages: [{ role: 'user', content: userContent }] }) });
+            const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: 2000, stream: true, system, messages: [{ role: 'user', content: userContent }] }) });
             await streamSSE(res, ev => { if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') emit(ev.delta.text); });
             return full;
         }
         headers['Authorization'] = `Bearer ${apiKey}`;
-        const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model: cfg.model, stream: true, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
+        const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, stream: true, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
         await streamSSE(res, ev => { const t = ev.choices?.[0]?.delta?.content; if (t) emit(t); });
         return full;
     }

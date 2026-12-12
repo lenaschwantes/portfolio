@@ -26,6 +26,8 @@
 .steps li::before{content:counter(s,decimal-leading-zero);font:12px var(--mono);color:var(--accent);padding-top:2px}
 .panel{border-top:1px solid var(--fg);padding-top:var(--s3)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.model-row{display:block;margin-top:var(--s3)}
+.model-row .field{font-family:var(--mono)}
 .lbl{display:block;font:12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
 .key-warn{font-size:13px;color:var(--muted);margin-top:6px}
 .key-note{font-size:13px;color:var(--muted);margin-top:6px;max-width:60ch}
@@ -93,6 +95,7 @@
   <nav class="topnav" aria-label="Site">
     <a href="./" data-i18n="nav.library">Library</a>
     <a href="agent.html" aria-current="page" data-i18n="nav.agent">Agent</a>
+    <a href="lists.html" data-i18n="nav.lists">Lists</a>
     <a href="skill/" data-i18n-title="nav.skillTitle"><span class="long" data-i18n="nav.skillLong">Claude </span><span data-i18n="nav.skill">skill</span></a>
   </nav>
   <span class="spacer"></span>
@@ -125,6 +128,9 @@
         <p class="key-note" data-i18n="agent.keyNote">Stays in this browser and goes only to the provider you pick. Use a key with a spending limit.</p>
         <p id="api-key-warning" class="key-warn hidden"><span data-i18n="agent.keySaved">Key saved only in this browser.</span> <button type="button" class="key-forget" id="key-forget" data-i18n="agent.keyForget">Forget key</button></p></label>
     </div>
+    <label class="model-row"><span class="lbl" data-i18n="agent.model">Model (optional)</span>
+      <input class="field" id="model-input" autocomplete="off" spellcheck="false">
+      <p class="key-note" data-i18n="agent.modelNote">Leave blank for the default. If the provider retires a model, paste a current model id here.</p></label>
     <div class="ask">
       <span class="terminal-prompt"></span>
       <label class="sr" for="query-input" data-i18n="agent.askLabel">What do you want to build?</label>

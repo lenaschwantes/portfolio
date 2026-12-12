@@ -327,7 +327,7 @@
 @keyframes hello-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 .hello-av{align-self:start;background:var(--field);border:2px solid var(--fg);padding:6px}
 .px-wrap{display:block;width:100%;aspect-ratio:1;overflow:hidden}
-.px-me{width:400%;height:100%;background:url(ravena-sprite.png) no-repeat 0 0/100% 100%;image-rendering:pixelated;will-change:transform}
+.px-me{width:400%;height:100%;background:url(ravena-sprite.webp) no-repeat 0 0/100% 100%;image-rendering:pixelated;will-change:transform}
 .px-me[data-f="blink"]{transform:translateX(-25%)}
 .px-me[data-f="talk"]{animation:mouth .28s step-end infinite}
 @keyframes mouth{50%{transform:translateX(-50%)}}
