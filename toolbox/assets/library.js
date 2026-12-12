@@ -44,7 +44,7 @@
   const ITEMS = [];
   TOOLS.forEach((t, i) => ITEMS.push({
     kind: 't', id: 't:' + t.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') + '#' + t.section,
-    name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [], links: t.links || [],
+    name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [],
     cat: t.cat, section: t.section, sub: t.sub || '', pick: !!t.pick, starred: !!t.starred, mine: !!t.mine, ord: i,
     alt: t.alt || [], oss: !!t.oss, via: t.via, stars: t.stars, kw: t.kw || [],
     // open source do OpenAlternative: dá pra usar sem conta (ou hospedar), leva o mesmo empurrão de "No Sign-Up"
@@ -61,6 +61,10 @@
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); });
   const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+  // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
+  let TOOL_LINKS = null, toolLinksReq = null;
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
   const STOP = new Set(('de do da dos das no na nos nas ao aos a o os as e em para pra por com sem um uma uns umas que meu minha meus minhas seu sua ' +
@@ -404,7 +408,7 @@
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? ` · ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
           ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(' · ')}</dd>` : ''}</dl>
         ${actions}
-        ${x.links.length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${x.links.map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
+        ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub || secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
     }
     const [h, hlabel] = health(x), clone = `git clone ${x.url}.git`;
@@ -455,6 +459,7 @@
     d.setAttribute('aria-hidden', 'false'); d.setAttribute('aria-modal', 'true'); drawerBg(true);
     $('dClose').focus({ preventScroll: true });
     if (x.kind === 'r') fillSimilar(x);
+    else if (x.kind === 't' && !TOOL_LINKS) loadToolLinks().then(() => { if (S.open === x.id && toolLinks(x).length) $('dBody').innerHTML = drawerHtml(x); });
   }
   const openItem = id => { S.open = id; writeURL(); syncDrawer(); };
   const closeItem = () => { if (!S.open) return; S.open = null; writeURL(); syncDrawer(); };
