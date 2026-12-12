@@ -1,6 +1,6 @@
 /* biblioteca: ferramentas e repos juntos */
 
-/* ── abertura: texto à esquerda, colagem de ícones à direita, TOOLBOX gigante cortado embaixo ── */
+/* ── abertura: texto à esquerda, colagem de ícones à direita ── */
 .hero{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:var(--s5) var(--s5);
   padding:var(--s6) var(--s4) 0;border-bottom:1px solid var(--fg);align-items:end}
 .hero-copy,.figures{position:relative;z-index:2}
@@ -8,9 +8,6 @@
 .hero h1{font:800 clamp(40px,5.4vw,80px)/.95 var(--serif);font-stretch:118%;letter-spacing:-.035em;max-width:13ch}
 .sticker{display:inline-block;margin-top:var(--s4);background:var(--field);color:var(--field-ink);border:1.5px solid #0e0e0e;
   font:700 13px var(--sans);letter-spacing:.02em;text-transform:uppercase;padding:7px 12px;transform:rotate(-3deg)}
-.mega{grid-column:1/-1;position:relative;z-index:1;font:900 23.5vw/.74 var(--serif);font-stretch:125%;letter-spacing:-.06em;
-  white-space:nowrap;margin:var(--s4) -.04em -.07em;color:var(--fg);user-select:none}
-.mega span{color:var(--me)}
 /* colagem: ícones reais das escolhas, espalhados e levemente tortos; mexem com o mouse */
 .collage{position:absolute;inset:0;z-index:1;pointer-events:none}
 .collage a{position:absolute;pointer-events:auto;display:grid;place-items:center;width:58px;height:58px;background:var(--card);
@@ -275,11 +272,10 @@
 
 /* ── responsivo ── */
 @media (max-width:1100px){
-  /* minmax(0,1fr): o TOOLBOX gigante (sem quebra) não pode alargar a coluna além da tela */
+  /* minmax(0,1fr): conteúdo longo não pode alargar a coluna além da tela */
   .hero{grid-template-columns:minmax(0,1fr);padding-top:var(--s5)}
   .collage{position:relative;inset:auto;height:150px;order:3;grid-column:1/-1}
   .collage a{width:48px;height:48px}
-  .mega{order:4}
   .figures{max-width:520px}
 }
 @media (max-width:1200px){
@@ -311,8 +307,6 @@
   .figures .stamp{display:none}
   .collage{height:84px}
   .collage a{width:40px;height:40px}
-  /* no celular o TOOLBOX gigante cabe inteiro (23.5vw sangrava mostrando só "TOOLB") */
-  .mega{margin-top:var(--s2);font-size:15vw}
   .toolbar{position:static;padding:var(--s2) var(--s3)}
   .toolbar select.field{flex:1 1 40%;min-width:0}
   .search kbd{display:none}
