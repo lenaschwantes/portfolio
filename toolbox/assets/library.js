@@ -59,7 +59,7 @@
   }));
   // busca bilíngue: minúsculas + sem acento, para o texto do item e para a consulta
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); });
+  ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); x.ahay = norm((x.alt || []).join(' ')); });
   const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
@@ -153,12 +153,14 @@
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
-  let words = [], HL = null;
+  let words = [], HL = null, ALT_INTENT = false;
   const repoFilters = () => S.lang || S.lic || S.st;
   const browsing = () => !S.q && !S.cat && !S.pick && !S.fav && !S.list && S.type === 'all' && !repoFilters();
   function matches(x, ignoreType) {
     if (!ignoreType && S.type === 'tools' && x.kind !== 't') return false;
     if (!ignoreType && S.type === 'repos' && x.kind !== 'r') return false;
+    // intenção "alternativa a X": tira o próprio X dos resultados (o nome bate, mas ele não substitui nada)
+    if (ALT_INTENT && words.length && words.every(g => g.some(w => (x._nn ??= norm(x.name)).includes(w))) && !words.every(g => g.some(w => x.ahay.includes(w)))) return false;
     if (S.cat && x.cat !== S.cat) return false;
     if (S.sec && x.section !== S.sec) return false;
     if (S.sub && x.sub !== S.sub) return false;
@@ -177,8 +179,12 @@
   function order(list) {
     // nome bate: topo; busca pelo app pago que a ferramenta substitui ("photoshop" → GIMP): logo abaixo
     const nm = x => x._nn ??= norm(x.name);
-    const nameHit = x => !words.length ? 0 : words.every(g => g.some(w => nm(x).includes(w))) ? 100
-      : x.alt?.length && words.every(g => g.some(w => x.nhay.includes(w))) ? 90 : 0;
+    const nameHit = x => {
+      if (!words.length) return 0;
+      const inAlt = x.ahay && words.every(g => g.some(w => x.ahay.includes(w)));
+      if (ALT_INTENT) return inAlt ? 100 : 0;                 // "alternativa a X": quem substitui X sobe, o resto do nome não conta
+      return words.every(g => g.some(w => nm(x).includes(w))) ? 100 : inAlt ? 90 : 0;
+    };
     const by = {
       rec: (a, b) => (nameHit(b) + b.score) - (nameHit(a) + a.score) || a.ord - b.ord,
       name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
@@ -194,12 +200,16 @@
   const avatar = (name, size) => `<span class="ico avatar" style="width:${size}px;height:${size}px"><img src="https://github.com/${esc(name.split('/')[0])}.png?size=${size * 2}" alt="" loading="lazy" width="${size}" height="${size}"></span>`;
   function card(x) {
     if (x.kind === 't') {
+      // "substitui X" é o que responde "serve pro que eu uso?" → sobe pra logo abaixo do nome.
+      // a descrição só aparece quando acrescenta algo (não repete a subseção/seção já mostrada no topo).
+      const showDesc = x.desc && norm(x.desc) !== norm(x.sub || '') && norm(x.desc) !== norm(secName(x.section));
       return `<article class="card t${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
         <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${t('card.tool')} · ${esc(x.sub || secName(x.section))}</span>${saveBtn(x)}</div>
         ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
-        <p class="c-desc">${hl(x.desc)}</p>
-        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.alt.length ? `<span class="alt">${t('card.alt', { x: x.alt.slice(0, 2).map(hl).join(', ') })}</span>` : ''}${x.tags.slice(0, x.alt.length ? 1 : 2).map(tg => `<span>${hl(tagName(tg))}</span>`).join('')}</div>
+        ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
+        ${showDesc ? `<p class="c-desc">${hl(x.desc)}</p>` : ''}
+        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.tags.slice(0, 2).map(tg => `<span>${hl(tagName(tg))}</span>`).join('')}</div>
         <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
       </article>`;
     }
@@ -222,8 +232,25 @@
   }
 
   // ── índice lateral ─────────────────────────────────────────────────────────
+  // casa com a busca e os filtros atuais, menos a categoria/seção (pra poder trocar de categoria pela lateral)
+  function matchNoCat(x) {
+    if (S.type === 'tools' && x.kind !== 't') return false;
+    if (S.type === 'repos' && x.kind !== 'r') return false;
+    if (ALT_INTENT && words.length && words.every(g => g.some(w => (x._nn ??= norm(x.name)).includes(w))) && !words.every(g => g.some(w => x.ahay.includes(w)))) return false;
+    if (S.pick && !(x.mine || x.pick || (x.kind === 'r' && x.rating === 'High'))) return false;
+    if (S.fav && !saved.has(x.id)) return false;
+    if (S.list && !LIST.has(x.id)) return false;
+    if (x.kind === 'r') {
+      if (S.lang && x.lang !== S.lang) return false;
+      if (S.lic === 'commercial' && !COMMERCIAL.has(x.license)) return false;
+      if (S.st === 'alive' && x.archived) return false;
+      if (S.st === 'active' && ageDays(x.pushed) > 90) return false;
+      if (S.st !== 'all' && x.archived) return false;
+    } else if (repoFilters() && S.type === 'repos') return false;
+    return words.every(g => g.some(w => x.hay.includes(w)));
+  }
   function renderIndex() {
-    const pool = ITEMS.filter(x => (S.type === 'all' || (S.type === 'tools') === (x.kind === 't')));
+    const pool = ITEMS.filter(matchNoCat);
     const counts = {}; pool.forEach(x => counts[x.cat] = (counts[x.cat] || 0) + 1);
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
       <li><button data-cat="" aria-current="${!S.cat}"><span class="no">00</span><span>${t('idx.all')}</span><span class="ct">${num(pool.length)}</span></button></li>` +
@@ -369,11 +396,20 @@
     $('btnSaved').setAttribute('aria-pressed', S.fav);
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
+  // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
+  function updateTypeCounts() {
+    const m = ITEMS.filter(x => matches(x, true));
+    const nt = m.filter(x => x.kind === 't').length, nr = m.length - nt;
+    const map = { all: nt + nr, tools: nt, repos: nr };
+    document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
+  }
   function render(opts = {}) {
     words = S.q.trim() ? parseQuery(S.q) : [];
+    // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
+    ALT_INTENT = !!S.q && words.length > 0 && /(^|\s)(alternativa|alternativas|substituto|substitutos|parecido|semelhante|concorrente|alternative|alternatives|replacement|instead|versus)(\s|$)/.test(norm(S.q));
     const w = words.flat().map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
-    syncControls(); renderIndex();
+    syncControls(); renderIndex(); updateTypeCounts();
     browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
     syncDrawer();
     if (opts.top) TB.scrollTo($('library'), { immediate: TB.reduced });
@@ -514,7 +550,10 @@
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
   ['lang', 'lic', 'st'].forEach(id => $(id).addEventListener('change', e => update({ [id]: e.target.value }, { top: true })));
   $('type').addEventListener('click', e => { const b = e.target.closest('button'); if (b) update({ type: b.dataset.t, sec: '', sub: '' }, { top: true }); });
-  $('btnSaved').addEventListener('click', () => update({ fav: !S.fav, list: null, open: null }, { top: true }));
+  // entrar em Salvos limpa a busca e os filtros (senão a lista sai filtrada por uma busca antiga); sair só desliga o filtro
+  $('btnSaved').addEventListener('click', () => update(S.fav
+    ? { fav: false, open: null }
+    : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', type: 'all', fav: true, list: null, open: null }, { top: true }));
   $('dClose').addEventListener('click', closeItem);
   $('scrim').addEventListener('click', closeItem);
   addEventListener('popstate', () => { readURL(); render(); });

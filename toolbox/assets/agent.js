@@ -83,6 +83,24 @@
     const _q = new URLSearchParams(location.search).get('q');
     if (_q && ui.query) { ui.query.value = _q; ui.query.focus(); }
 
+    // #11: config da IA recolhida quando já há chave salva; exemplos clicáveis; resposta de exemplo enquanto não há chave
+    const _aiConfig = $('ai-config');
+    if (_aiConfig) _aiConfig.open = !_initKey;
+    document.querySelectorAll('#examples .ex').forEach(b =>
+        b.addEventListener('click', () => { ui.query.value = b.textContent.trim(); ui.query.focus(); }));
+    function showExample() {
+        if (ui.results.innerHTML.trim() || ui.apiKey.value.trim()) return;   // some quando o usuário já tem chave ou já buscou
+        const T = I18N.t;   // textos próprios (i18n), sem entrada do usuário
+        ui.results.innerHTML = `<div class="ex-result"><div class="ex-result-head">${T('agent.exHead')}</div>
+            <div class="result-card" style="border:0;padding:0">
+                <div class="result-titlebar"><span class="result-num">01</span><span class="result-name">${T('agent.exName')}</span></div>
+                <div class="result-body"><p class="result-desc">${T('agent.exDesc')}</p>
+                    <div class="result-reason"><div class="result-reason-label">&#x25B6; ${T('st.why')}</div>
+                        <div class="result-reason-body">${T('agent.exReason')}</div></div></div>
+            </div></div>`;
+    }
+    showExample();
+
     // ── hash ──────────────────────────────────────────────────────────────
     async function hashStr(str) {
         const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));

@@ -4,12 +4,19 @@
 .skill h1{font:900 clamp(44px,7vw,96px)/.9 var(--serif);font-stretch:125%;letter-spacing:-.045em;margin-bottom:var(--s4)}
 .skill .lede{font-size:18px;color:var(--fg-2);max-width:60ch}
 .skill h2{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:var(--s5) 0 var(--s2)}
-.skill .cmd{position:relative;background:#0e0e0e;color:#f3f3f1;border-radius:2px}
-.skill pre{margin:0;padding:var(--s3) var(--s4);overflow-x:auto;font:13px/1.7 var(--mono)}
-.skill .copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 12px;border:1px solid #f3f3f1;background:transparent;color:#f3f3f1;font:12px var(--mono);cursor:pointer}
+.skill .cmd{background:#0e0e0e;color:#f3f3f1;border-radius:2px}
+.skill .cmd[hidden]{display:none}
+/* #12: Copiar num cabeçalho acima do código (antes ficava absoluto cobrindo a 1ª linha no celular) */
+.skill .cmd-head{display:flex;align-items:center;gap:10px;padding:8px 10px 0 var(--s4)}
+.skill .cmd-label{flex:1;font:11px var(--mono);color:#8a8a86;text-transform:uppercase;letter-spacing:.05em}
+.skill pre{margin:0;padding:10px var(--s4) var(--s3);overflow-x:auto;font:13px/1.7 var(--mono)}
+.skill .copy{flex:none;min-height:30px;padding:0 12px;border:1px solid #f3f3f1;background:transparent;color:#f3f3f1;font:12px var(--mono);cursor:pointer}
 .skill .copy:hover{background:var(--field);color:var(--field-ink);border-color:var(--field)}
 .skill .copy:focus-visible{outline:2px solid var(--field);outline-offset:2px}
-.skill .cmd:has(.copy) pre{padding-right:90px}
+/* abas de sistema operacional pros comandos */
+.os-tabs{display:flex;gap:4px;margin-bottom:var(--s2)}
+.os-tab{min-height:34px;padding:0 14px;font:12px var(--mono);border:1px solid var(--line-2);background:var(--card);color:var(--fg-2);cursor:pointer}
+.os-tab[aria-selected="true"]{border-color:var(--fg);color:var(--fg);background:var(--bg-2)}
 .skill .need{margin-top:var(--s2);font-size:14px;color:var(--fg-2)}
 .skill .need a,.skill .files a{color:var(--me-ink);text-decoration:underline}
 .skill .files{list-style:none;padding:0;margin:0}

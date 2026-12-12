@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=7bdbf850">
 <style>
 .hidden{display:none!important}
 .agent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--s5);padding:var(--s6) var(--s4) var(--s5);align-items:start}
@@ -82,12 +82,27 @@
 .empty-titlebar .result-close{display:none}
 .empty-ico{display:none}
 .empty-msg{font:800 28px/1.15 var(--serif);font-stretch:118%;margin-top:6px}
+/* #11: busca primeiro, exemplos clicáveis, config da IA recolhida, resultado de exemplo */
+.examples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:var(--s2)}
+.examples .ex-label{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ex{border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--fg-2);background:var(--card);cursor:pointer}
+.ex:hover{border-color:var(--fg);color:var(--fg)}
+.ai-config{margin-top:var(--s3);border:1px solid var(--line);border-radius:var(--r);padding:0 12px}
+.ai-config>summary{cursor:pointer;padding:12px 0;font:12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;list-style:none}
+.ai-config>summary::-webkit-details-marker{display:none}
+.ai-config>summary::before{content:'▸ ';color:var(--accent)}
+.ai-config[open]>summary::before{content:'▾ '}
+.ai-config[open]{padding-bottom:12px}
+.ai-adv{margin-top:var(--s3)}
+.ai-adv>summary{cursor:pointer;font:12px var(--mono);color:var(--muted)}
+.ex-result{margin-top:var(--s4);border:1px dashed var(--line-2);border-radius:var(--r);padding:var(--s3)}
+.ex-result-head{font:11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
 @media (max-width:900px){.agent{grid-template-columns:1fr;padding:var(--s4) var(--s3);gap:var(--s3)}.row2{grid-template-columns:1fr}.agent>div:first-child{display:contents}.panel{order:2}.steps{order:3;margin-top:0}}
 </style>
-<script src="vendor/gsap.min.js" defer></script>
-<script src="assets/i18n.js" defer></script>
-<script src="assets/site.js" defer></script>
-<script type="module" src="assets/agent.js"></script>
+<script src="vendor/gsap.min.js?v=ff86cb55" defer></script>
+<script src="assets/i18n.js?v=277df399" defer></script>
+<script src="assets/site.js?v=cc90d30a" defer></script>
+<script type="module" src="assets/agent.js?v=13d872cc"></script>
 </head>
 <body>
 <header class="topbar">
@@ -115,29 +130,39 @@
   </div>
 
   <div class="panel" data-rise>
-    <div class="row2">
-      <label><span class="lbl" data-i18n="agent.provider">AI provider</span>
-        <select class="field" id="provider-select">
-          <option value="anthropic">Claude (Anthropic)</option>
-          <option value="groq">Groq (Llama 3.3)</option>
-          <option value="gemini">Google Gemini</option>
-          <option value="openrouter">OpenRouter (free model)</option>
-        </select></label>
-      <label><span class="lbl" data-i18n="agent.key">API key</span>
-        <input class="field" type="password" id="api-key" placeholder="sk-ant-..." autocomplete="off">
-        <p class="key-note" data-i18n="agent.keyNote">Stays in this browser and goes only to the provider you pick. Use a key with a spending limit.</p>
-        <p id="api-key-warning" class="key-warn hidden"><span data-i18n="agent.keySaved">Key saved only in this browser.</span> <button type="button" class="key-forget" id="key-forget" data-i18n="agent.keyForget">Forget key</button></p></label>
-    </div>
-    <label class="model-row"><span class="lbl" data-i18n="agent.model">Model (optional)</span>
-      <input class="field" id="model-input" autocomplete="off" spellcheck="false">
-      <p class="key-note" data-i18n="agent.modelNote">Leave blank for the default. If the provider retires a model, paste a current model id here.</p></label>
     <div class="ask">
-      <span class="terminal-prompt"></span>
       <label class="sr" for="query-input" data-i18n="agent.askLabel">What do you want to build?</label>
       <input type="text" id="query-input" placeholder="e.g. a bot that transcribes WhatsApp voice notes" data-i18n-ph="agent.ph">
       <button id="search-btn" data-i18n="agent.btn">Find repos</button>
     </div>
+    <div class="examples" id="examples">
+      <span class="ex-label" data-i18n="agent.exLabel">Try</span>
+      <button type="button" class="ex" data-i18n="agent.ex1"></button>
+      <button type="button" class="ex" data-i18n="agent.ex2"></button>
+      <button type="button" class="ex" data-i18n="agent.ex3"></button>
+    </div>
     <div id="history-container" class="history-row hidden"></div>
+    <details class="ai-config" id="ai-config">
+      <summary data-i18n="agent.config">Configure the AI (provider + key)</summary>
+      <div class="row2">
+        <label><span class="lbl" data-i18n="agent.provider">AI provider</span>
+          <select class="field" id="provider-select">
+            <option value="openrouter" selected>OpenRouter (free model)</option>
+            <option value="anthropic">Claude (Anthropic)</option>
+            <option value="groq">Groq (Llama 3.3)</option>
+            <option value="gemini">Google Gemini</option>
+          </select></label>
+        <label><span class="lbl" data-i18n="agent.key">API key</span>
+          <input class="field" type="password" id="api-key" placeholder="sk-or-..." autocomplete="off">
+          <p class="key-note" data-i18n="agent.keyNote">Stays in this browser and goes only to the provider you pick. Use a key with a spending limit.</p>
+          <p id="api-key-warning" class="key-warn hidden"><span data-i18n="agent.keySaved">Key saved only in this browser.</span> <button type="button" class="key-forget" id="key-forget" data-i18n="agent.keyForget">Forget key</button></p></label>
+      </div>
+      <details class="ai-adv"><summary data-i18n="agent.advanced">Advanced</summary>
+        <label class="model-row"><span class="lbl" data-i18n="agent.model">Model (optional)</span>
+          <input class="field" id="model-input" autocomplete="off" spellcheck="false">
+          <p class="key-note" data-i18n="agent.modelNote">Leave blank for the default. If the provider retires a model, paste a current model id here.</p></label>
+      </details>
+    </details>
     <div id="progress-bar" class="progress-box hidden">
       <div class="progress-label" data-i18n="agent.loadingModel">Loading the search model</div>
       <div class="progress-track"><span id="progress-fill" class="progress-blocks">░░░░░░░░░░</span><span id="progress-pct" class="progress-pct">0%</span></div>
@@ -156,6 +181,6 @@
 
 
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
-<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js"></script>
+<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>
 </html>

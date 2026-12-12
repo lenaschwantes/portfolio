@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css">
-<link rel="stylesheet" href="../assets/skill.css">
+<link rel="stylesheet" href="../assets/site.css?v=7bdbf850">
+<link rel="stylesheet" href="../assets/skill.css?v=b707c96f">
 </head>
 <body>
 
@@ -35,13 +35,29 @@
   <p class="eyebrow">Claude Code skill</p>
   <h1>repo-scout</h1>
   <p class="lede" data-i18n="skill.lede">Ask Claude "is there a lib for X?" or "what can I use to build Y?" and it searches this library and live GitHub before answering, instead of suggesting tools from memory.</p>
+  <p class="need" data-i18n="skill.what">A skill is a set of instructions that Claude Code loads on its own when it fits the task.</p>
 
   <h2 data-i18n="skill.install">Install</h2>
-  <div class="cmd"><pre><code>mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
-curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
-curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre><button class="copy" type="button" data-cmd="mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
+  <div class="os-tabs" role="tablist" aria-label="OS">
+    <button class="os-tab" type="button" data-os="unix" aria-selected="true">macOS / Linux</button>
+    <button class="os-tab" type="button" data-os="win" aria-selected="false">Windows</button>
+  </div>
+  <div class="cmd" data-os="unix">
+    <div class="cmd-head"><span class="cmd-label">bash</span><button class="copy" type="button" data-cmd="mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
 curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
 curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
+    <pre><code>mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
+curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
+curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
+  </div>
+  <div class="cmd" data-os="win" hidden>
+    <div class="cmd-head"><span class="cmd-label">PowerShell</span><button class="copy" type="button" data-cmd="New-Item -ItemType Directory -Force &quot;$HOME\.claude\skills\repo-scout&quot; | Out-Null; cd &quot;$HOME\.claude\skills\repo-scout&quot;
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
+    <pre><code>New-Item -ItemType Directory -Force "$HOME\.claude\skills\repo-scout" | Out-Null; cd "$HOME\.claude\skills\repo-scout"
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
+  </div>
   <p class="need" data-i18n-html="skill.needs">Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.</p>
 
   <h2 data-i18n="skill.try">Try it</h2>
@@ -55,10 +71,10 @@ curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skil
   </ul>
 </main>
 
-<script src="../assets/i18n.js" defer></script>
-<script src="../assets/site.js" defer></script>
-<script src="../assets/skill.js" defer></script>
+<script src="../assets/i18n.js?v=277df399" defer></script>
+<script src="../assets/site.js?v=cc90d30a" defer></script>
+<script src="../assets/skill.js?v=f7726a60" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
-<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="../vendor/goatcounter.js"></script>
+<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="../vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@
 .chapter .grid .card:first-child{grid-column:span 2;grid-row:span 2}
 .chapter .grid .card:first-child .c-name{font:800 34px/1.05 var(--serif);font-stretch:118%;letter-spacing:-.015em}
 .chapter .grid .card:first-child .c-desc{font-size:16px;-webkit-line-clamp:5}
-.card{position:relative;display:flex;flex-direction:column;gap:10px;min-height:190px;padding:var(--s3) var(--s3) 14px;
+.card{position:relative;display:flex;flex-direction:column;gap:10px;min-height:156px;padding:var(--s3) var(--s3) 14px;
   background:var(--card);cursor:pointer;transition:background .15s}
 .card:hover{background:var(--bg)}
 .card:hover .c-go{opacity:1;transform:none}
@@ -128,6 +128,13 @@
 .c-name a{text-decoration:none}
 .c-name a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
 .c-desc{color:var(--fg-2);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* "substitui X": promovido pra logo abaixo do nome, com os nomes em destaque */
+.c-alt{font-size:13px;color:var(--muted);margin:-3px 0 0;line-height:1.3}
+.c-alt b{color:var(--fg);font-weight:600}
+/* "Esc para fechar" não existe no celular → esconde o trecho abaixo de 760px (#15) */
+@media (max-width:760px){.d-esc{display:none}}
+/* Ravena/Helena: liga a persona à pessoa sem mexer na marca (#15) */
+.foot-who{color:var(--muted);font-size:13px}
 .c-meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .c-meta .picked{color:var(--me)}
 /* selo "eu uso": o que está nos meus projetos */

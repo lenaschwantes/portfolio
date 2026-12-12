@@ -30,7 +30,6 @@
       { name: 'trimstray/the-book-of-secret-knowledge', desc: 'Utilities, cheatsheets and one-liners', url: 'https://github.com/trimstray/the-book-of-secret-knowledge', descPt: 'Utilitários, cheatsheets e one-liners' },
       { name: 'sbilly/awesome-security', desc: 'Security tools and resources', url: 'https://github.com/sbilly/awesome-security', descPt: 'Ferramentas e recursos de segurança' },
       { name: 'EbookFoundation/free-programming-books', desc: 'Free programming books in many languages', url: 'https://github.com/EbookFoundation/free-programming-books', descPt: 'Livros de programação grátis em vários idiomas' },
-      { name: 'kahun/awesome-sysadmin', desc: 'Backups, config management, monitoring and more', url: 'https://github.com/kahun/awesome-sysadmin', descPt: 'Backups, config management, monitoramento e mais' },
       { name: 'jnv/lists', desc: 'The list of awesome lists of awesome lists', url: 'https://github.com/jnv/lists', descPt: 'A lista de listas de listas awesome' },
     ],
     dirs: [
@@ -85,12 +84,14 @@
 
   const lang = () => window.I18N ? I18N.lang : (new URLSearchParams(location.search).get('l') || 'en');
 
+  // quantos cards de cada seção ganham destaque (os de começar por); o resto fica neutro
+  const REC = { gh: 5, dirs: 4, niche: 3, ai: 2, ref: 3 };
   function render() {
     const pt = lang() === 'pt';
     Object.entries(LISTS).forEach(([key, items]) => {
       const el = document.getElementById(key + '-lists');
       if (!el) return;
-      el.innerHTML = items.map(x => `<a class="list-card" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">
+      el.innerHTML = items.map((x, i) => `<a class="list-card${i < (REC[key] || 0) ? ' rec' : ''}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">
         <span class="lc-icon"><img src="https://icons.duckduckgo.com/ip3/${esc(new URL(x.url).hostname)}.ico" alt="" width="24" height="24" loading="lazy"></span>
         <span class="lc-body"><strong>${esc(x.name)}</strong><span class="lc-desc">${esc(pt && x.descPt ? x.descPt : x.desc)}</span></span>
         <span class="lc-arrow">↗</span>

@@ -12,9 +12,10 @@
   // imagem gerada no Gemini a partir de referência da Helena (2000×500, 4 frames de 500×500)
   const avatar = () => `<div class="px-wrap" aria-hidden="true"><div class="px-me" data-f="idle"></div></div>`;
 
+  // 3 passos: o que é, como buscar, salvar/compartilhar. A skill fica no menu (link "Claude skill"), não como passo final obrigatório.
   const lines = () => [
     t('hello.1', { t: num(TOOLS_META.count || 0), r: num(TOOLS_META.repos || 0) }),
-    t('hello.2'), t('hello.3'), t('hello.4'),
+    t('hello.2'), t('hello.3'),
   ];
 
   // ── DOM ──
@@ -105,8 +106,15 @@
     markSeen();
     if (hadFocus) launcher.focus();
   }
+  // terminar o tour ("Começar a explorar") leva pra biblioteca e põe o cursor na busca — antes não fazia nada
+  function finish() {
+    close();
+    const search = document.getElementById('q'), lib = document.getElementById('library');
+    if (lib && TB.scrollTo) TB.scrollTo(lib, { immediate: reduced });
+    if (search) setTimeout(() => search.focus({ preventScroll: true }), reduced ? 0 : 420);
+  }
 
-  next.addEventListener('click', () => { if (finishLine()) return; step === lines().length - 1 ? close() : say(step + 1); });
+  next.addEventListener('click', () => { if (finishLine()) return; step === lines().length - 1 ? finish() : say(step + 1); });
   skip.addEventListener('click', close);
   skill.addEventListener('click', markSeen);
   q('.hello-x').addEventListener('click', close);
