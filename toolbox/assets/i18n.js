@@ -6,7 +6,7 @@
     en: {
       'nav.library': 'Library', 'nav.agent': 'AI search', 'nav.lists': 'Lists', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Claude Code skill that searches this library and live GitHub for what fits your project', 'skill.lede': 'Ask Claude "is there a lib for X?" or "what can I use to build Y?" and it searches this library and live GitHub before answering, instead of suggesting tools from memory.', 'skill.what': 'A skill is a set of instructions that Claude Code — Anthropic\'s coding agent in the terminal — loads on its own when it fits the task.', 'skill.install': 'Install', 'skill.copy': 'Copy', 'skill.needs': 'Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.', 'skill.try': 'Try it', 'skill.tryP': 'Or just ask Claude Code for a tool. The skill kicks in on its own.', 'skill.files': 'Files', 'skill.fSkill': 'instructions Claude reads', 'skill.fScout': 'the search script',
-      'nav.saved': ' Saved', 'nav.hint': 'press / to search', 'lang.other': '🇧🇷 PT', 'lang.label': 'Ver em português',
+      'nav.saved': ' Saved', 'nav.hint': 'press / to search', 'lang.other': 'PT', 'lang.label': 'Ver em português',
       'hero.eyebrow': "ravena's toolbox · restocked",
       'hero.h1': "ravena's toolbox: free tools and open-source projects", 'swap.like': 'Like', 'swap.but': 'but open source:', 'swap.app': 'Search alternatives to {x}',
       'hero.lede': 'A personal curation of free <span class="kind">tools</span> and <span class="kind r">open-source projects</span>, sorted by what they do, with recommendations I actually use.',
@@ -89,7 +89,7 @@
     pt: {
       'nav.library': 'Biblioteca', 'nav.agent': 'Busca IA', 'nav.lists': 'Listas', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Skill do Claude Code que busca nesta biblioteca e no GitHub o que serve para o seu projeto', 'skill.lede': 'Pergunte ao Claude "tem uma lib pra X?" ou "o que eu uso pra construir Y?" e ele busca nesta biblioteca e no GitHub antes de responder, em vez de sugerir ferramenta de memória.', 'skill.what': 'Uma skill é um conjunto de instruções que o Claude Code — o agente de código no terminal da Anthropic — carrega sozinho quando serve à tarefa.', 'skill.install': 'Instalar', 'skill.copy': 'Copiar', 'skill.needs': 'Precisa de Python 3. A busca ao vivo no GitHub também precisa do <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logado.', 'skill.try': 'Testar', 'skill.tryP': 'Ou só peça uma ferramenta ao Claude Code. A skill entra sozinha.', 'skill.files': 'Arquivos', 'skill.fSkill': 'instruções que o Claude lê', 'skill.fScout': 'o script de busca',
-      'nav.saved': ' Salvos', 'nav.hint': 'aperte / para buscar', 'lang.other': '🇺🇸 EN', 'lang.label': 'View in English',
+      'nav.saved': ' Salvos', 'nav.hint': 'aperte / para buscar', 'lang.other': 'EN', 'lang.label': 'View in English',
       'hero.eyebrow': 'a caixa de ferramentas da ravena · reabastecida em',
       'hero.h1': 'ravena\'s toolbox: ferramentas gratuitas e projetos open source', 'swap.like': 'Tipo', 'swap.but': 'só que open source:', 'swap.app': 'Buscar alternativas a {x}',
       'hero.lede': 'Uma curadoria pessoal de <span class="kind">ferramentas</span> gratuitas e <span class="kind r">projetos open source</span>, organizados pelo que fazem, com recomendações que eu realmente uso.',

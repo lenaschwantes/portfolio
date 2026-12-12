@@ -100,8 +100,15 @@ body.leaving{opacity:0}
 .topnav a[aria-current="page"]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--me)}
 .topbar .spacer{flex:1}
 .topbar .hint{color:var(--muted)}
-.lang-btn{font:500 12px var(--mono);letter-spacing:.04em;padding:6px 9px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg-2)}
-.lang-btn:hover{border-color:var(--fg);color:var(--fg)}
+.lang-btn{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--mono);letter-spacing:.04em;padding:6px 11px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg)}
+.lang-btn:hover{border-color:var(--fg);color:var(--fg);background:var(--bg-2)}
+/* bandeira do idioma de destino: SVG (emoji de bandeira não renderiza no Windows) */
+.lang-btn .flag{width:22px;height:15px;flex:none;border-radius:2px;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.flag-br{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Crect width='28' height='20' fill='%23009b3a'/%3E%3Cpath d='M14 2 26 10 14 18 2 10z' fill='%23fedf00'/%3E%3Ccircle cx='14' cy='10' r='4.2' fill='%23002776'/%3E%3C/svg%3E")}
+.flag-us{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Crect width='28' height='20' fill='%23fff'/%3E%3Cg fill='%23b22234'%3E%3Crect width='28' height='2.86'/%3E%3Crect y='5.71' width='28' height='2.86'/%3E%3Crect y='11.43' width='28' height='2.86'/%3E%3Crect y='17.14' width='28' height='2.86'/%3E%3C/g%3E%3Crect width='12' height='11.43' fill='%233c3b6e'/%3E%3C/svg%3E")}
+/* o botão leva ao OUTRO idioma → mostra a bandeira do destino */
+html[lang^="en"] .lang-btn .flag-us{display:none}
+html[lang^="pt"] .lang-btn .flag-br{display:none}
 .btn-saved{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r)}
 .btn-saved:hover{border-color:var(--fg)}
 .btn-saved[aria-pressed="true"]{background:var(--me);color:#fff;border-color:var(--me)}

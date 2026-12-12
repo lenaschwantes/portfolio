@@ -311,7 +311,8 @@
   .figures .stamp{display:none}
   .collage{height:84px}
   .collage a{width:40px;height:40px}
-  .mega{margin-top:var(--s2)}
+  /* no celular o TOOLBOX gigante cabe inteiro (23.5vw sangrava mostrando só "TOOLB") */
+  .mega{margin-top:var(--s2);font-size:15vw}
   .toolbar{position:static;padding:var(--s2) var(--s3)}
   .toolbar select.field{flex:1 1 40%;min-width:0}
   .search kbd{display:none}
