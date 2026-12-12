@@ -98,7 +98,7 @@
     return toks.map(w => PTEN[w] ? PTEN[w].slice() : [w]);
   }
   // dedup na exibição: a mesma URL aparece em várias seções do FMHY; mantém a primeira (melhor ranqueada)
-  const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/[#?].*$/, '').replace(/\/+$/, '');
+  const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
   function dedup(items) {
     const seen = new Set(), out = [];
     for (const x of items) { const k = normUrl(x.url); if (k && seen.has(k)) continue; if (k) seen.add(k); out.push(x); }
@@ -332,7 +332,7 @@
     if (!list.length) {
       html += `<div class="empty"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
         <p>${S.fav ? t('empty.savedP') : t('empty.noneP')}</p>
-        <button class="btn" data-clear>${t('res.clear')}</button></div>`;
+        <div class="empty-acts">${S.q && !S.fav && !S.list ? `<a class="btn" href="agent.html?q=${encodeURIComponent(S.q)}">${t('empty.tryAi')}</a>` : ''}<button class="link" data-clear>${t('res.clear')}</button></div></div>`;
       $('main').innerHTML = html; shown = 0; $('more').textContent = ''; return;
     }
     if (S.type === 'all') {
@@ -556,9 +556,21 @@
     const deck = FAMOUS.filter(a => by.get(a)?.size >= 3).map(a => [a, [...by.get(a).values()].sort((p, q) => rank(q) - rank(p)).slice(0, 4)]);
     if (!deck.length) return;
     let i = 0;
+    // "Tipo <app>," cabe numa linha só: nome longo ("Adobe Photoshop") encolhe até 55% em vez de quebrar,
+    // assim a vírgula não fica sozinha e a página não pula a cada troca
+    const l1 = $('swapL1'), q = l1?.parentElement;
+    const fitSwap = () => {
+      if (!l1) return;
+      app.style.fontSize = '';
+      const over = () => l1.getBoundingClientRect().width > q.clientWidth;   // span inline: scrollWidth é sempre 0
+      for (let s = .95; over() && s > .5; s -= .05) app.style.fontSize = s.toFixed(2) + 'em';
+    };
+    addEventListener('resize', fitSwap);
+    document.fonts?.ready.then(fitSwap);
     const show = () => {
       const [name, alts] = deck[i];
       app.textContent = name; app.dataset.q = name; app.setAttribute('aria-label', t('swap.app', { x: name }));
+      fitSwap();
       ul.innerHTML = alts.map(x => `<li><button type="button" data-open="${esc(x.id)}">${icon(x.url, x.name, 22)}<span>${esc(x.name)}</span></button></li>`).join('');
     };
     show();
@@ -577,4 +589,10 @@
 
   persist(); readURL(); render(); heroSwap();
   TB.smooth(); TB.intro();
+  // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
+  if (!browsing()) {
+    const toResults = () => TB.scrollTo($('library'), { immediate: true });
+    toResults();
+    document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
+  }
 })();

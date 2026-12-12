@@ -28,6 +28,8 @@
 /* abertura: app pago em destaque lima, alternativas reais embaixo */
 .swap-q{font:800 clamp(40px,5.4vw,80px)/1 var(--serif);font-stretch:118%;letter-spacing:-.035em}
 .swap-q em{color:var(--me);font-style:normal}
+/* "Tipo <app>," fica sempre numa linha: nome longo encolhe (library.js, fitSwap) em vez de quebrar e deixar a vírgula sozinha */
+.swap-l1{white-space:nowrap}
 .swap-app{font:inherit;letter-spacing:inherit;color:var(--field-ink);background:var(--field);border:0;padding:0 .1em;cursor:pointer;box-shadow:inset 0 -.07em 0 #0e0e0e}
 .swap-app:hover{text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.1em}
 .swap-app:focus-visible,.swap-alts button:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
@@ -130,6 +132,7 @@
 .c-meta .picked{color:var(--me)}
 /* selo "eu uso": o que está nos meus projetos */
 .c-meta .mine{background:var(--me-ink);color:#fff;padding:1px 6px;font-weight:500;letter-spacing:.03em}
+.d-facts dd{min-width:0;overflow-wrap:anywhere}
 .d-facts dd.mine{color:var(--me-ink);font-weight:600}
 .card .stamp{position:absolute;right:14px;bottom:14px}
 .card:has(.stamp) .c-meta{padding-right:76px}
@@ -217,6 +220,7 @@
 .empty{padding:var(--s6) var(--s4);max-width:60ch}
 .empty h3{font:800 36px/1.1 var(--serif);font-stretch:118%;margin-bottom:var(--s2)}
 .empty p{color:var(--fg-2);margin-bottom:var(--s3)}
+.empty-acts{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .skeleton{height:190px;background:linear-gradient(90deg,var(--card),var(--bg-2),var(--card));background-size:200% 100%;animation:sk 1.2s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
 
@@ -225,7 +229,7 @@
 .d-title{display:flex;gap:14px;align-items:center;margin:var(--s3) 0 var(--s2)}
 .d-title h2{font:800 40px/1.02 var(--serif);font-stretch:118%;letter-spacing:-.02em;word-break:break-word}
 .d-desc{font-size:17px;color:var(--fg-2);margin-bottom:var(--s4)}
-.d-facts{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;padding:var(--s3) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+.d-facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;padding:var(--s3) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
 .d-facts dt{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
 .d-facts dd button{text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .d-facts dd button:hover{text-decoration-color:var(--accent)}
@@ -242,10 +246,12 @@
 .rel button:hover .r-name{text-decoration:underline;text-decoration-color:var(--accent)}
 .rel .r-name{font-weight:600;font-size:15px}
 .rel .r-desc{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.rel button>span{min-width:0;flex:1}
 .hint-line{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* ── tooltips ⓘ ── */
 .tip-wrap{white-space:nowrap}
+.d-facts .tip-wrap{white-space:normal}   /* frase longa no painel quebra em vez de alargar */
 .tip-i{display:inline-block;cursor:help;font-style:normal;font-size:11px;color:var(--muted);margin-left:3px;position:relative;vertical-align:middle;line-height:1}
 .tip-i::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:normal;width:max-content;max-width:240px;padding:6px 10px;border-radius:6px;font:12px/1.4 var(--mono);background:var(--fg);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s;z-index:90}
 .tip-i:hover::after,.tip-i:focus::after{opacity:1}
@@ -311,7 +317,8 @@
   .results-head{padding:var(--s4) var(--s3) var(--s2)}
   .chips{padding:0 var(--s3) var(--s2)}
   .results{padding:var(--s2) var(--s3) 0}
-  .grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .c-name{overflow-wrap:anywhere}
   .card{min-height:0}
   .c-go{display:none}
   .save{width:44px;height:44px;margin:-10px -10px -6px 0}

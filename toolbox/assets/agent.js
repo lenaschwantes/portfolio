@@ -79,6 +79,9 @@
     ui.apiKey.value = _initKey;
     if (_initKey) ui.keyWarn.classList.remove('hidden');
     syncModelField(ui.provider.value);
+    // vindo da tela vazia da biblioteca (?q=): já preenche a busca
+    const _q = new URLSearchParams(location.search).get('q');
+    if (_q && ui.query) { ui.query.value = _q; ui.query.focus(); }
 
     // ── hash ──────────────────────────────────────────────────────────────
     async function hashStr(str) {

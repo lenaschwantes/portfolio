@@ -91,7 +91,7 @@
       const el = document.getElementById(key + '-lists');
       if (!el) return;
       el.innerHTML = items.map(x => `<a class="list-card" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">
-        <span class="lc-icon"><img src="https://www.google.com/s2/favicons?domain=${esc(new URL(x.url).hostname)}&sz=64" alt="" width="24" height="24"></span>
+        <span class="lc-icon"><img src="https://icons.duckduckgo.com/ip3/${esc(new URL(x.url).hostname)}.ico" alt="" width="24" height="24" loading="lazy"></span>
         <span class="lc-body"><strong>${esc(x.name)}</strong><span class="lc-desc">${esc(pt && x.descPt ? x.descPt : x.desc)}</span></span>
         <span class="lc-arrow">↗</span>
       </a>`).join('');

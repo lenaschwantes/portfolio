@@ -40,6 +40,8 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
+/* rede de segurança: nada empurra a página para os lados no celular */
+body{overflow-x:clip}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--sans);min-height:100vh;
@@ -132,12 +134,12 @@ select.field{padding-right:32px;appearance:none;
 /* ── painel lateral (detalhes) ── */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(520px,100%);background:var(--bg);
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(520px,100vw);background:var(--bg);
   border-left:1px solid var(--line-2);box-shadow:-24px 0 48px rgba(0,0,0,.08);
   transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
 .drawer.open{transform:none}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:var(--top);padding:0 var(--s4);border-bottom:1px solid var(--line)}
-.drawer-body{flex:1;overflow-y:auto;padding:var(--s4) var(--s4) var(--s5);overscroll-behavior:contain}
+.drawer-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s4) var(--s4) var(--s5);overscroll-behavior:contain}
 .x{width:40px;height:40px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:var(--r)}
 .x:hover{background:var(--bg-2)}
 
@@ -159,6 +161,11 @@ select.field{padding-right:32px;appearance:none;
   .brand .wordmark{font-size:12px}
   .brand .wordmark b{font-size:17px}
   .topnav a{white-space:nowrap}
+  /* menu rola de lado em vez de alargar a página (EN e Salvos saíam da tela a 375 px) */
+  .topnav{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+  .topnav::-webkit-scrollbar{display:none}
+  .topbar>:not(.topnav){flex-shrink:0}
 }
 @media (max-width:420px){
   .topnav a[data-i18n-title="nav.skillTitle"]{display:none}   /* a skill continua no rodapé */
