@@ -433,16 +433,26 @@
     } catch { $('similar') && ($('similar').innerHTML = `<li class="hint-line">${t('d.simErr')}</li>`); }
   }
   let lastFocus = null;
+  // trap de foco: inerta o resto da página enquanto o painel está aberto (irmãos do drawer, menos o scrim)
+  const drawerBg = on => { const d = $('drawer'), s = $('scrim'); [...d.parentElement.children].forEach(el => { if (el !== d && el !== s) el.inert = on; }); };
   function syncDrawer() {
     const x = S.open && BY_ID.get(S.open), d = $('drawer');
     document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.open === S.open));
     if (!x) {
-      if (d.classList.contains('open')) { d.classList.remove('open'); $('scrim').classList.remove('on'); d.setAttribute('aria-hidden', 'true'); TB.lock(false); lastFocus?.focus?.({ preventScroll: true }); }
+      if (d.classList.contains('open')) {
+        d.classList.remove('open'); $('scrim').classList.remove('on');
+        d.setAttribute('aria-hidden', 'true'); d.removeAttribute('aria-modal');
+        drawerBg(false); TB.lock(false);
+        // devolve o foco ao gatilho; se ele não for mais focável, cai na busca — nunca fica no botão de fechar escondido
+        const back = lastFocus && lastFocus.isConnected && lastFocus !== document.body ? lastFocus : $('q');
+        back?.focus?.({ preventScroll: true });
+      }
       return;
     }
     $('dBody').innerHTML = drawerHtml(x); $('dBody').scrollTop = 0;
     if (!d.classList.contains('open')) { lastFocus = document.activeElement; TB.lock(true); }
-    d.classList.add('open'); $('scrim').classList.add('on'); d.setAttribute('aria-hidden', 'false');
+    d.classList.add('open'); $('scrim').classList.add('on');
+    d.setAttribute('aria-hidden', 'false'); d.setAttribute('aria-modal', 'true'); drawerBg(true);
     $('dClose').focus({ preventScroll: true });
     if (x.kind === 'r') fillSimilar(x);
   }
