@@ -597,12 +597,18 @@
     }, 3500);
   }
 
-  persist(); readURL(); render(); heroSwap();
-  TB.smooth(); TB.intro();
-  // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
-  if (!browsing()) {
-    const toResults = () => TB.scrollTo($('library'), { immediate: true });
-    toResults();
-    document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
-  }
+  // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
+  const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
+  const boot = () => {
+    persist(); readURL(); render(); heroSwap();
+    TB.smooth(); TB.intro();
+    // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
+    if (!browsing()) {
+      const toResults = () => TB.scrollTo($('library'), { immediate: true });
+      toResults();
+      document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
+    }
+  };
+  if (I18N.lang === 'pt') fetch('desc_pt.json').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
+  else boot();
 })();
