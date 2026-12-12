@@ -654,5 +654,5 @@
     }
   };
   if (I18N.lang === 'pt') fetch('desc_pt.json').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
-  else boot();
+  else fetch('desc_en.json').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
 })();
