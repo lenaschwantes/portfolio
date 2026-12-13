@@ -63,7 +63,7 @@
   const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=0fd1cc19').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -653,6 +653,6 @@
       document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
     }
   };
-  if (I18N.lang === 'pt') fetch('desc_pt.json').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
-  else fetch('desc_en.json').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
+  if (I18N.lang === 'pt') fetch('desc_pt.json?v=da493b82').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
+  else fetch('desc_en.json?v=268dd540').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
 })();
