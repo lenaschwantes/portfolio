@@ -42,6 +42,9 @@
 
   // ── dados unificados ───────────────────────────────────────────────────────
   const ITEMS = [];
+  let BY_ID = new Map(), nT = 0, nR = 0;
+  // TOOLS/REPOS chegam por fetch (tools.json/repos.json); initData preenche ITEMS + contadores, indexItems monta hay/BY_ID
+  function initData(TOOLS, REPOS) {
   TOOLS.forEach((t, i) => ITEMS.push({
     kind: 't', id: 't:' + t.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') + '#' + t.section,
     name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [],
@@ -57,10 +60,14 @@
     archived: !!r.archived, last_seen: r.last_seen, ord: 100000 + i, mine: MINE_REPOS.has(r.name.toLowerCase()),
     score: (MINE_REPOS.has(r.name.toLowerCase()) ? 60 : 0) + ({ High: 15, Medium: 8 }[r.rating] || 0) + Math.min(r.days || 0, 300) / 30 - (r.archived ? 50 : 0),
   }));
+  nT = TOOLS.length; nR = REPOS.length;
+  }
   // busca bilíngue: minúsculas + sem acento, para o texto do item e para a consulta
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); x.ahay = norm((x.alt || []).join(' ')); });
-  const BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+  function indexItems() {
+    ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); x.ahay = norm((x.alt || []).join(' ')); });
+    BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+  }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
   const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=0fd1cc19').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
@@ -108,7 +115,6 @@
     for (const x of items) { const k = normUrl(x.url); if (k && seen.has(k)) continue; if (k) seen.add(k); out.push(x); }
     return out;
   }
-  const nT = TOOLS.length, nR = REPOS.length;
 
   // ── salvos (migra as listas antigas de favoritos) ──────────────────────────
   const KEY = 'toolbox.saved';
@@ -559,6 +565,7 @@
   addEventListener('popstate', () => { readURL(); render(); });
 
   // ── início ─────────────────────────────────────────────────────────────────
+  function initStats() {
   document.querySelectorAll('[data-count]').forEach(el => {
     const n = { tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length, cats: CATS.length }[el.dataset.count] ?? 0;
     el.textContent = num(n);
@@ -599,6 +606,7 @@
     });
   })();
   document.querySelectorAll('#type .n').forEach(el => el.textContent = num({ all: nT + nR, tools: nT, repos: nR }[el.dataset.n]));
+  }
   // ── abertura: "Tipo Notion, só que open source:" girando com alternativas reais ──
   function heroSwap() {
     const box = $('swap'), app = $('swapApp'), ul = $('swapAlts'); if (!box) return;
@@ -644,7 +652,7 @@
   // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
   const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
   const boot = () => {
-    persist(); readURL(); render(); heroSwap();
+    persist(); readURL(); render(); heroSwap(); initStats();
     TB.smooth(); TB.intro();
     // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
     if (!browsing()) {
@@ -653,6 +661,15 @@
       document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
     }
   };
-  if (I18N.lang === 'pt') fetch('desc_pt.json?v=da493b82').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
-  else fetch('desc_en.json?v=268dd540').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
+  // descrições PT/EN percorrem ITEMS, então rodam depois de initData/indexItems
+  const bootWithDesc = () => {
+    if (I18N.lang === 'pt') fetch('desc_pt.json?v=da493b82').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
+    else fetch('desc_en.json?v=268dd540').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
+  };
+  // dados grandes por fetch (JSON): tira ~2,9 MB de parse do caminho de render; shell e hero ficam de pé enquanto carregam
+  Promise.all([
+    fetch('tools.json?v=43a72891').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('repos.json?v=52513fff').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+  ]).then(([TOOLS, REPOS]) => { initData(TOOLS, REPOS); indexItems(); bootWithDesc(); })
+    .catch(err => { console.error('toolbox: falha ao carregar os dados', err); const m = $('main'); if (m) m.innerHTML = '<p class="more-line" style="padding:48px 0">' + esc(I18N.lang === 'pt' ? 'Não consegui carregar os dados. Recarregue a página.' : 'Could not load the data. Reload the page.') + '</p>'; });
 })();
