@@ -1,5 +1,5 @@
 // toolbox — biblioteca: ferramentas (FMHY) e repos (GitHub Trending) nas mesmas categorias,
-// em blocos próprios dentro de cada uma. TOOLS vem de tools.js e REPOS de data.js.
+// em blocos próprios dentro de cada uma. TOOLS vem de tools.json e REPOS de repos.json (fetch).
 (() => {
   const { $, esc, safeUrl, toast, copy, icon } = TB;
   const { t, cat: catName, sec: secName, tag: tagName, num } = I18N;
