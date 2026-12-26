@@ -65,7 +65,7 @@
   // busca bilíngue: minúsculas + sem acento, para o texto do item e para a consulta
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function indexItems() {
-    ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nhay = norm(x.name + ' ' + (x.alt || []).join(' ')); x.ahay = norm((x.alt || []).join(' ')); });
+    ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nn = norm(x.name); x.ahay = norm((x.alt || []).join(' ')); x.shay = norm(x.section + ' ' + x.sub); x.khay = norm((x.kw || []).join(' ')); });
     BY_ID = new Map(ITEMS.map(x => [x.id, x]));
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
@@ -82,8 +82,8 @@
     imagem: ['image', 'picture', 'photo'], imagens: ['image', 'picture', 'photo'], foto: ['photo', 'image', 'picture'], fotos: ['photo', 'image'],
     editor: ['editor', 'edit'], editar: ['edit', 'editor'], senha: ['password'], senhas: ['password'], gerenciador: ['manager', 'management'],
     transcrever: ['transcribe', 'transcription'], transcricao: ['transcription', 'transcribe'], audio: ['audio', 'sound'], som: ['sound', 'audio'],
-    anuncio: ['ad', 'ads', 'advert'], anuncios: ['ads', 'ad', 'advert'], bloqueador: ['blocker', 'block'], bloquear: ['block', 'blocker'],
-    planilha: ['spreadsheet', 'sheet'], planilhas: ['spreadsheet', 'sheet'], gravar: ['record', 'recorder', 'capture'], gravador: ['recorder', 'record'],
+    anuncio: ['ad', 'ads', 'advert', 'adblock'], anuncios: ['ads', 'ad', 'advert', 'adblock'], bloqueador: ['blocker', 'block', 'blocking', 'adblock'], bloquear: ['block', 'blocker', 'adblock'],
+    planilha: ['spreadsheet', 'excel', 'google sheets'], planilhas: ['spreadsheet', 'excel', 'google sheets'], gravar: ['record', 'recorder', 'capture'], gravador: ['recorder', 'record'],
     tela: ['screen'], vpn: ['vpn'], antivirus: ['antivirus'], tradutor: ['translator', 'translate', 'translation'], traducao: ['translation', 'translate', 'translator'],
     traduzir: ['translate', 'translator', 'translation'], emulador: ['emulator'], emular: ['emulator', 'emulate'], nuvem: ['cloud'],
     hospedado: ['hosted', 'selfhosted', 'self-hosted'], 'auto-hospedado': ['self-hosted', 'selfhosted', 'hosted'], autohospedado: ['self-hosted', 'selfhosted', 'hosted'], hospedagem: ['hosting', 'hosted'],
@@ -95,18 +95,69 @@
     tarefa: ['task', 'todo'], tarefas: ['task', 'todo', 'tasks'], nota: ['note'], notas: ['note', 'notes'], anotacao: ['note', 'notetaking'], anotacoes: ['note', 'notes'],
     baixar: ['download', 'downloader'], download: ['download', 'downloader'], enviar: ['upload', 'send'], upload: ['upload'], seguranca: ['security', 'secure'],
     privacidade: ['privacy'], fonte: ['font'], fontes: ['font', 'fonts'], icone: ['icon'], icones: ['icon', 'icons'], cor: ['color', 'palette'], cores: ['color', 'palette', 'colors'],
-    pdf: ['pdf'], juntar: ['merge', 'combine', 'join'], unir: ['merge', 'combine', 'join'], dividir: ['split'], assinatura: ['signature', 'sign'],
+    pdf: ['pdf'], juntar: ['merge', 'combine', 'join'], unir: ['merge', 'combine', 'join'], dividir: ['split'], assinatura: ['signature', 'signing', 'docusign'], assinar: ['signature', 'signing', 'docusign'],
     teclado: ['keyboard'], mouse: ['mouse'], terminal: ['terminal', 'shell'], codigo: ['code'], programacao: ['programming', 'code', 'developer'],
     criptografia: ['encryption', 'crypt'], criptografar: ['encrypt', 'encryption'], firewall: ['firewall'], monitor: ['monitor', 'monitoring'], monitoramento: ['monitoring', 'monitor'],
     recuperar: ['recover', 'recovery'], recuperacao: ['recovery', 'recover'], particao: ['partition'], disco: ['disk', 'drive'], limpeza: ['clean', 'cleaner'], limpar: ['clean', 'cleaner'],
+    remover: ['remove', 'remover', 'removal'], tirar: ['remove', 'remover', 'removal'], fundo: ['background'], agenda: ['agenda', 'calendar', 'scheduling'],
+    reuniao: ['meeting', 'video conferencing'], reunioes: ['meeting', 'video conferencing'], videochamada: ['video conferencing', 'video call'], videoconferencia: ['video conferencing', 'video call'],
+    texto: ['text'], voz: ['voice', 'speech'], apresentacao: ['presentation', 'slides'], apresentacoes: ['presentation', 'slides'], curriculo: ['resume', 'cv'],
+    livro: ['book', 'ebook'], livros: ['book', 'ebook'], noticias: ['news'], clima: ['weather'], financas: ['finance', 'budget'], idioma: ['language'], idiomas: ['language'],
+    sincronizar: ['sync'], compartilhar: ['share', 'sharing'], remoto: ['remote'], rede: ['network'], diagrama: ['diagram'], diagramas: ['diagram'], fluxograma: ['flowchart', 'diagram'],
+    celular: ['mobile', 'android', 'ios'],
     ia: ['ai'], inteligencia: ['ai', 'intelligence'], aprendizado: ['learning', 'learn'], aprender: ['learn', 'learning'],
   };
-  // consulta → grupos de sinônimos; palavra sem tradução vira grupo literal (inglês e nomes próprios seguem funcionando)
+  // sinônimos em inglês: valem para quem digita em inglês e para o que o dicionário acima traduziu.
+  // os kits de PDF juntam/dividem/comprimem, mas a descrição deles não diz: entram pela seção
+  const ENSYN = [['merge', 'combine', 'join'], ['download', 'downloader', 'downloading'], ['transcribe', 'transcription', 'speech to text'],
+    ['translate', 'translator', 'translation'], ['record', 'recorder', 'recording'], ['remove', 'remover', 'removal'], ['convert', 'converter', 'conversion'],
+    ['spreadsheet', 'excel', 'microsoft excel', 'google sheets'], ['calendar', 'scheduling'], ['zoom', 'video conferencing'], ['compress', 'compressor', 'compression'],
+    ['signature', 'signing', 'docusign'], ['blocker', 'blocking'], ['encrypt', 'encryption'], ['self-hosted', 'selfhosted'], ['resume', 'cv'], ['background', 'bg']];
+  const EN = {};
+  ENSYN.forEach(g => g.forEach(w => { if (!w.includes(' ')) EN[w] = g; }));
+  EN.adblock = ['adblock', 'ad block', 'ad-block', 'block ads', 'ublock'];
+  EN.sign = ['signature', 'signing', 'docusign'];
+  const PDF_KIT = new Set(['merge', 'combine', 'join', 'split', 'compress', 'compressor', 'sign', 'signature', 'edit', 'editor']);
+  // onde o termo aparece: 1 = palavra inteira · .8 = começo de palavra ("record" em "recorder") · .4 = no meio ("pdf" em "ihatepdf")
+  const AN = /[a-z0-9]/;
+  function level(h, w) {
+    let best = 0;
+    for (let i = h.indexOf(w); i >= 0; i = h.indexOf(w, i + 1)) {
+      if (i && AN.test(h[i - 1])) { best = best || .4; continue; }
+      const e = h[i + w.length];
+      if (!e || !AN.test(e) || (e === 's' && !AN.test(h[i + w.length + 1] || ''))) return 1;
+      best = .8;
+    }
+    return best;
+  }
+  // o que foi digitado casa até no meio da palavra; sinônimo só casa no começo (e, se curto, só inteiro):
+  // "ad" não acha "download", "sheet" não acha "cheatsheet"
+  const hit = (h, g) => {
+    let best = 0;
+    for (const m of g) {
+      if (!h.includes(m.w)) continue;
+      const l = level(h, m.w);
+      if (l >= (m.lit ? (m.w.length > 2 ? .4 : .8) : m.w.length > 3 ? .8 : 1)) best = Math.max(best, m.lit ? l : l * .85);
+      if (best === 1) break;
+    }
+    return best;
+  };
+  // consulta → grupos de termos; o item casa quando cada grupo casa com pelo menos um termo
   function parseQuery(q) {
-    const raw = norm(q).split(/\s+/).filter(Boolean);
+    // "bloqueador de anúncios" / "ad blocker" é um assunto só; palavra por palavra vinham bloqueadores de chamada
+    const raw = norm(q).replace(/\b(bloque\w+ (de )?(anuncio|propaganda)s?|ads?[ -]?block\w*)\b/g, 'adblock').split(/\s+/).filter(Boolean);
     let toks = raw.filter(w => !STOP.has(w));
     if (!toks.length) toks = raw;
-    return toks.map(w => PTEN[w] ? PTEN[w].slice() : [w]);
+    const pdf = toks.includes('pdf');
+    return toks.map(w => {
+      const pt = Object.hasOwn(PTEN, w) ? PTEN[w] : null;
+      const lit = !pt || pt.includes(w);   // palavra só do português ("som") não casa no meio das inglesas ("awesome")
+      const syn = new Set([w, ...(pt || [])]);
+      if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) syn.add(w.slice(0, -1));
+      [...syn].forEach(s => Object.hasOwn(EN, s) && EN[s].forEach(e => syn.add(e)));
+      if (pdf && [...syn].some(s => PDF_KIT.has(s))) syn.add('pdf toolkits');
+      return [...syn].map(s => ({ w: s, lit: s === w && lit }));
+    });
   }
   // dedup na exibição: a mesma URL aparece em várias seções do FMHY; mantém a primeira (melhor ranqueada)
   const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
@@ -159,14 +210,38 @@
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
-  let words = [], HL = null, ALT_INTENT = false;
+  let words = [], HL = null, ALT_INTENT = false, QID = 0;
+  // casa com a busca? guardado por consulta: a página pergunta isso três vezes por item (lista, índice e abas)
+  function textMatch(x) {
+    if (!words.length) return true;
+    if (x._qid === QID) return x._ok;
+    x._qid = QID;
+    // intenção "alternativa a X": tira o próprio X dos resultados (o nome bate, mas ele não substitui nada)
+    return x._ok = words.every(g => hit(x.hay, g)) && !(ALT_INTENT && words.every(g => hit(x.nn, g)) && !words.every(g => hit(x.ahay, g)));
+  }
+  // relevância do texto: app que substitui o buscado > nome > palavra-chave > seção > descrição
+  const COMMUNITY = /^https?:\/\/(www\.|old\.)?(reddit\.com|discord\.(gg|com\/invite)|t\.me)\//i;
+  function relevance(x) {
+    if (!words.length) return 0;
+    const q = norm(S.q).trim(), avg = f => words.reduce((s, g) => s + f(g), 0) / words.length;
+    if (ALT_INTENT) return words.every(g => hit(x.ahay, g)) ? 100 : avg(g => hit(x.shay, g)) * 20;
+    // substituto direto: a lista "substitui" tem o próprio app buscado ("excel" → "Microsoft Excel"), não só uma palavra em comum
+    const alts = (x.alt || []).map(norm), bare = a => a.replace(/^(adobe|microsoft|apple) /, '');
+    const exact = alts.some(a => a === q || bare(a) === q);
+    const direct = exact || (words.length === 1 && alts.some(a => words[0].some(m => a === m.w)));
+    const inName = g => Math.max(hit(x.nn, g), g.some(m => m.w.length > (m.lit ? 2 : 4) && x.nn.includes(m.w)) ? .8 : 0);   // "BentoPDF", "NextCloud"
+    let r = avg(g => Math.max(direct ? 90 : 45 * hit(x.ahay, g), 80 * inName(g), 70 * hit(x.khay, g), 55 * hit(x.shay, g), 45 * hit(x.hay, g))
+      + 10 * hit(x.shay, g) + 5 * hit(x.hay, g));
+    if (x.nn === q || x.nn.split('/')[1] === q) r += 60;                 // o próprio app buscado
+    else if (exact) r += 30;
+    if (COMMUNITY.test(x.url)) r -= 40;                                  // fórum ou grupo sobre o assunto, não a ferramenta
+    return r;
+  }
   const repoFilters = () => S.lang || S.lic || S.st;
   const browsing = () => !S.q && !S.cat && !S.pick && !S.fav && !S.list && S.type === 'all' && !repoFilters();
   function matches(x, ignoreType) {
     if (!ignoreType && S.type === 'tools' && x.kind !== 't') return false;
     if (!ignoreType && S.type === 'repos' && x.kind !== 'r') return false;
-    // intenção "alternativa a X": tira o próprio X dos resultados (o nome bate, mas ele não substitui nada)
-    if (ALT_INTENT && words.length && words.every(g => g.some(w => (x._nn ??= norm(x.name)).includes(w))) && !words.every(g => g.some(w => x.ahay.includes(w)))) return false;
     if (S.cat && x.cat !== S.cat) return false;
     if (S.sec && x.section !== S.sec) return false;
     if (S.sub && x.sub !== S.sub) return false;
@@ -180,22 +255,16 @@
       if (S.st === 'active' && ageDays(x.pushed) > 90) return false;
       if (S.st !== 'all' && x.archived) return false;   // arquivados escondidos por padrão; "Incluir arquivados" (all) mostra
     } else if (repoFilters() && S.type === 'repos') return false;
-    return words.every(g => g.some(w => x.hay.includes(w)));
+    return textMatch(x);
   }
   function order(list) {
-    // nome bate: topo; busca pelo app pago que a ferramenta substitui ("photoshop" → GIMP): logo abaixo
-    const nm = x => x._nn ??= norm(x.name);
-    const nameHit = x => {
-      if (!words.length) return 0;
-      const inAlt = x.ahay && words.every(g => g.some(w => x.ahay.includes(w)));
-      if (ALT_INTENT) return inAlt ? 100 : 0;                 // "alternativa a X": quem substitui X sobe, o resto do nome não conta
-      return words.every(g => g.some(w => nm(x).includes(w))) ? 100 : inAlt ? 90 : 0;
-    };
+    // numa busca, a escolha pessoal pesa um pouco menos (80%): ajuda a desempatar e não passa na frente do que foi pedido
+    list.forEach(x => { x._r = words.length ? relevance(x) + x.score * .8 : x.score; });
     const by = {
-      rec: (a, b) => (nameHit(b) + b.score) - (nameHit(a) + a.score) || a.ord - b.ord,
+      rec: (a, b) => b._r - a._r || a.ord - b.ord,
       name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-      stars: (a, b) => (b.stars ?? -1) - (a.stars ?? -1) || (nameHit(b) + b.score) - (nameHit(a) + a.score),
-      recent: (a, b) => (b.pushed || '').localeCompare(a.pushed || '') || (nameHit(b) + b.score) - (nameHit(a) + a.score),
+      stars: (a, b) => (b.stars ?? -1) - (a.stars ?? -1) || b._r - a._r,
+      recent: (a, b) => (b.pushed || '').localeCompare(a.pushed || '') || b._r - a._r,
     }[S.sort];
     return list.sort(by);
   }
@@ -242,7 +311,6 @@
   function matchNoCat(x) {
     if (S.type === 'tools' && x.kind !== 't') return false;
     if (S.type === 'repos' && x.kind !== 'r') return false;
-    if (ALT_INTENT && words.length && words.every(g => g.some(w => (x._nn ??= norm(x.name)).includes(w))) && !words.every(g => g.some(w => x.ahay.includes(w)))) return false;
     if (S.pick && !(x.mine || x.pick || (x.kind === 'r' && x.rating === 'High'))) return false;
     if (S.fav && !saved.has(x.id)) return false;
     if (S.list && !LIST.has(x.id)) return false;
@@ -253,7 +321,7 @@
       if (S.st === 'active' && ageDays(x.pushed) > 90) return false;
       if (S.st !== 'all' && x.archived) return false;
     } else if (repoFilters() && S.type === 'repos') return false;
-    return words.every(g => g.some(w => x.hay.includes(w)));
+    return textMatch(x);
   }
   function renderIndex() {
     const pool = ITEMS.filter(matchNoCat);
@@ -394,8 +462,24 @@
   new IntersectionObserver(es => es.some(e => e.isIntersecting) && more(), { rootMargin: '800px' }).observe($('more'));
 
   // ── controles ──────────────────────────────────────────────────────────────
+  // antes de os dados chegarem: mostra que está carregando (nunca "nada encontrado") e guarda a busca na URL,
+  // que o boot lê quando os dados chegam
+  let DATA = 'loading';
+  function renderWaiting() {
+    const m = $('main'), err = DATA === 'error';
+    m.setAttribute('aria-busy', String(!err));
+    m.innerHTML = `<div class="results-head"><h2>${err || browsing() ? '' : title()}</h2></div>
+      <p class="more-line" role="status">${t(err ? 'load.err' : 'load.wait')}</p>` +
+      (err ? '' : `<div class="results"><div class="grid">${'<div class="skeleton"></div>'.repeat(6)}</div></div>`);
+  }
+  function updateEarly(patch) {
+    const p = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(patch)) v && v !== 'all' && v !== 'rec' ? p.set(k, v === true ? '1' : v) : p.delete(k);
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    readURL(); syncControls(); renderWaiting();
+  }
   function syncControls() {
-    $('q').value = S.q; $('sort').value = S.sort; $('pick').checked = S.pick;
+    if ($('q').value.trim() !== S.q) $('q').value = S.q;   // igual: não mexe, senão apaga o espaço de quem ainda está digitando $('sort').value = S.sort; $('pick').checked = S.pick;
     $('lang').value = S.lang; $('lic').value = S.lic; $('st').value = S.st;
     document.querySelectorAll('#type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.type));
     $('repoFilters').hidden = S.type !== 'repos';
@@ -410,17 +494,19 @@
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
   function render(opts = {}) {
+    if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
+    QID++;
     words = S.q.trim() ? parseQuery(S.q) : [];
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
     ALT_INTENT = !!S.q && words.length > 0 && /(^|\s)(alternativa|alternativas|substituto|substitutos|parecido|semelhante|concorrente|alternative|alternatives|replacement|instead|versus)(\s|$)/.test(norm(S.q));
-    const w = words.flat().map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
     syncControls(); renderIndex(); updateTypeCounts();
     browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
     syncDrawer();
     if (opts.top) TB.scrollTo($('library'), { immediate: TB.reduced });
   }
-  const update = (patch, opts = {}) => { Object.assign(S, patch); writeURL(opts.replace); render(opts); };
+  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
 
   // ── painel de detalhes ─────────────────────────────────────────────────────
   let SIMILAR = null;
@@ -549,9 +635,10 @@
       const c = document.querySelector('#main .card.kb'); if (c) openItem(c.dataset.open);
     }
   });
-  let qt;
-  $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => update({ q: $('q').value.trim(), open: null }, { replace: true }), 180); });
-  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
+  let qt = 0;
+  const typed = () => { clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true }); };
+  $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(typed, 180); });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
   $('sort').addEventListener('change', e => update({ sort: e.target.value }));
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
   ['lang', 'lic', 'st'].forEach(id => $(id).addEventListener('change', e => update({ [id]: e.target.value }, { top: true })));
@@ -605,7 +692,6 @@
       els.forEach(el => gsap.to(el, { x: -dx * 28 * el.dataset.depth, y: -dy * 22 * el.dataset.depth, duration: .8, ease: 'power3.out' }));
     });
   })();
-  document.querySelectorAll('#type .n').forEach(el => el.textContent = num({ all: nT + nR, tools: nT, repos: nR }[el.dataset.n]));
   }
   // ── abertura: "Tipo Notion, só que open source:" girando com alternativas reais ──
   function heroSwap() {
@@ -652,10 +738,13 @@
   // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
   const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
   const boot = () => {
+    if (qt) typed();   // o que foi digitado há menos de 180 ms também conta
+    const typing = document.activeElement === $('q');
+    DATA = 'ready'; $('main').removeAttribute('aria-busy');
     persist(); readURL(); render(); heroSwap(); initStats();
     TB.smooth(); TB.intro();
     // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
-    if (!browsing()) {
+    if (!browsing() && !typing) {
       const toResults = () => TB.scrollTo($('library'), { immediate: true });
       toResults();
       document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
@@ -671,5 +760,6 @@
     fetch('tools.json?v=b8af3281').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=f773d56b').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]).then(([TOOLS, REPOS]) => { initData(TOOLS, REPOS); indexItems(); bootWithDesc(); })
-    .catch(err => { console.error('toolbox: falha ao carregar os dados', err); const m = $('main'); if (m) m.innerHTML = '<p class="more-line" style="padding:48px 0">' + esc(I18N.lang === 'pt' ? 'Não consegui carregar os dados. Recarregue a página.' : 'Could not load the data. Reload the page.') + '</p>'; });
+    .catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
+  readURL(); render();   // já mostra a busca do link e o aviso de carregando
 })();
