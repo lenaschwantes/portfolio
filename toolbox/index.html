@@ -10,6 +10,9 @@
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://helena.schwantes.com.br/toolbox/">
+<!-- dados (tools/repos): inicia o download ja na analise do HTML; prioridade baixa p/ nao competir com o CSS do 1o paint. o fetch no library.js reaproveita o preload (URL igual, com o mesmo ?v=). stamp_assets.py mantem o ?v= em sincronia. -->
+<link rel="preload" href="tools.json?v=43a72891" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="repos.json?v=52513fff" as="fetch" crossorigin fetchpriority="low">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ravena's toolbox">
 <meta property="og:title" content="ravena's toolbox — useful tools and open-source projects">
