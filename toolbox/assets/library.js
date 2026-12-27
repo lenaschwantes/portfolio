@@ -249,9 +249,21 @@
   }
   // dedup na exibição: a mesma URL aparece em várias seções do FMHY; mantém a primeira (melhor ranqueada)
   const normUrl = u => String(u || '').toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
+  const uk = x => (x.uk ||= x.kind + (normUrl(x.url) || x.id));
   function dedup(items) {
     const seen = new Set(), out = [];
-    for (const x of items) { const k = normUrl(x.url); if (k && seen.has(k)) continue; if (k) seen.add(k); out.push(x); }
+    for (const x of items) { const k = uk(x); if (seen.has(k)) continue; seen.add(k); out.push(x); }
+    return out;
+  }
+  // conta do mesmo jeito que a lista mostra (sem repetidos), para abas, índice e título nunca discordarem
+  function tally(ok) {
+    const seen = new Set(), out = { t: 0, r: 0, cats: {} };
+    for (const x of ITEMS) {
+      if (!ok(x)) continue;
+      const k = uk(x), kc = x.cat + '|' + k;
+      if (!seen.has(k)) { seen.add(k); out[x.kind]++; }
+      if (!seen.has(kc)) { seen.add(kc); (out.cats[x.cat] ||= { t: 0, r: 0 })[x.kind]++; }
+    }
     return out;
   }
 
@@ -417,11 +429,14 @@
   }
   function renderIndex() {
     const counts = {}; let total = 0;
-    if (HOME) CATS.forEach(c => { const n = HOME.counts.cats[c]; if (n) total += counts[c] = n.t + n.live; });
-    else ITEMS.forEach(x => { if (matchNoCat(x)) { counts[x.cat] = (counts[x.cat] || 0) + 1; total++; } });
+    const N = HOME ? { t: HOME.counts.tools, r: HOME.counts.repos, cats: HOME.counts.cats } : tally(matchNoCat);
+    total = N.t + N.r; CATS.forEach(c => { const n = N.cats[c]; if (n) counts[c] = n.t + n.r; });
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
       <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
       CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
+    // celular: a faixa rola de lado; a categoria aberta fica à vista
+    const ol = $('index').querySelector?.('ol'), on = ol?.querySelector('[aria-current="true"]');
+    if (on && S.cat && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
   }
 
   // ── respostas por tarefa: "preciso de X → uso Y" ──────────────────────────
@@ -502,13 +517,9 @@
   let HOME = null;
   const setHome = h => { HOME = h; };
   function homeCounts() {
-    const cats = {};
-    for (const x of ITEMS) {
-      const c = cats[x.cat] ||= { t: 0, r: 0, live: 0, secs: [] };
-      if (x.kind === 'r') { c.r++; if (!x.archived) c.live++; }
-      else { c.t++; if (c.secs.length < 8 && !c.secs.includes(x.section)) c.secs.push(x.section); }
-    }
-    return { cats, tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length };
+    const { t: tools, r: repos, cats } = tally(x => !x.archived);
+    for (const x of ITEMS) { if (x.kind !== 't') continue; const l = cats[x.cat].secs ||= []; if (l.length < 8 && !l.includes(x.section)) l.push(x.section); }
+    return { cats, tools, repos, picks: ITEMS.filter(x => x.pick).length };
   }
   function homeHtml() {
     const N = HOME ? HOME.counts : homeCounts();
@@ -518,7 +529,7 @@
       if (!tools.length && !repos.length) return '';
       const topT = order(tools.slice()).slice(0, 3);
       const topR = repos.slice().sort((a, b) => b.days - a.days || (b.stars || 0) - (a.stars || 0)).slice(0, 3);
-      const { t: nTools, r: nRepoAll, secs } = N.cats[c];
+      const { t: nTools, r: nRepoAll, secs = [] } = N.cats[c];
       return `<section class="chapter" id="ch-${i + 1}">
         <div class="ch-head"><h2>${esc(catName(c))}</h2>
           <span class="count">${num(nTools)} ${t('ch.tools')}${nRepoAll ? `, ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
@@ -537,7 +548,7 @@
   let list = [], shown = 0;
   function sectionChips() {
     if (!S.cat) return '';
-    const pool = ITEMS.filter(x => x.cat === S.cat && (S.type === 'all' || (S.type === 'tools') === (x.kind === 't')));
+    const pool = dedup(ITEMS.filter(x => x.cat === S.cat && (S.st === 'all' || !x.archived) && (S.type === 'all' || (S.type === 'tools') === (x.kind === 't'))));
     const secs = new Map(); pool.forEach(x => secs.set(x.section, (secs.get(x.section) || 0) + 1));
     let html = `<div class="chips" role="group" aria-label="Section"><button class="chip" data-sec="" aria-pressed="${!S.sec}">${t('res.allSecs')}</button>` +
       [...secs].map(([s, n]) => `<button class="chip" data-sec="${esc(s)}" aria-pressed="${S.sec === s}">${esc(secName(s))}<span class="n">${n}</span></button>`).join('') + '</div>';
@@ -596,14 +607,14 @@
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
     let html = `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${S.q && !list.length ? `“${esc(S.q)}”` : title()}</h2>
-      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(', ') : num(list.length)}</span>
-      <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() +
+      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(', ') : S.type === 'tools' ? t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }) : t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })}</span>
+      ${list.length ? `<button class="link clear" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button>` : ''}</div>` + shareBar(list) + sectionChips() +
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
       html += `<div class="empty"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
         <p>${S.fav ? t('empty.savedP') : t('empty.noneP')}</p>
-        <div class="empty-acts">${S.q && !S.fav && !S.list ? `<a class="btn" href="agent.html?q=${encodeURIComponent(S.q)}">${t('empty.tryAi')}</a>` : ''}<button class="link" data-clear>${t('res.clear')}</button></div></div>`;
+        <div class="empty-acts">${S.q && !S.fav && !S.list ? `<a class="btn" href="agent.html?q=${encodeURIComponent(S.q)}">${t('empty.tryAi')}</a>` : ''}<button class="${S.fav ? 'btn' : 'link'}" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button></div></div>`;
       $('main').innerHTML = html; shown = 0; $('more').textContent = ''; return;
     }
     if (S.type === 'all') {
@@ -663,8 +674,8 @@
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
   function updateTypeCounts() {
     let nt = 0, nr = 0;
-    if (HOME) Object.values(HOME.counts.cats).forEach(c => { nt += c.t; nr += c.live; });
-    else ITEMS.forEach(x => { if (matches(x, true)) x.kind === 't' ? nt++ : nr++; });
+    if (HOME) ({ tools: nt, repos: nr } = HOME.counts);
+    else ({ t: nt, r: nr } = tally(x => matches(x, true)));
     const map = { all: nt + nr, tools: nt, repos: nr };
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
@@ -852,6 +863,9 @@
   $('btnSaved').addEventListener('click', () => update(S.fav
     ? { fav: false, open: null }
     : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', type: 'all', fav: true, list: null, open: null }, { top: true }));
+  // celular: a busca sai da tela ao rolar; a lupa do menu, que fica preso no topo, leva de volta a ela
+  $('btnFind').addEventListener('click', () => { TB.scrollTo(0, { immediate: true, offset: 0 }); $('q').focus({ preventScroll: true }); });
+  new IntersectionObserver(es => document.body.classList.toggle('past', !es[0].isIntersecting)).observe($('library'));
   $('dClose').addEventListener('click', closeItem);
   $('scrim').addEventListener('click', closeItem);
   // só o painel mudou: não redesenha a lista (perderia a rolagem e os cartões já carregados)
@@ -1030,8 +1044,9 @@
 
   // ── início ─────────────────────────────────────────────────────────────────
   function initStats() {
+  const N = HOME ? HOME.counts : homeCounts();
   document.querySelectorAll('[data-count]').forEach(el => {
-    const n = { tools: HOME ? HOME.counts.tools : nT, repos: HOME ? HOME.counts.repos : nR, picks: HOME ? HOME.counts.picks : ITEMS.filter(x => x.pick).length, cats: CATS.length }[el.dataset.count] ?? 0;
+    const n = { tools: N.tools, repos: N.repos, picks: N.picks, cats: CATS.length }[el.dataset.count] ?? 0;
     el.textContent = num(n);
     if (window.gsap && !TB.reduced) {
       const o = { v: 0 };
@@ -1050,6 +1065,7 @@
     go: patch => update({ q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', list: null, open: null, ...patch }, { top: true }),
     only: patch => update(patch, { top: true }),
     open: id => openItem(id),
+    totals: () => HOME ? HOME.counts : homeCounts(),
     groups: () => phrase.groups, tasks: g => TASKS.filter(x => x.g === g).map(x => tr(x.t)),
     apps: () => { const n = {}; ITEMS.forEach(x => (x.alt || []).forEach(a => { n[a] = (n[a] || 0) + 1; })); return FAMOUS.filter(a => n[a] >= 3); },
     // indicações para a busca atual: a resposta da tarefa, depois as escolhas da Helena, depois as mais bem colocadas
@@ -1119,7 +1135,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=6dd7b947').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=8904ff95').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();

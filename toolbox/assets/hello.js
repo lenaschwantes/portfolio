@@ -6,6 +6,8 @@
   if (!window.I18N || !window.TB) return;
   const { t, num } = I18N, { esc, reduced } = TB;
   const KEY = 'toolbox.hello';
+  // os mesmos totais que a página mostra: sem repetidas e sem projetos arquivados
+  const totals = () => { const c = window.TB?.lib?.totals?.() || {}; return { t: num(c.tools || TOOLS_META.count || 0), r: num(c.repos || TOOLS_META.repos || 0) }; };
   const seen = () => { try { return !!localStorage.getItem(KEY); } catch { return true; } };   // sem storage: não insiste
   const markSeen = () => { try { localStorage.setItem(KEY, '1'); } catch {} };
 
@@ -15,7 +17,7 @@
 
   // 3 passos: o que é, como buscar, salvar/compartilhar. A skill fica no menu (link "Claude skill"), não como passo final obrigatório.
   const lines = () => [
-    t('hello.1', { t: num(TOOLS_META.count || 0), r: num(TOOLS_META.repos || 0) }),
+    t('hello.1', totals()),
     t('hello.2'), t('hello.3'),
   ];
 
@@ -120,7 +122,7 @@
   const typeIt = () => { if (!lib().state().browsing) lib().go({}); finish(); };
   function home(focus = true, hi = false) {
     const s = lib().state();
-    ask(hi ? t('g.hi', { t: num(TOOLS_META.count || 0), r: num(TOOLS_META.repos || 0) }) : t('g.root'), [
+    ask(hi ? t('g.hi', totals()) : t('g.root'), [
       [t('g.task'), tasks], [t('g.app'), apps],
       [t('g.picks'), () => go({ pick: true })], [t('g.lucky'), lucky],
       s.saved && [t('g.saved', { n: s.saved }), () => go({ fav: true })],

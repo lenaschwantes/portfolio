@@ -6,32 +6,32 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-pt="ravena's toolbox: a ferramenta grátis para o que você precisa fazer">ravena's toolbox: the free tool for what you need to do</title>
-<meta name="description" content="Say what you need to do and get a free tool for it, with its weak point. Answers for 120 everyday tasks, plus 15k tools and 6k open-source projects to browse.">
+<meta name="description" content="Say what you need to do and get a free tool for it, with its weak point. Answers for 120 everyday tasks, plus 14k tools and 5k open-source projects to browse.">
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://helena.schwantes.com.br/toolbox/">
 <!-- dados: a home usa só o home.json (leve). tools/repos são a base inteira; early.js adianta o download quando o link já abre em resultados -->
-<link rel="preload" href="home.json?v=6dd7b947" as="fetch" crossorigin>
+<link rel="preload" href="home.json?v=8904ff95" as="fetch" crossorigin>
 <link rel="x-data" href="tools.json?v=baf70e5e">
 <link rel="x-data" href="repos.json?v=eadf35b7">
 <script src="assets/early.js?v=ad6d45d5" async></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ravena's toolbox">
 <meta property="og:title" content="ravena's toolbox: the free tool for what you need to do">
-<meta property="og:description" content="Say what you need to do and get a free tool for it, with its weak point. Answers for 120 everyday tasks, plus 15k tools and 6k open-source projects to browse.">
+<meta property="og:description" content="Say what you need to do and get a free tool for it, with its weak point. Answers for 120 everyday tasks, plus 14k tools and 5k open-source projects to browse.">
 <meta property="og:url" content="https://helena.schwantes.com.br/toolbox/">
 <meta property="og:image" content="https://helena.schwantes.com.br/toolbox/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ravena's toolbox — 15k free tools and 6k open-source projects">
+<meta property="og:image:alt" content="ravena's toolbox — 14k free tools and 5k open-source projects">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ravena's toolbox — useful tools and open-source projects">
-<meta name="twitter:description" content="15k free tools from FMHY, OpenAlternative, awesome-selfhosted and GitHub and 6k open-source projects from GitHub Trending, sorted by what they do. Search &quot;Notion&quot; and get the open-source ones.">
+<meta name="twitter:description" content="14k free tools from FMHY, OpenAlternative, awesome-selfhosted and GitHub and 5k open-source projects from GitHub Trending, sorted by what they do. Search &quot;Notion&quot; and get the open-source ones.">
 <meta name="twitter:image" content="https://helena.schwantes.com.br/toolbox/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"ravena's toolbox","url":"https://helena.schwantes.com.br/toolbox/","description":"15k free tools and 6k open-source projects, sorted by what they do.","inLanguage":["en","pt-BR"],"creator":{"@type":"Person","name":"Helena Schwantes","alternateName":"Ravena"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://helena.schwantes.com.br/toolbox/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
+{"@context":"https://schema.org","@type":"WebSite","name":"ravena's toolbox","url":"https://helena.schwantes.com.br/toolbox/","description":"14k free tools and 5k open-source projects, sorted by what they do.","inLanguage":["en","pt-BR"],"creator":{"@type":"Person","name":"Helena Schwantes","alternateName":"Ravena"},"potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://helena.schwantes.com.br/toolbox/?q={search_term_string}"},"query-input":"required name=search_term_string"}}
 </script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/pixel-forge.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=588e2211">
-<link rel="stylesheet" href="assets/library.css?v=62b73d0b">
+<link rel="stylesheet" href="assets/library.css?v=82c799c2">
 </head>
 <body class="home">
 
@@ -54,6 +54,7 @@
   <span class="spacer"></span>
   <span class="hint mono" data-i18n="nav.hint">press / to search</span>
   <button class="lang-btn" data-setlang data-i18n-aria="lang.label"><span class="flag flag-br" aria-hidden="true"></span><span class="flag flag-us" aria-hidden="true"></span><span data-i18n="lang.other">PT</span></button>
+  <button class="btn-find" id="btnFind" type="button" data-i18n-aria="nav.find" aria-label="Search"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M7 2a5 5 0 1 0 0 10A5 5 0 0 0 7 2ZM11 11l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   <button class="btn-saved" id="btnSaved" aria-pressed="false">☆<span class="long" data-i18n="nav.saved"> Saved</span> <span class="mono" id="savedN">0</span></button>
 </header>
 
@@ -84,7 +85,7 @@
 
 <section class="hero" id="hero" aria-labelledby="heroH">
   <h1 class="sr" id="heroH" data-i18n="hero.h1">ravena's toolbox: the free tool for what you need to do</h1>
-  <p class="lede" data-i18n-html="hero.lede">Name the paid app you want to replace, or search for what you need to do. There are <span data-count="tools">15,000</span> tools and <span data-count="repos">6,000</span> open-source projects, sorted by topic.</p>
+  <p class="lede" data-i18n-html="hero.lede">Name the paid app you want to replace, or search for what you need to do. There are <span data-count="tools">14,700</span> tools and <span data-count="repos">5,500</span> open-source projects, sorted by topic.</p>
   <div class="ph-copy">
     <p class="phrase" id="phrase"><span id="phPre">Like</span>
       <span class="slot"><span class="slot-t" id="phT" aria-hidden="true">Notion</span><select id="phS" data-i18n-aria="ph.s" aria-label="Choose what you need to do"></select></span> <em id="phPos">but open source:</em></p>
@@ -128,7 +129,7 @@
 <script src="vendor/ScrollTrigger.min.js?v=2e3b8c36" defer></script>
 <script src="vendor/lenis.min.js?v=4b5a14e7" defer></script>
 <script src="meta.js?v=e5ed006f" defer></script>
-<script src="assets/i18n.js?v=e2cb37d1" defer></script>
+<script src="assets/i18n.js?v=9acb4497" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
 <script src="assets/answers.js?v=05dcae24" defer></script>
 <script src="assets/kits.js?v=0846e249" defer></script>
@@ -136,8 +137,8 @@
 <script src="assets/swaps.js?v=e26d1b5c" defer></script>
 <script src="assets/tasks.js?v=a8dc1af4" defer></script>
 <script src="assets/ask.js?v=da3e2dc4" defer></script>
-<script src="assets/library.js?v=2398d8ec" defer></script>
-<script src="assets/hello.js?v=09b11621" defer></script>
+<script src="assets/library.js?v=98fe7f85" defer></script>
+<script src="assets/hello.js?v=2e44278c" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
 <script data-goatcounter-settings='{"title":"ravena’s toolbox"}' data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>

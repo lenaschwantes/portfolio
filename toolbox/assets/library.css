@@ -352,6 +352,7 @@
 .finds button:hover b{text-decoration:underline;text-underline-offset:4px}
 .f-why{display:block;margin-top:4px;font-size:15px;color:var(--fg-2)}
 
+.btn-find{display:none}
 /* ── responsivo ── */
 @media (max-width:1200px){
   .ch-split,.ch-split.flip{grid-template-columns:1fr}
@@ -397,8 +398,8 @@
   .kit-no{font:800 15px/1 var(--sans);color:var(--me-ink)}
 
   .toolbar{position:static;padding:var(--s2) var(--s3)}
-  .toolbar select.field{flex:1 1 40%;min-width:0}
-  .toolbar #sort{flex-basis:100%}
+  .toolbar select.field{flex:1 1 100%;min-width:0}
+  .past .btn-find{display:grid;place-items:center;order:2;width:44px;height:36px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--card);color:var(--fg)}
   /* ordenação e filtros ficam atrás de um botão, para o primeiro resultado aparecer antes */
   .search{flex:1 1 0;min-width:0}
   .filters-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--card);font-size:14px;font-weight:600;color:var(--fg)}
@@ -473,3 +474,4 @@
 }
 @media (prefers-reduced-motion:reduce){.hello,.hello-bub,.hello-btn.party{animation:none}.hello-caret{animation:none}}
 @media (max-width:360px){.ph-say,.hero.on .ph-say{--me-w:44px;gap:10px}.ph-name{font-size:20px}.ph-last{white-space:normal}}
+@media (max-width:360px){.past .btn-saved{display:none}}   /* tela mínima: a lupa ocupa o lugar de Salvos enquanto rola */
