@@ -75,6 +75,13 @@
     <option value="stars" data-i18n="sort.stars">Most popular (projects)</option>
     <option value="recent" data-i18n="sort.recent">Recently updated (projects)</option>
   </select>
+  <select class="field" id="cost" data-i18n-aria="cost.label" aria-label="Price and sign-up">
+    <option value="" data-i18n="cost.any">Any price or sign-up</option>
+    <option value="paid" data-i18n="cost.paid">Has a paid plan</option>
+    <option value="open" data-i18n="cost.open">Open source</option>
+    <option value="free-access" data-i18n="cost.noacc">Works without sign-up</option>
+    <option value="account" data-i18n="cost.acc">Asks for sign-up</option>
+  </select>
   <div class="repo-only" id="repoFilters" hidden>
     <select class="field" id="lang" data-i18n-aria="d.lang" aria-label="language"><option value="" data-i18n="f.anyLang">Any programming language</option><option value="Python">Python</option><option value="Javascript">JavaScript</option></select>
     <select class="field" id="lic" data-i18n-aria="d.lic" aria-label="license"><option value="" data-i18n="f.anyLic">Any license</option><option value="commercial" data-i18n="f.commercial">Allows commercial use</option></select>
@@ -127,7 +134,7 @@
 <script src="vendor/ScrollTrigger.min.js?v=2e3b8c36" defer></script>
 <script src="vendor/lenis.min.js?v=4b5a14e7" defer></script>
 <script src="meta.js?v=e5ed006f" defer></script>
-<script src="assets/i18n.js?v=494974e9" defer></script>
+<script src="assets/i18n.js?v=ddfbe1aa" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
 <script src="assets/answers.js?v=05dcae24" defer></script>
 <script src="assets/kits.js?v=3f0c984b" defer></script>
@@ -135,7 +142,7 @@
 <script src="assets/swaps.js?v=1bdf3849" defer></script>
 <script src="assets/tasks.js?v=b4f9e7e5" defer></script>
 <script src="assets/ask.js?v=da3e2dc4" defer></script>
-<script src="assets/library.js?v=fd52e611" defer></script>
+<script src="assets/library.js?v=3689c200" defer></script>
 <script src="assets/hello.js?v=20735de0" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
 <script data-goatcounter-settings='{"title":"ravena’s toolbox"}' data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
