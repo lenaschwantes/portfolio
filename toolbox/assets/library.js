@@ -70,7 +70,7 @@
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=7535cf7c').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=91ca39f9').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -757,7 +757,7 @@
   };
   // dados grandes por fetch (JSON): tira ~2,9 MB de parse do caminho de render; shell e hero ficam de pé enquanto carregam
   Promise.all([
-    fetch('tools.json?v=b8af3281').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('tools.json?v=c0a3e0a1').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=f773d56b').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]).then(([TOOLS, REPOS]) => { initData(TOOLS, REPOS); indexItems(); bootWithDesc(); })
     .catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });

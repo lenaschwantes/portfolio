@@ -308,7 +308,7 @@ def main():
     ap.add_argument("--lang", help="filtra compilado e GitHub (python, javascript)")
     ap.add_argument("--cat", help='filtra o compilado por categoria, ex. "Claude Skills"')
     ap.add_argument("--similar", metavar="OWNER/REPO", help="alternativas a um repo do compilado")
-    ap.add_argument("--tools", default="", help='regex por palavra-chave nas ~11k ferramentas do site (FMHY), ex. "tts|text to speech"')
+    ap.add_argument("--tools", default="", help='regex por palavra-chave nas ~15k ferramentas do site, ex. "tts|text to speech"')
     ap.add_argument("--tcat", help='filtra ferramentas por categoria do site, ex. "AI", "Video", "Privacy"')
     ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--downloads", type=int, default=12, metavar="N",
