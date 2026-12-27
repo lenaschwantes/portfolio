@@ -458,7 +458,7 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
             setStatus(I18N.t('st.done'), 'success');
         } catch (err) {
             setStatus(I18N.t('st.error') + err.message, 'error');
-            ui.results.innerHTML = `<div class="empty-win"><div class="empty-titlebar"><span class="empty-title">ERROR</span><span class="result-close">&#x2715;</span></div><div class="empty-body"><div class="empty-ico">&#x26A0;</div><p class="empty-msg">${esc(err.message)}</p></div></div>`;
+            ui.results.innerHTML = `<div class="empty-win"><div class="empty-titlebar"><span class="empty-title">Error</span><span class="result-close">&#x2715;</span></div><div class="empty-body"><div class="empty-ico">&#x26A0;</div><p class="empty-msg">${esc(err.message)}</p></div></div>`;
             hideProg();
             console.error(err);
         } finally {
@@ -470,7 +470,7 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
     // ── render results ────────────────────────────────────────────────────
     function renderResults(repos) {
         if (!repos.length) {
-            ui.results.innerHTML = `<div class="empty-win"><div class="empty-titlebar"><span class="empty-title">ERROR — 0 results</span><span class="result-close">&#x2715;</span></div><div class="empty-body"><div class="empty-ico">&#x26A0;</div><p class="empty-msg">${I18N.t('st.noResults')}</p></div></div>`;
+            ui.results.innerHTML = `<div class="empty-win"><div class="empty-titlebar"><span class="empty-title">0 results</span><span class="result-close">&#x2715;</span></div><div class="empty-body"><div class="empty-ico">&#x26A0;</div><p class="empty-msg">${I18N.t('st.noResults')}</p></div></div>`;
             return;
         }
         // resposta da IA é não confiável (descrições de repos podem injetar prompt): escapa tudo
@@ -479,7 +479,7 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
             <div class="result-card">
                 <div class="result-titlebar">
                     <span class="result-num">${i+1}</span>
-                    <a href="library.html?open=${encodeURIComponent('r:' + r.name)}" class="result-name">${esc(r.name)}</a>
+                    <a href="./?open=${encodeURIComponent('r:' + r.name)}" class="result-name">${esc(r.name)}</a>
                     <a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" class="result-gh">GitHub ↗</a>
                 </div>
                 <div class="result-body">

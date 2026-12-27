@@ -1,11 +1,11 @@
-// toolbox — página de listas e agregadores externos
+// toolbox: página de listas e agregadores externos
 (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '#';
 
   const LISTS = {
     gh: [
-      { name: 'sindresorhus/awesome', desc: 'The list of lists — the root of most awesome-* collections', url: 'https://github.com/sindresorhus/awesome', descPt: 'A lista das listas — a raiz de quase todas as coleções awesome-*' },
+      { name: 'sindresorhus/awesome', desc: 'The list of lists: the root of most awesome-* collections', url: 'https://github.com/sindresorhus/awesome', descPt: 'A lista das listas: a raiz de quase todas as coleções awesome-*' },
       { name: 'awesome-selfhosted', desc: 'Self-hosted alternatives to SaaS products', url: 'https://github.com/awesome-selfhosted/awesome-selfhosted', descPt: 'Alternativas self-hosted a produtos SaaS' },
       { name: 'ripienaar/free-for-dev', desc: 'Services with free tiers for developers', url: 'https://github.com/ripienaar/free-for-dev', descPt: 'Serviços com plano grátis para devs' },
       { name: 'public-apis/public-apis', desc: 'A collective list of free APIs', url: 'https://github.com/public-apis/public-apis', descPt: 'Lista coletiva de APIs gratuitas' },
@@ -22,9 +22,9 @@
       { name: 'vinta/awesome-python', desc: 'Python libraries and frameworks', url: 'https://github.com/vinta/awesome-python', descPt: 'Bibliotecas e frameworks Python' },
       { name: 'sorrycc/awesome-javascript', desc: 'JavaScript libraries and tools', url: 'https://github.com/sorrycc/awesome-javascript', descPt: 'Bibliotecas e ferramentas JavaScript' },
       { name: 'igorbarinov/awesome-data-engineering', desc: 'Data engineering tools and resources', url: 'https://github.com/igorbarinov/awesome-data-engineering', descPt: 'Ferramentas de engenharia de dados' },
-      { name: 'Hannibal046/Awesome-LLM', desc: 'Large language models — papers, tools, demos', url: 'https://github.com/Hannibal046/Awesome-LLM', descPt: 'LLMs — papers, ferramentas, demos' },
+      { name: 'Hannibal046/Awesome-LLM', desc: 'Large language models: papers, tools, demos', url: 'https://github.com/Hannibal046/Awesome-LLM', descPt: 'LLMs: papers, ferramentas, demos' },
       { name: 'e2b-dev/awesome-ai-agents', desc: 'AI agents and frameworks', url: 'https://github.com/e2b-dev/awesome-ai-agents', descPt: 'Agentes e frameworks de IA' },
-      { name: 'steven2358/awesome-generative-ai', desc: 'Generative AI tools and resources', url: 'https://github.com/steven2358/awesome-generative-ai', descPt: 'IA generativa — ferramentas e recursos' },
+      { name: 'steven2358/awesome-generative-ai', desc: 'Generative AI tools and resources', url: 'https://github.com/steven2358/awesome-generative-ai', descPt: 'IA generativa: ferramentas e recursos' },
       { name: 'bradtraversy/design-resources-for-developers', desc: 'Design resources for devs', url: 'https://github.com/bradtraversy/design-resources-for-developers', descPt: 'Recursos de design para devs' },
       { name: 'goabstract/Awesome-Design-Tools', desc: 'Design tools collection', url: 'https://github.com/goabstract/Awesome-Design-Tools', descPt: 'Coleção de ferramentas de design' },
       { name: 'trimstray/the-book-of-secret-knowledge', desc: 'Utilities, cheatsheets and one-liners', url: 'https://github.com/trimstray/the-book-of-secret-knowledge', descPt: 'Utilitários, cheatsheets e one-liners' },
@@ -69,9 +69,9 @@
     ],
     ref: [
       { name: 'AlternativeTo', desc: 'Crowdsourced software recommendations', url: 'https://alternativeto.net/', descPt: 'Recomendações de software por crowdsourcing' },
-      { name: 'Product Hunt', desc: 'New product launches — has API with limits', url: 'https://www.producthunt.com/', descPt: 'Lançamentos de produtos novos — tem API com limites' },
+      { name: 'Product Hunt', desc: 'New product launches: has API with limits', url: 'https://www.producthunt.com/', descPt: 'Lançamentos de produtos novos: tem API com limites' },
       { name: 'StackShare', desc: 'Tech stack comparisons and decisions', url: 'https://stackshare.io/', descPt: 'Comparações e decisões de tech stack' },
-      { name: 'Slant', desc: '"What is the best X?" — community-driven', url: 'https://www.slant.co/', descPt: '"Qual é o melhor X?" — comunidade' },
+      { name: 'Slant', desc: '"What is the best X?": community-driven', url: 'https://www.slant.co/', descPt: '"Qual é o melhor X?": comunidade' },
       { name: 'SaaSHub', desc: 'Software alternatives and reviews', url: 'https://www.saashub.com/', descPt: 'Alternativas de software e reviews' },
       { name: 'DevHunt', desc: 'Developer tool launches, Product Hunt style', url: 'https://devhunt.org/', descPt: 'Lançamentos de ferramentas dev, estilo Product Hunt' },
       { name: 'Uneed', desc: 'Launch and discover new tools', url: 'https://www.uneed.best/', descPt: 'Lance e descubra ferramentas novas' },

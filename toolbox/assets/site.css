@@ -1,17 +1,16 @@
-/* toolbox — oficina: um gaveteiro rosa esmaltado, etiquetas de rotuladora e um balcão com impressora
-   cor: rosa é a única cor de marca; o resto é branco frio e tinta. Verde-azulado só separa projetos de ferramentas
-   fontes: Archivo (tudo) · IBM Plex Mono (só código e o recibo) · Silkscreen e Press Start 2P (só a marca e a Helena)
-   assinatura: a fita de rotuladora (.tape) e o contorno de pixel em volta do que é da Helena (.px-box) */
+/* toolbox — cor: branco frio e tinta; limão é o campo de destaque; rosa é o que é pessoal (marca, escolhas, a frase); verde-azulado são os projetos
+   fontes: Archivo (tudo) · IBM Plex Mono (só código) · Pixelify Sans (a parte da frase que muda) · Silkscreen (a marca)
+   assinatura: tudo que é vivo é de pixel: a Helena, o corvo e a frase */
 
 :root{
-  --bg:#f2f3f5;--bg-2:#e4e6ea;--card:#ffffff;
+  --bg:#f3f3f1;--bg-2:#e7e7e4;--card:#ffffff;
   --fg:#0e0e0e;--fg-2:#3a3a3a;--muted:#6a6a6a;
-  --line:#d5d8dd;--line-2:#b6bac1;
-  --field:#ffc9e2;--field-ink:#0e0e0e;
+  --line:#d4d4d0;--line-2:#b9b9b4;
+  --field:#d4ff3a;--field-ink:#0e0e0e;
   /* rosa = só o que é pessoal (marca, escolhas, salvos, minha voz); interface genérica usa a tinta */
   --me:#e5157f;
   --me-ink:#c20f68;   /* rosa para texto pequeno: 4,9:1 sobre o fundo (o --me fica nos títulos grandes) */
-  --accent:var(--fg);--accent-ink:var(--bg);--mark:#ffc9e2;
+  --accent:var(--fg);--accent-ink:var(--bg);--mark:#d4ff3a;
   --tool:#e5157f;--repo:#00806e;
   --ok:#2f7d4f;--warn:#a86a00;--off:#8a857b;
   --serif:'Archivo',system-ui,sans-serif;   /* display: Archivo larga e pesada (font-stretch nos títulos) */
@@ -31,7 +30,7 @@
     --line:#2a2a2a;--line-2:#3c3c3c;
     --me:#ff6eb4;
     --me-ink:#ff6eb4;
-    --accent:var(--fg);--accent-ink:var(--bg);--mark:#7a2350;
+    --accent:var(--fg);--accent-ink:var(--bg);--mark:#4d5c10;
     --tool:#ff6eb4;--repo:#2ec4b6;
     --ok:#5fbf86;--warn:#e0a640;--off:#7c776e;
   }
@@ -144,9 +143,9 @@ select.field{padding-right:32px;appearance:none;
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
 .drawer{position:fixed;top:0;right:0;bottom:0;z-index:61;width:min(520px,100vw);background:var(--bg);
-  border-left:1px solid var(--line-2);box-shadow:-24px 0 48px rgba(0,0,0,.08);
+  border-left:1px solid var(--line-2);
   transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column}
-.drawer.open{transform:none}
+.drawer.open{transform:none;box-shadow:-24px 0 48px rgba(0,0,0,.08)}
 .drawer-head{display:flex;align-items:center;justify-content:space-between;height:var(--top);padding:0 var(--s4);border-bottom:1px solid var(--line)}
 .drawer-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--s4) var(--s4) var(--s5);overscroll-behavior:contain}
 .x{width:40px;height:40px;display:grid;place-items:center;font-size:22px;line-height:1;border-radius:var(--r)}
@@ -190,3 +189,5 @@ select.field{padding-right:32px;appearance:none;
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}
 }
+@media (max-width:760px){.lang-btn{min-height:40px}.brand{min-height:40px;align-items:center}}
+@media (max-width:360px){.topnav a{padding-inline:7px;font-size:14px}.topbar .btn-saved{padding-inline:8px}}

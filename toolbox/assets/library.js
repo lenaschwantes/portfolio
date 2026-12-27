@@ -298,7 +298,6 @@
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
-  const ENGINE = typeof $ === 'function' && !$('main');   // página sem a biblioteca: só a busca
   let words = [], HL = null, ALT_INTENT = false, QID = 0, LOOSE = false;
   // casa com a busca? guardado por consulta: a página pergunta isso três vezes por item (lista, índice e abas)
   function textMatch(x) {
@@ -362,12 +361,6 @@
     fetch('tools.json?v=baf70e5e').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]);
-  // ── modo motor: a home (home.js) carrega este arquivo só para buscar, quando não tem resposta escrita para a tarefa ──
-  if (ENGINE) {
-    const data = getData().then(([T, R]) => { initData(T, R); indexItems(); });
-    TB.find = q => data.then(() => { S.q = q; setQuery(); return { items: dedup(order(ITEMS.filter(x => matches(x)))), loose: LOOSE }; });
-    return;
-  }
 
   // ── cartões ────────────────────────────────────────────────────────────────
   const saveBtn = x => `<button class="save" data-save="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="${saved.has(x.id) ? t('card.unsave') : t('card.save')} ${esc(x.name)}">${saved.has(x.id) ? '★' : '☆'}</button>`;
@@ -389,7 +382,7 @@
     }
     const [h, hlabel] = health(x), [owner, repo] = x.name.split('/');
     return `<article class="card r${x.archived ? ' dim' : ''}${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
-      <div class="c-top">${avatar(x.name, 28)}<span class="c-kind kind r">${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)} · ${esc(secName(x.section))}</span>${saveBtn(x)}</div>
+      <div class="c-top">${avatar(x.name, 28)}<span class="c-kind kind r">${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)}, ${esc(secName(x.section))}</span>${saveBtn(x)}</div>
       <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener"><span style="color:var(--muted);font-weight:400">${hl(owner)}/</span>${hl(repo)}</a></h3>
       <p class="c-desc">${hl(x.desc || t('card.noDesc'))}</p>
       <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}<span>${tip('★ ' + fmtK(x.stars), 'tip.stars')}</span><span>${tip(t('card.days', { n: x.days }), 'tip.trending')}</span><span>${esc(x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license || t('card.noLic'))}</span><span><i class="dot ${h}"></i>${hlabel}</span></div>
@@ -402,7 +395,7 @@
       ${avatar(x.name, 28)}
       <span><span class="r-name"><small>${esc(owner)}/</small>${esc(repo)}</span>
       <span class="r-desc">${esc(x.desc || t('card.noDesc'))}</span>
-      <span class="r-meta">★ ${fmtK(x.stars)} · ${t('card.days', { n: x.days })} · ${esc(x.lang === 'Javascript' ? 'JS' : x.lang)}</span></span></div></li>`;
+      <span class="r-meta">★ ${fmtK(x.stars)}, ${t('card.days', { n: x.days })}, ${esc(x.lang === 'Javascript' ? 'JS' : x.lang)}</span></span></div></li>`;
   }
 
   // ── índice lateral ─────────────────────────────────────────────────────────
@@ -431,24 +424,23 @@
       CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
   }
 
-  // ── respostas por tarefa (answers.js): "preciso de X → uso Y" ───────────────
-  const ANS = window.ANSWERS || [], tr = v => v ? v[I18N.lang === 'pt' ? 1 : 0] : '';
-  // só numa busca simples: com categoria, salvos ou só projetos a pessoa já está filtrando
-  const answerFor = () => {
-    if (!S.q || S.cat || S.fav || S.pick || S.list || S.type === 'repos') return null;
-    const q = norm(S.q).trim().replace(/\s+/g, ' ');
-    return ANS.find(a => a.m.test(q)) || null;
-  };
-  const ansLink = o => `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">${esc(o.name)}</a>`;
-  function answerBlock(a) {
-    const f = a.first;
-    return `<section class="answer" aria-label="${esc(t('ans.label'))}">
-      <p class="ans-k">${t('ans.need')} <b>${esc(tr(a.task))}</b></p>
-      <div class="ans-first">${icon(f.url, f.name, 44)}<h3>${ansLink(f)}</h3></div>
-      ${f.note ? `<p class="ans-note">${esc(tr(f.note))}</p>` : ''}
-      ${a.alts.length ? `<p class="ans-alts"><span>${t('ans.or')}</span> ${a.alts.map(o => ansLink(o) + (o.note ? ` <small>(${esc(tr(o.note))})</small>` : '')).join(' · ')}</p>` : ''}
-    </section>`;
+  // ── respostas por tarefa: "preciso de X → uso Y" ──────────────────────────
+  // tasks.js (120 tarefas com ponto fraco e atributos) lido por ask.js; answers.js completa com casos mais específicos.
+  // Sem certeza, não responde: a página diz isso e mostra os resultados
+  const ANS = window.ANSWERS || [], TASKS = window.TASKS || [], PT = I18N.lang === 'pt', tr = v => v ? v[PT ? 1 : 0] : '';
+  const low = s => /^[A-ZÀ-Ý][a-zà-ÿ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+  const fromAns = a => ({ task: { id: 'a-' + a.id, t: a.task.map(low), o: [a.first, ...a.alts].map(o => [o.name, o.url, o.note || null, null, '????']) }, option: null, asks: [], more: a.more || a.q[0] });
+  // "editar foto sem conta": o pedido escolhe a ferramenta; a busca da biblioteca usa só o assunto
+  const plain = q => { const r = ASK.understand(q); return r.asks.length && r.rest ? r.rest : q; };
+  function answerFor() {
+    if (!S.q || S.cat || S.fav || S.pick || S.list || S.type === 'repos') return null;   // só numa busca simples
+    const r = ASK.understand(S.q);
+    if (r.task) return { ...r, more: r.task.m || r.task.t[0] };   // m: termo que acha mais na biblioteca (em inglês)
+    const q = norm(S.q).trim().replace(/\s+/g, ' '), a = ANS.find(a => a.m.test(q));
+    return a ? fromAns(a) : null;
   }
+  // ── fim das respostas
+
   // ── kits (kits.js): uma ferramenta por passo. Não depende dos dados grandes para aparecer ──
   const KITS = window.KITS || []; let kitOpen = KITS[0]?.id;
   function kitsHome() {
@@ -459,7 +451,7 @@
         <summary><span class="kit-name">${esc(tr(k.name))}</span><span class="kit-n">${t('kit.steps', { n: k.steps.length })}</span></summary>
         <ol class="kit-steps">${k.steps.map(([what, name, url], i) => `<li><span class="kit-no">${i + 1}</span><span class="kit-what">${esc(tr(what))}</span>
           <a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon(url, name, 28)}<span>${esc(name)}</span></a></li>`).join('')}</ol>
-        <div class="kit-acts"><button class="btn primary" type="button" data-kitsave="${esc(k.id)}">${t('kit.save')}</button><button class="btn" type="button" data-kitlink="${esc(k.id)}">${t('kit.link')}</button></div>
+        <div class="kit-acts"><button class="btn primary" type="button" data-kitsave="${esc(k.id)}">${t('kit.save', { n: k.steps.length })}</button><button class="btn" type="button" data-kitlink="${esc(k.id)}">${t('kit.link')}</button></div>
       </details>`).join('')}</section>`;
   }
   document.addEventListener('toggle', e => { if (e.target.matches?.('.kit') && e.target.open) kitOpen = e.target.dataset.kit; }, true);
@@ -495,6 +487,17 @@
       </div></section>`;
   }
 
+  // intervalo entre capítulos: os repos que ficaram mais tempo em alta, em lista tipográfica grande
+  function hallOfFame() {
+    const top = ITEMS.filter(x => x.kind === 'r').sort((a, b) => b.days - a.days).slice(0, 5);
+    return `<section class="interlude" aria-labelledby="hof">
+      <div class="il-head"><h2 id="hof">${t('hof.title')}</h2>
+        <p class="il-note">${t('hof.note', { n: top[0].days })}</p></div>
+      <ol class="il-list">${top.map(x => `<li><button data-open="${esc(x.id)}">
+        <span class="il-name">${esc(x.name.split('/')[1])}<small>${esc(x.name.split('/')[0])}</small></span>
+        <span class="il-days">${x.days}<small>${t('hof.days')}</small></span></button></li>`).join('')}</ol>
+    </section>`;
+  }
   // home leve (home.json): poucos itens mais os totais; os cartões saem dela enquanto a base inteira carrega
   let HOME = null;
   const setHome = h => { HOME = h; };
@@ -508,7 +511,25 @@
     return { cats, tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length };
   }
   function homeHtml() {
-    return kitsHome() + highlightsHome();
+    const N = HOME ? HOME.counts : homeCounts();
+    return kitsHome() + highlightsHome() + CATS.map((c, i) => {
+      const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
+      const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
+      if (!tools.length && !repos.length) return '';
+      const topT = order(tools.slice()).slice(0, 3);
+      const topR = repos.slice().sort((a, b) => b.days - a.days || (b.stars || 0) - (a.stars || 0)).slice(0, 3);
+      const { t: nTools, r: nRepoAll, secs } = N.cats[c];
+      return `<section class="chapter" id="ch-${i + 1}">
+        <div class="ch-head"><h2>${esc(catName(c))}</h2>
+          <span class="count">${num(nTools)} ${t('ch.tools')}${nRepoAll ? `, ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
+          ${secs.length ? `<div class="ch-secs">${secs.map(s => `<button data-cat="${esc(c)}" data-sec="${esc(s)}">${esc(secName(s))}</button>`).join('')}</div>` : ''}</div>
+        <div class="${topR.length && topT.length ? 'ch-split' + (i % 2 ? ' flip' : '') : ''}">
+          ${topT.length ? `<div><div class="block-h"><span class="kind">${t('blk.tools')}</span><button data-cat="${esc(c)}" data-type="tools">${t('blk.allTools', { n: num(nTools) })}</button></div>
+            <div class="grid">${topT.map(card).join('')}</div></div>` : ''}
+          ${topR.length ? `<div><div class="block-h"><span class="kind r">${t('blk.repos')}</span><button data-cat="${esc(c)}" data-type="repos">${t('blk.allRepos', { n: num(nRepoAll) })}</button></div>
+            <ol class="replist">${topR.map(repoRow).join('')}</ol></div>` : ''}
+        </div></section>` + (i === 1 ? hallOfFame() : '');
+    }).join('');
   }
   const renderChapters = () => { $('main').innerHTML = homeHtml(); };
 
@@ -530,7 +551,7 @@
   function title() {
     if (S.list) return t('res.shared');
     if (S.fav) return t('res.saved');
-    if (S.q) return `“${esc(S.q)}”`;
+    if (S.q) return t('res.for', { q: esc(S.q) });
     if (S.cat) return esc(S.sub || (S.sec ? secName(S.sec) : catName(S.cat)));
     return S.type === 'tools' ? t('res.allTools') : S.type === 'repos' ? t('res.allRepos') : t('res.all');
   }
@@ -553,7 +574,7 @@
     }
     const items = order(ITEMS.filter(x => saved.has(x.id)));
     const link = location.origin + location.pathname + '?list=' + encList(items.map(x => x.id)) + (I18N.lang !== 'en' ? '&l=' + I18N.lang : '');
-    const line = x => `- ${x.name} — ${x.url}`;
+    const line = x => `- ${x.name}: ${x.url}`;
     // WhatsApp e e-mail têm limite de tamanho: mandam os 20 primeiros e o link com a lista inteira
     const short = () => [t('share.subject'), '', ...items.slice(0, 20).map(line), ...(items.length > 20 ? [t('share.more', { n: num(items.length - 20) })] : []), '', t('share.full') + ' ' + link].join('\n');
     if (how === 'link') {
@@ -564,7 +585,7 @@
     if (how === 'mail') return void (location.href = 'mailto:?subject=' + encodeURIComponent(t('share.subject')) + '&body=' + encodeURIComponent(short()));
     if (how === 'text') return copy([t('share.subject'), '', ...items.map(line), '', t('share.full') + ' ' + link].join('\n'), t('toast.copied'));
     if (how === 'md') {
-      const md = [`# ${t('share.subject')}`, '', ...items.map(x => `- [${x.name.replace(/[\[\]]/g, '')}](${x.url})${x.desc ? ' — ' + x.desc.replace(/\s+/g, ' ') : ''}`), '', `[${t('share.full')}](${link})`, ''].join('\n');
+      const md = [`# ${t('share.subject')}`, '', ...items.map(x => `- [${x.name.replace(/[\[\]]/g, '')}](${x.url})${x.desc ? ': ' + x.desc.replace(/\s+/g, ' ') : ''}`), '', `[${t('share.full')}](${link})`, ''].join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); a.download = 'toolbox-saved.md';
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -574,10 +595,9 @@
     list = dedup(order(ITEMS.filter(x => matches(x))));
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
-    const answer = answerFor();
-    let html = `<div class="results-head"><h2>${title()}</h2>
-      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(' · ') : num(list.length)}</span>
-      <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() + (answer ? answerBlock(answer) : '') +
+    let html = `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${S.q && !list.length ? `“${esc(S.q)}”` : title()}</h2>
+      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(', ') : num(list.length)}</span>
+      <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() +
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
@@ -616,10 +636,10 @@
     const m = $('main'), err = DATA === 'error';
     if (homeReady()) { renderIndex(); updateTypeCounts(); m.removeAttribute('aria-busy'); renderChapters(); if (err) m.insertAdjacentHTML('afterbegin', `<p class="more-line" role="status">${t('load.err')}</p>`); return syncDrawer(); }
     m.setAttribute('aria-busy', String(!err));
-    const a = answerFor();   // a resposta já aparece enquanto o resto carrega
-    m.innerHTML = (browsing() ? kitsHome() : `<div class="results-head"><h2>${err ? '' : title()}</h2></div>` + (a ? answerBlock(a) : '')) + `
+    m.innerHTML = (browsing() ? kitsHome() : `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${err ? '' : title()}</h2></div>`) + `
       <p class="more-line" role="status">${t(err ? 'load.err' : 'load.wait')}</p>` +
       (err ? '' : `<div class="results"><div class="grid">${'<div class="skeleton"></div>'.repeat(6)}</div></div>`);
+    phrase.sync();
   }
   function updateEarly(patch) {
     const p = new URLSearchParams(location.search);
@@ -637,7 +657,7 @@
     const on = [S.sort !== 'rec', S.pick, ...(S.type === 'repos' ? [S.lang, S.lic, S.st] : [])].filter(Boolean).length;
     $('filtersN').hidden = !on; $('filtersN').textContent = on;
     $('btnSaved').setAttribute('aria-pressed', S.fav);
-    document.body.classList.toggle('home', browsing());
+    document.body.classList.toggle('home', browsing()); document.body.classList.toggle('asking', heroOn() && !browsing());
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
@@ -648,14 +668,15 @@
     const map = { all: nt + nr, tools: nt, repos: nr };
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
-  // a barra é sticky: grudada no topo, a posição dela é a atual, não a do lugar dela. Usa o fim do hero, que vem logo antes
-  const toLibrary = immediate => TB.scrollTo(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - TB.barHeight(), { immediate, offset: 0 });
+  // a busca é a primeira coisa da página: mostrar resultados novos é voltar ao topo
+  const toLibrary = immediate => TB.scrollTo(0, { immediate, offset: 0 });
   function setQuery() {
     QID++;
-    words = S.q.trim() ? parseQuery(S.q) : [];
+    words = S.q.trim() ? parseQuery(plain(S.q)) : [];
     // a tarefa tem resposta, mas as palavras digitadas acham quase nada na base: usa os termos em inglês da resposta
-    const ans = ENGINE ? null : answerFor();
-    if (ans && ITEMS.filter(x => x.kind === 't' && textMatch(x)).length < 3) { words = parseQuery(ans.more || ans.q[0]); QID++; }
+    const ans = answerFor();
+    const hits = () => ITEMS.filter(x => x.kind === 't' && textMatch(x)).length, few = ans ? hits() : 9;
+    if (few < 6) { const mine = words; words = parseQuery(ans.more); QID++; if (hits() <= few) { words = mine; QID++; } }
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
     ALT_INTENT = !!S.q && words.length > 0 && ALT_Q.test(norm(S.q));
     // nenhum item tem tudo o que foi digitado: tira primeiro o que não existe na base, depois o que o dicionário não conhece, depois o termo mais comum
@@ -680,6 +701,7 @@
     $('srCount').textContent = browsing() ? '' : (document.querySelector('#main .count')?.textContent || '') + (S.type === 'all' ? '' : ' ' + t(S.type === 'tools' ? 'type.tools' : 'type.repos'));
     if (!opts.keepHome) syncDrawer();
     if (opts.top) toLibrary(TB.reduced);
+    phrase.sync();
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
   const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
@@ -707,24 +729,24 @@
         <p class="d-desc">${esc(x.desc)}</p>
         <dl class="d-facts"><dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}">${esc(catName(x.cat))}</button></dd>
           <dt>${t('d.sec')}</dt><dd><button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button>${x.sub ? ` › <button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}" data-sub="${esc(x.sub)}">${esc(x.sub)}</button>` : ''}</dd>
-          ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(' · ')}</dd>` : ''}
-          ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(' · ')}</dd>` : ''}
-          ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? ` · ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
-          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(' · ')}</dd>` : ''}</dl>
+          ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(', ')}</dd>` : ''}
+          ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(', ')}</dd>` : ''}
+          ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? `, ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
+          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(', ')}</dd>` : ''}</dl>
         ${actions}
         ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub || secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
     }
     const [h, hlabel] = health(x), clone = `git clone ${x.url}.git`;
     const licDisplay = x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license;
-    const licExtra = x.license && x.license !== 'NOASSERTION' ? (COMMERCIAL.has(x.license) ? ` · ${t('d.commercial')}` : /GPL|-SA/i.test(x.license) ? ` · ${t('d.copyleft')}` : '') : '';
+    const licExtra = x.license && x.license !== 'NOASSERTION' ? (COMMERCIAL.has(x.license) ? `, ${t('d.commercial')}` : /GPL|-SA/i.test(x.license) ? `, ${t('d.copyleft')}` : '') : '';
     const lKey = licTipKey(x.license || '');
-    return `<span class="d-kind">${t('card.repo')} · ${esc(secName(x.section))}</span>
+    return `<span class="d-kind">${t('card.repo')}, ${esc(secName(x.section))}</span>
       <div class="d-title">${avatar(x.name, 44)}<h2>${esc(x.name)}</h2></div>
       <p class="d-desc">${esc(x.desc || t('card.noDesc'))}</p>
-      <dl class="d-facts">${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}<dt>${t('d.status')}</dt><dd><i class="dot ${h}"></i>${hlabel}${x.pushed ? ` · ${t('d.lastCommit', { x: ago(x.pushed) })}` : ''}</dd>
+      <dl class="d-facts">${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}<dt>${t('d.status')}</dt><dd><i class="dot ${h}"></i>${hlabel}${x.pushed ? `, ${t('d.lastCommit', { x: ago(x.pushed) })}` : ''}</dd>
         <dt>${t('d.stars')}</dt><dd>${tip(x.stars != null ? num(x.stars) : '—', 'tip.stars')}</dd>
-        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? ` · ${t('d.lastOn', { x: esc(x.last_seen) })}` : ''), 'tip.trending')}</dd>
+        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? `, ${t('d.lastOn', { x: esc(x.last_seen) })}` : ''), 'tip.trending')}</dd>
         <dt>${t('d.lang')}</dt><dd>${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)}</dd>
         <dt>${t('d.lic')}</dt><dd>${licDisplay ? (lKey ? tip(esc(licDisplay) + licExtra, lKey) : esc(licDisplay) + licExtra) : t('d.noLic')}</dd>
         <dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}" data-type="repos" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button></dd></dl>
@@ -816,7 +838,7 @@
   let qt = 0;
   const typed = () => { clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true }); };
   $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(typed, 180); });
-  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); qt = 0; phrase.enter?.(); update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
   $('btnFilters').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
   $('sort').addEventListener('change', e => update({ sort: e.target.value }));
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
@@ -829,6 +851,127 @@
   $('dClose').addEventListener('click', closeItem);
   $('scrim').addEventListener('click', closeItem);
   addEventListener('popstate', () => { readURL(); render(); });
+
+  // ── abertura: "Eu preciso [juntar um PDF]" e a resposta, na fala da Helena ──
+  // Um <select> transparente cobre a parte que muda: teclado, leitor de tela e o seletor do próprio celular.
+  // Digitar na busca completa a mesma frase; sem resposta certa, ela pensa e a página mostra os resultados.
+  const heroOn = () => browsing() || (!!S.q && !S.cat && !S.fav && !S.pick && !S.list && S.type !== 'repos');
+  const has = (o, i) => o[4][i];
+  // atributos de tasks.js: [coluna da comparação, frase quando sim, frase quando não, "ainda não conferi…"]
+  const FACTS = [0, 1, 2, 3, 4].map(i => ['c', 'y', 'n', 'u'].map(k => t(`fact.${i}${k}`))), COLS = PT ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
+  // [opção, atende a todos os pedidos?]: a primeira que atende a tudo; se nenhuma, a que atende a mais
+  function pickFor(a) {
+    if (a.option) return [a.option, true];
+    const asks = a.asks.filter(i => COLS.includes(i)), n = o => asks.filter(i => has(o, i) === '1').length, all = [...a.task.o].sort((x, y) => n(y) - n(x));
+    return [all[0], n(all[0]) === asks.length];
+  }
+  const phrase = (() => {
+    const box = $('hero'), sel = $('phS'), out = $('phOut'), word = $('phT'), raven = $('ravenBox');
+    const groups = ['imagem', 'video', 'som', 'texto', 'arquivos', 'estudo', 'trabalho', 'computador', 'seguranca', 'lazer'].map(g => [g, t('grp.' + g)]);
+    if (!box || !TASKS.length) return { sync() {}, groups };
+    let now = null, chosen = null, wait = 0, dots = 0, first = true, lastQ = '', asked = false;
+    const voted = new Map();   // tarefa e ferramenta -> 'sim' ou 'nao', só nesta visita
+    sel.innerHTML = groups.map(([g, n]) => `<optgroup label="${esc(n)}">${TASKS.filter(x => x.g === g).map(x => `<option value="${x.id}">${esc(tr(x.t))}</option>`).join('')}</optgroup>`).join('');
+    const pose = p => document.dispatchEvent(new CustomEvent('toolbox:pose', { detail: p }));
+    // a parte que muda se monta em quadradinhos: cada letra guarda o lugar dela, então nada sai do lugar
+    function write(text) {
+      clearInterval(dots);
+      const parts = text.split(' '), end = parts.pop();
+      word.innerHTML = [...parts.map(p => esc(p)), `<span class="ph-end">${esc(end)}<i class="ph-down"></i></span>`].join(' ');
+      if (TB.reduced || first) return;
+      const ls = [];
+      const w = document.createTreeWalker(word, NodeFilter.SHOW_TEXT), nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+      nodes.forEach(n => { const f = document.createDocumentFragment(); [...n.data].forEach(c => { if (c === ' ') return f.append(c); const e = document.createElement('span'); e.className = 'px'; e.textContent = c; f.append(e); ls.push(e); }); n.replaceWith(f); });
+      let i = 0; dots = setInterval(() => { for (let k = 0; k < 2; k++) ls[i++]?.classList.remove('px'); if (i >= ls.length) { clearInterval(dots); word.normalize(); } }, 34);
+    }
+    // o corvo voa da última posição até o nome recomendado
+    function perch(from) {
+      const at = out.querySelector('.ph-perch'); if (!at) return;
+      raven.hidden = false; at.append(raven);
+      if (TB.reduced || !from || !raven.animate) return;
+      const r = raven.getBoundingClientRect(), x = from.left - r.left, y = from.top - r.top; if (Math.hypot(x, y) < 8) return;
+      raven.getAnimations().forEach(a => a.cancel()); raven.classList.add('up'); raven.classList.toggle('flip', x < -20);
+      raven.animate([{ transform: `translate(${x}px,${y}px)`, easing: 'ease-out' }, { transform: `translate(${x / 2}px,${Math.min(0, y) - 34}px)`, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 760 })
+        .onfinish = () => raven.classList.remove('up', 'flip');
+    }
+    const fact = (o, i) => ({ 1: t('fact.yes'), 0: t('fact.no') })[has(o, i)] || t('fact.unk');
+    function show(a, o) {
+      const from = raven.hidden || !raven.offsetWidth ? null : raven.getBoundingClientRect(), f = a.task, [best, ok] = pickFor(a), asks = a.asks.filter(i => COLS.includes(i));
+      now = a; chosen = o = o || best;
+      let note = '';
+      if (!ok && o === best) { const no = asks.filter(i => has(o, i) === '0'), unk = asks.filter(i => has(o, i) !== '1' && has(o, i) !== '0'); note = [no.length && t('ph.none'), ...no.map(i => FACTS[i][2]), ...unk.map(i => FACTS[i][3])].filter(Boolean).join(' '); }
+      const known = COLS.filter(i => i < 4 && '10'.includes(has(o, i))).map(i => FACTS[i][has(o, i) === '1' ? 1 : 2]).filter(Boolean).join(' ');
+      const rest = f.o.filter(x => x !== o), rated = f.o.length > 1 && f.o.every(x => x[4] !== '????');
+      const wasOpen = out.querySelector('details')?.open;
+      out.innerHTML = `<p class="ph-k">${t(o === best ? 'ph.go' : 'ph.other')}</p>
+        <p class="ph-name">${icon(o[1], o[0], 40)}<span>${esc(o[0]).replace(/(\S+)$/, '<span class="ph-last">$1<span class="ph-perch"></span></span>')}</span></p>
+        ${note ? `<p class="ph-note">${esc(note)}</p>` : ''}
+        ${o[2] ? `<p class="ph-does">${esc(tr(o[2]))}</p>` : ''}
+        ${o[3] ? `<p class="ph-weak"><b>${t('ph.weak')}</b> ${esc(tr(o[3]))}</p>` : ''}
+        ${known ? `<p class="ph-facts">${esc(known)}</p>` : ''}
+        <div class="ph-acts"><a class="btn primary" href="${esc(safeUrl(o[1]))}" target="_blank" rel="noopener">${t('ph.open', { x: esc(o[0]) })}</a>
+          ${rest.length ? `<span class="ph-or">${t('ans.or')} ${rest.map(x => `<button type="button" class="link" data-opt="${f.o.indexOf(x)}">${esc(x[0])}</button>`).join(', ')}</span>` : ''}</div>
+        ${rated ? `<details class="ph-cmp"${wasOpen ? ' open' : ''}><summary>${t('ph.cmp', { n: f.o.length })}</summary><table><thead><tr><td></td>${f.o.map((x, n) => `<th scope="col"${x === o ? ' class="on"' : ''}><button type="button" class="link" data-opt="${n}">${esc(x[0])}</button></th>`).join('')}</tr></thead>
+          <tbody>${COLS.map(i => `<tr><th scope="row">${esc(FACTS[i][0])}</th>${f.o.map(x => `<td data-v="${esc(has(x, i))}">${fact(x, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : ''}
+        ${!browsing() || asked ? `<div class="ph-fb" role="group" aria-label="${esc(t('fb.q'))}">${feedback()}</div>` : ''}
+        ${browsing() ? `<button class="link ph-more" type="button" data-ask="${esc(tr(f.t))}">${t('ph.more')}</button>` : ''}`;
+      if (!first) $('phLive').textContent = t('ph.say', { x: tr(f.t), y: o[0] });
+      perch(from); pose('point');
+    }
+    // "Era isso que você procurava?": conta tarefa, ferramenta e sim/não no GoatCounter; o texto digitado não vai
+    const key = () => `${now.task.id}/${chosen[0]}`;
+    function feedback() {
+      const v = voted.get(key()), next = now.task.o[now.task.o.indexOf(chosen) + 1] || now.task.o.find(x => !voted.has(`${now.task.id}/${x[0]}`));
+      if (!v) return `<span>${t('fb.q')}</span> <button type="button" class="btn" data-fb="sim">${t('fb.yes')}</button><button type="button" class="btn" data-fb="nao">${t('fb.no')}</button>`;
+      if (v === 'sim') return `<span tabindex="-1">${t('fb.thx')}</span>`;
+      return `<span tabindex="-1">${t('fb.sorry')}</span> ${next && next !== chosen ? `<button type="button" class="link" data-opt="${now.task.o.indexOf(next)}">${t('fb.next', { x: esc(next[0]) })}</button>` : ''}
+        <button type="button" class="link" data-fb="${browsing() ? 'mais' : 'lista'}">${t('fb.more')}</button><button type="button" class="link" data-fb="busca">${t('fb.again')}</button>`;
+    }
+    function vote(v) {
+      if (v === 'busca') { TB.scrollTo(0, { immediate: true, offset: 0 }); $('q').focus({ preventScroll: true }); return $('q').select(); }
+      if (v === 'mais') return update({ q: tr(now.task.t) });
+      if (v === 'lista') return TB.scrollTo(document.querySelector('.results-head'), { offset: -TB.barHeight() - 64 });
+      voted.set(key(), v);
+      try { window.goatcounter?.count?.({ path: `resposta-${v}/${key()}`, title: `${now.task.t[1]}: ${chosen[0]}`, event: true }); } catch {}
+      const box = out.querySelector('.ph-fb'); box.innerHTML = feedback(); box.querySelector('span').focus({ preventScroll: true });
+      if (v === 'sim') document.dispatchEvent(new Event('toolbox:open')); else pose('think');
+    }
+    function task(id) { const f = TASKS.find(x => x.id === id); sel.value = id; write(tr(f.t)); show({ task: f, option: null, asks: [] }); }
+    const other = () => { asked = false; const l = TASKS.filter(x => x.id !== now?.task.id); task(l[Math.floor(Math.random() * l.length)].id); };
+    const unsure = () => { out.innerHTML = `<p class="ph-does">${t(document.querySelector('#main .empty') ? 'ph.nothing' : 'ph.unsure')}</p>`; };
+    function reply() {   // a busca parou: completa a frase ou diz que não sabe
+      const a = answerFor(); box.classList.toggle('unsure', !a); box.classList.remove('busy');
+      if (a) { if (a.task.id !== now?.task.id || box.dataset.q !== S.q) { sel.value = a.task.id; write(tr(a.task.t)); show(a); } }
+      else { now = null; raven.hidden = true; box.append(raven); unsure(); $('phLive').textContent = out.textContent; pose('think'); }
+      box.dataset.q = S.q;
+    }
+    function sync() {
+      clearTimeout(wait);
+      const on = !browsing(); box.hidden = !heroOn(); box.classList.toggle('on', on);
+      if (box.hidden) { box.dataset.q = ''; now = null; return; }
+      if (on) {
+        if (S.q === lastQ && box.dataset.q === S.q) { if (!now) unsure(); return; }   // a base terminou de carregar
+        const typing = document.activeElement === $('q') && lastQ !== S.q && !enter; lastQ = S.q; enter = false;
+        if (!typing || first) reply();
+        else { if (!box.dataset.q) { box.classList.add('unsure', 'busy'); raven.hidden = true; box.append(raven); out.innerHTML = `<p class="ph-does">${t('ph.wait')}</p>`; pose('think'); } wait = setTimeout(reply, 420); }   // só troca a resposta quando a pessoa para de digitar
+      } else {
+        lastQ = ''; box.dataset.q = ''; box.classList.remove('unsure', 'busy');
+        if (!now || out.dataset.on === '1') { if (now && TASKS.includes(now.task)) task(now.task.id); else task(START[Math.floor(Math.random() * START.length)]); }
+      }
+      out.dataset.on = on ? '1' : ''; first = false;
+    }
+    // tarefas que quase todo mundo já precisou fazer: uma delas abre a página
+    const START = ['pdf', 'fundo', 'voz', 'senha', 'transcrever', 'enviar', 'foto', 'curriculo'].filter(id => TASKS.some(x => x.id === id));
+    let enter = false;
+    sel.addEventListener('change', () => { const f = TASKS.find(x => x.id === sel.value); if (browsing()) { asked = true; task(f.id); } else update({ q: tr(f.t) }, { replace: true }); });
+    $('phSpin').addEventListener('click', other); raven.addEventListener('click', () => browsing() && other());
+    out.addEventListener('click', e => {
+      const b = e.target.closest('[data-opt]'); if (b && now) { const inTable = b.closest('table'), n = b.dataset.opt; show(now, now.task.o[n]); (inTable ? out.querySelector(`table [data-opt="${n}"]`) : out.querySelector('.btn')).focus({ preventScroll: true }); }
+      const v = e.target.closest('[data-fb]'); if (v && now) vote(v.dataset.fb);
+      if (e.target.closest('.btn.primary')) document.dispatchEvent(new Event('toolbox:open'));
+    });
+    return { sync, groups, enter: () => { enter = true; } };
+  })();
 
   // ── início ─────────────────────────────────────────────────────────────────
   function initStats() {
@@ -852,11 +995,11 @@
     go: patch => update({ q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', list: null, open: null, ...patch }, { top: true }),
     only: patch => update(patch, { top: true }),
     open: id => openItem(id),
-    tasks: () => ANS.map(a => ({ label: tr(a.task), q: tr(a.q) })),
+    groups: () => phrase.groups, tasks: g => TASKS.filter(x => x.g === g).map(x => tr(x.t)),
     apps: () => { const n = {}; ITEMS.forEach(x => (x.alt || []).forEach(a => { n[a] = (n[a] || 0) + 1; })); return FAMOUS.filter(a => n[a] >= 3); },
     // indicações para a busca atual: a resposta da tarefa, depois as escolhas da Helena, depois as mais bem colocadas
     best: () => {
-      const a = answerFor(), u = a && normUrl(a.first.url), first = u && ITEMS.find(x => x.kind === 't' && normUrl(x.url) === u);
+      const a = answerFor(), u = a && normUrl((a.option || pickFor(a)[0])[1]), first = u && ITEMS.find(x => x.kind === 't' && normUrl(x.url) === u);
       return [...new Set([first, ...list.filter(isMine), ...list.slice(0, 5)].filter(Boolean))].slice(0, 6).map(x => ({ id: x.id, name: x.name, mine: x === first || !!isMine(x) }));
     },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
@@ -876,7 +1019,7 @@
   // segunda etapa: a base inteira chegou. A home já desenhada fica como está (os cartões são os mesmos)
   const boot = () => {
     if (qt) typed();   // o que foi digitado há menos de 180 ms também conta
-    const typing = document.activeElement === $('q'), open = DATA === 'home' && S.open;
+    const open = DATA === 'home' && S.open;
     DATA = 'ready'; $('main').removeAttribute('aria-busy');
     readURL();
     const keepHome = !!document.querySelector('#main .kits') && browsing() && S.sort === 'rec';
@@ -885,12 +1028,6 @@
     // painel: se já estava aberto, só completa as listas (mais como esta, parecidos), sem mexer no foco nem na rolagem
     if (keepHome && (!open || open !== S.open)) syncDrawer();
     else if (keepHome && S.open) { const b = $('dBody'), y = b.scrollTop, f = b.contains(document.activeElement); if (!f) { b.innerHTML = drawerHtml(BY_ID.get(S.open)); b.scrollTop = y; } if (S.open.startsWith('r:')) fillSimilar(BY_ID.get(S.open)); }
-    // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
-    if (!browsing() && !typing) {
-      const toResults = () => toLibrary(true);
-      toResults();
-      document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
-    }
   };
   // descrições PT/EN percorrem ITEMS, então rodam depois de initData/indexItems
   // o arquivo PT é grande (~380 KB): os cartões aparecem antes e as descrições entram quando ele chega
@@ -917,9 +1054,17 @@
     else indexItems();
     bootWithDesc();
   }).catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
+  // links da home anterior: #q=busca, #t=tarefa, #explore
+  const hash = /^#(q|t)=(.+)/.exec(location.hash);
+  if (hash || location.hash === '#explore') {
+    let v = ''; try { v = hash ? decodeURIComponent(hash[2]) : ''; } catch {}
+    if (hash?.[1] === 't') v = tr(TASKS.find(x => x.id === v)?.t);
+    const p = new URLSearchParams(location.search); if (v) p.set('q', v);
+    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+  }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=8bc115a6').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=6dd7b947').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();

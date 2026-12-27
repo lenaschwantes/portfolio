@@ -1,6 +1,6 @@
 // toolbox — a Helena de pixel guia a navegação: pergunta o que a pessoa procura, leva até lá e ajuda a escolher.
 // Sem IA e sem enviar nada: só usa o que a biblioteca já sabe (TB.lib, em library.js).
-// Fica na biblioteca como um botão no canto; na home ela é parte da página (home.js). Só se apresenta na primeira conversa.
+// Na abertura ela responde à frase (library.js); quando sai da tela, vira um botão no canto. Só se apresenta na primeira conversa.
 // Sem scrim e sem roubar o foco quando abre sozinho; o leitor de tela recebe cada fala inteira, não letra a letra.
 (() => {
   if (!window.I18N || !window.TB) return;
@@ -127,7 +127,8 @@
       [t('g.how'), () => say(0)],
     ], { root: true, focus });
   }
-  const tasks = () => ask(t('g.taskQ'), [...lib().tasks().map(a => [a.label, () => go({ q: a.q }, 'g.bubDone')]), [t('g.taskOther'), typeIt]]);
+  const tasks = () => ask(t('g.taskQ'), [...lib().groups().map(([g, n]) => [n, () => tasksOf(g)]), [t('g.taskOther'), typeIt]]);
+  const tasksOf = g => ask(t('g.taskQ'), [...lib().tasks(g).map(a => [a, () => go({ q: a })]), [t('g.taskOther'), typeIt]]);
   const apps = () => ask(t('g.appQ'), [...lib().apps().map(a => [a, () => go({ q: a }, 'g.bubDone')]), [t('g.appOther'), typeIt]]);
   function lucky() {
     const x = lib().lucky(); if (!x) return home();
@@ -149,10 +150,22 @@
   }
 
   // ── balão: aparece por 7 s depois que ela leva a algum lugar, ou uma vez por busca que não achou nada ──
-  const showLauncher = () => { launcher.hidden = !card.hidden; };
+  // com a Helena grande na tela, o botão do canto não aparece: ela é o botão
+  const hero = document.getElementById('phMe'), big = hero?.querySelector('.px-me'); let heroOn = !!hero;
+  const showLauncher = () => { launcher.hidden = heroOn || !card.hidden; };
+  if (hero) {
+    new IntersectionObserver(es => { heroOn = es.at(-1).isIntersecting; showLauncher(); }).observe(hero.closest('.ph-say'));
+    hero.addEventListener('click', () => open(true));
+    let hush = null; const calm = () => { big.dataset.f = 'idle'; };
+    if (!reduced) setInterval(() => { if (!heroOn || document.hidden || big.dataset.f !== 'idle') return; big.dataset.f = 'blink'; setTimeout(() => { if (big.dataset.f === 'blink') calm(); }, 130); }, 4200);
+    // aponta quando recomenda, pensa quando não sabe, comemora quando a pessoa abre a ferramenta
+    const pose = (p, talk) => { clearTimeout(hush); p ? big.dataset.pose = p : delete big.dataset.pose; if (reduced || !talk) return calm(); big.dataset.f = 'talk'; hush = setTimeout(calm, 900); };
+    document.addEventListener('toolbox:pose', e => e.detail === 'think' ? pose('think') : pose('', true));
+    document.addEventListener('toolbox:open', () => { pose('party', true); setTimeout(() => pose(''), 2200); });
+  }
   // comemora quando alguém salva um kit inteiro (onde ela estiver: abertura, janela ou botão do canto)
   let partyT = null;
-  const everyone = () => [face, launcher.querySelector('.px-me')];
+  const everyone = () => [face, launcher.querySelector('.px-me'), big].filter(Boolean);
   document.addEventListener('toolbox:party', () => {
     clearTimeout(partyT); launcher.classList.add('party');
     everyone().forEach(el => { el.dataset.pose = 'party'; if (!reduced) el.dataset.f = 'talk'; });
@@ -162,7 +175,7 @@
   let bubT = null, lastNone = '';
   const hideBubble = () => { clearTimeout(bubT); bubble.hidden = true; };
   function showBubble(text) {
-    if (!card.hidden) return;
+    if (!card.hidden || heroOn) return;   // a Helena grande já está na tela
     bubble.textContent = text; live.textContent = text; bubble.hidden = false;
     clearTimeout(bubT); bubT = setTimeout(hideBubble, 7000);
   }
@@ -172,7 +185,7 @@
     const s = lib().state();
     if (s.n || s.browsing || !s.q) { if (bubble.textContent === t('g.bubNone')) hideBubble(); return; }
     // espera a pessoa parar de digitar
-    noneT = setTimeout(() => { if (s.q !== lastNone && !lib().state().n) { lastNone = s.q; showBubble(t('g.bubNone')); } }, 1200);
+    noneT = setTimeout(() => { if (!heroOn && s.q !== lastNone && !lib().state().n) { lastNone = s.q; showBubble(t('g.bubNone')); } }, 1200);
   });
   bubble.addEventListener('click', () => open(true));
 
@@ -188,7 +201,7 @@
     stopTyping(); clearTimeout(blinkT);
     card.hidden = true; showLauncher();
     markSeen();
-    if (hadFocus) launcher.focus({ preventScroll: true });
+    if (hadFocus) (launcher.hidden && hero ? hero : launcher).focus({ preventScroll: true });
   }
   // terminar o tour ("Começar a explorar") leva pra biblioteca e põe o cursor na busca — antes não fazia nada
   function finish() {

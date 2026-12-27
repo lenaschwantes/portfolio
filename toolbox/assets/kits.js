@@ -1,4 +1,4 @@
-// toolbox — a frase da abertura ("Eu preciso [tirar] [a voz de uma música]") e os kits da home. Editado à mão.
+// toolbox — os kits da home: uma ferramenta para cada passo de um trabalho maior. Editado à mão.
 // Depois de editar: node scripts/test_answers.js && python scripts/stamp_assets.py
 //
 window.KITS = [
@@ -16,7 +16,7 @@ window.KITS = [
     [['Narrate the ad', 'Narrar o anúncio'], 'ElevenLabs', 'https://elevenlabs.io/']] },
   { id: 'study', name: ['study something hard', 'estudar um assunto difícil'], steps: [
     [['Find the papers', 'Achar os artigos'], 'Elicit', 'https://elicit.com/'],
-    [['Ask your documents', 'Perguntar aos documentos'], 'NotebookLM', 'https://notebooklm.google.com/'],
+    [['Ask your documents', 'Perguntar aos documentos'], 'Gemini Notebook', 'https://notebooklm.google.com/'],
     [['Listen on the go', 'Ouvir no caminho'], 'Google Illuminate', 'https://illuminate.google.com/'],
     [['Keep the links', 'Guardar os links'], 'Raindrop.io', 'https://raindrop.io/']] },
   { id: 'local-ai', name: ['run AI on my own computer', 'rodar IA no meu computador'], steps: [
