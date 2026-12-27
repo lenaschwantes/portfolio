@@ -280,7 +280,7 @@
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify([...saved])); } catch {} $('savedN').textContent = saved.size; };
 
   // ── estado (espelhado na URL) ──────────────────────────────────────────────
-  const S = { q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', cost: '', open: null, list: null };
+  const S = { q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', only: '', open: null, list: null, why: '' };
   // lista compartilhada: os ids vão no próprio link (?list=), em base64url, sem servidor nem conta
   const encList = ids => btoa(String.fromCharCode(...new TextEncoder().encode(ids.join('\n')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const decList = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))).split('\n').map(id => BY_ID.get(id)?.id).filter(Boolean); } catch { return null; } };
@@ -294,11 +294,12 @@
     S.pick = p.get('pick') === '1'; S.fav = p.get('fav') === '1';
     S.list = p.get('list') ? decList(p.get('list')) : null; LIST = new Set(S.list || []);
     S.lang = p.get('lang') || ''; S.lic = p.get('lic') || ''; S.st = p.get('st') || p.get('status') || '';
-    S.cost = COSTS.includes(p.get('cost')) ? p.get('cost') : '';
+    S.only = (p.get('only') || p.get('cost') || '').split(',').filter((k, i, a) => FACETS[k] && a.indexOf(k) === i).join(',');   // ?cost= é de links antigos
+    S.why = CAUSES.some(c => c.id === p.get('why')) ? p.get('why') : '';
     const open = p.get('open') || (p.get('tool') && 't:' + p.get('tool')) || (p.get('repo') && 'r:' + p.get('repo'));
     S.open = BY_ID.get(open)?.id || null;
     if ((p.get('repo') || repoFilters()) && S.type === 'all') S.type = 'repos';   // linguagem, licença e situação só existem na aba Projetos
-    if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.cost = '';   // preço e cadastro só existem para ferramentas; projeto é sempre código aberto
+    if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.only = '';   // preço e cadastro só existem para ferramentas; projeto é sempre código aberto
   }
   function writeURL(replace) {
     const p = new URLSearchParams();
@@ -306,7 +307,8 @@
     if (S.sec) p.set('sec', S.sec); if (S.sub) p.set('sub', S.sub); if (S.sort !== 'rec') p.set('sort', S.sort);
     if (S.pick) p.set('pick', '1'); if (S.fav) p.set('fav', '1'); if (S.list) p.set('list', encList(S.list));
     if (S.lang) p.set('lang', S.lang); if (S.lic) p.set('lic', S.lic); if (S.st) p.set('st', S.st);
-    if (S.cost) p.set('cost', S.cost);
+    if (S.only) p.set('only', S.only);
+    if (S.why) p.set('why', S.why);
     if (S.open) p.set('open', S.open);
     if (I18N.lang !== 'en') p.set('l', I18N.lang);   // link compartilhado abre no mesmo idioma
     const url = p.toString() ? `?${p}` : location.pathname;
@@ -343,7 +345,44 @@
   }
   const repoFilters = () => S.lang || S.lic || S.st;
   // ── preço e cadastro: só o que está escrito na base ou nas fichas das tarefas (tasks.js). Sem informação, a ferramenta fica de fora ──
-  const COSTS = ['paid', 'open', 'free-access', 'account'];
+  // ── perfil: as respostas às perguntas da Helena (quiz.js). Fica só neste navegador; muda a ordem das coisas, nunca esconde ferramenta ──
+  const CAUSES = window.CAUSES || [];   // listas pelas premissas do site (causes.js); ?why=
+  const PRO_KEY = 'toolbox.profile';
+  let PRO = {}; try { PRO = JSON.parse(localStorage.getItem(PRO_KEY) || 'null') || {}; } catch {}
+  const savePro = p => { PRO = p; try { localStorage.setItem(PRO_KEY, JSON.stringify(p)); } catch {} };
+  const TOPIC = {   // assunto escolhido -> categorias da biblioteca e tarefas conferidas (grupo ou id em tasks.js)
+    image: [['Image & Design'], ['imagem']], video: [['Video'], ['video']], sound: [['Audio'], ['som']], study: [['Learning'], ['estudo']],
+    work: [['Business', 'Text & Writing', 'Files & PDF'], ['trabalho', 'texto']], code: [['Developer', 'AI', 'Game dev'], ['codigo', 'programar', 'ia-local', 'site-proprio']], privacy: [['Privacy & Security'], ['seguranca']],
+  };
+  const topics = () => (PRO.topics || []).filter(k => TOPIC[k]);
+  const catsForMe = () => {
+    if (!PRO.level) return CATS;
+    const mine = topics().flatMap(k => TOPIC[k][0]), extra = { ai: ['AI'], code: ['Developer'] }[PRO.level] || [], last = PRO.level === 'ready' ? ['Developer', 'Game dev'] : [];
+    const first = [...new Set([...mine, ...extra])];
+    return [...first, ...CATS.filter(c => !first.includes(c) && !last.includes(c)), ...last.filter(c => !first.includes(c))];
+  };
+  const facetOrder = () => [...new Set([...({ account: ['free-access'], data: ['open', 'server'], easy: ['simple'] }[PRO.weight] || []),
+    ...({ ready: ['simple', 'free-access', 'mobile', 'web'], ai: ['web', 'open', 'server'], code: ['open', 'server', 'linux'] }[PRO.level] || []), ...Object.keys(FACETS)])]
+    .filter(k => k !== 'server' || PRO.level === 'ai' || PRO.level === 'code');
+  // quem usa o que já vem pronto começa a busca com "Sem coisa técnica" ligado, à vista; desligou uma vez, fica desligado
+  let AUTO = false;
+  const withProfile = patch => {
+    // uma lista (?why=) ocupa a página sozinha: buscar ou filtrar sai dela, e abrir uma sai da busca
+    if (patch.why) return { q: '', type: 'all', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, only: '', open: null, ...patch };
+    if (Object.keys(patch).some(k => k !== 'open')) patch = { ...patch, why: '' };
+    const start = PRO.level === 'ready' && PRO.simple !== false && browsing() && (patch.q || patch.cat || patch.type === 'tools') && !patch.only && patch.type !== 'repos' && !patch.fav && !patch.list && !patch.pick && !patch.open;
+    if (start) AUTO = true; else if ('only' in patch) AUTO = false;
+    return start && !['Developer', 'Game dev'].includes(patch.cat) && !TECH_SEC.has(patch.sec) ? { ...patch, only: 'simple' } : patch;
+  };
+  // tarefas conferidas dos assuntos escolhidos, um de cada por vez; primeiro as que já atendem ao que mais pesa para a pessoa
+  const myTasks = () => {
+    const at = { account: 2, easy: 4 }[PRO.weight] ?? (PRO.level === 'ready' ? 4 : -1), ok = x => at < 0 || x.o[0][4]?.[at] === '1' ? 0 : 1;
+    const pools = (topics().length ? topics() : ['work', 'image', 'privacy']).map(k => TOPIC[k][1].flatMap(g => TASKS.filter(x => (x.g === g || x.id === g) && !(PRO.level === 'code' && x.id === 'programar'))).sort((a, b) => ok(a) - ok(b)));
+    const out = []; for (let i = 0; out.length < 6 && i < 12; i++) for (const p of pools) if (p[i] && out.length < 6 && !out.includes(p[i])) out.push(p[i]);
+    return out;
+  };
+  // botões acima dos resultados: podem ser combinados (a ferramenta precisa atender a todos)
+  const FACETS = { mobile: 'on.mobile', windows: 'on.windows', mac: 'on.mac', linux: 'on.linux', web: 'on.web', simple: 'on.simple', 'free-access': 'cost.noacc', open: 'cost.open', server: 'on.server', paid: 'cost.paid', account: 'cost.acc' };
   const PAID = /^(free & )?paid$|^freemium$|\bfree plan\b|^~?\$[\d.]+( |$)(?!account)/i;
   const PAID_TASK = /\bpaid\b(?! sites)|\bfree plan\b|\bpay for\b/i;
   const NO_ACC = /\b(no|without)( an?| any)? (sign-?\s?up|signup|accounts?\b|registration|log-?in)/i;
@@ -356,6 +395,9 @@
       const f = KNOWN.get(normUrl(o[1])) || {};
       if (PAID_TASK.test(o[2][0] + ' ' + o[3][0])) f.paid = true;
       if (o[4][2] !== '?') f.free = o[4][2] === '1';
+      if (o[4][0] === '1') f.mobile = true;
+      if (o[4][1] === '1') f.web = true;   // "sem instalar"
+      f.task = true;
       KNOWN.set(normUrl(o[1]), f);
     }
   }
@@ -368,7 +410,56 @@
     const free = f.free ?? (txt.some(g => NO_ACC.test(g)) || null);
     return cost === 'free-access' ? free === true : free !== true && (free === false || cloud || x.tags.some(g => ACC.test(g)));
   }
-  const browsing = () => !S.q && !S.cat && !S.pick && !S.fav && !S.list && S.type === 'all' && !S.cost && !repoFilters();
+  // ── onde funciona: só com sinal claro (nota de plataforma, seção do sistema, "para Windows e Mac", ficha da tarefa). "Android" solto no texto não basta ──
+  const OS = 'windows(?: ?1[01](?:/11)?)?|mac ?os(?: ?x)?|macs?|osx|(?:gnu/)?linux|android|ios|iphone|ipad(?:os)?|web';
+  const OS_LIST = new RegExp(`^(?:for )?(?:all platforms|(?:${OS}|docker|bsd|freebsd|chromeos))(?:\\s*[,/+&]\\s*(?:${OS}|docker|bsd|freebsd|chromeos))*$`, 'i');
+  const OS_JOIN = new RegExp(`\\b(?:${OS})(?:(?:\\s*[,、/+&]\\s*(?:and |or )?|\\s+(?:and|or)\\s+)(?:${OS})\\b)+`, 'gi');
+  const OS_FOR = new RegExp(`\\b(?:for|on)\\s+(?:${OS})\\b|\\b(?:${OS})\\s+(?:menu bar |desktop |native )?(?:app|client)\\b`, 'gi');
+  const DEV_TALK = /\b(librar(y|ies)|frameworks?|sdk|parser|roadmap|emulat\w*|api|toolkit|reverse|pentest\w*|apks?|develop\w*|components?|themes?|awesome|guides?|vulnerab\w*|control\w*|mirror\w*)\b/i;
+  const IN_WEB = /\b(runs?|works?|works entirely|right|directly|entirely|fully|locally) in (the|your|a) (web )?browser\b|\bbrowser-based\b|\bno install(ation|s)?\b/i;
+  const TECH = /\b(cli|command[- ]line|terminal|docker|kubernetes|k8s|self-?host\w*|apis?|sdk|librar(y|ies)|frameworks?|npm|devops|compiler)\b/i;
+  const TECH_SEC = new Set(['Tool repos', 'Self-hosted', 'Linux Tools', 'Android Device', 'Cybersecurity Tools', 'Hosting Tools', 'Web Development', 'Developer Learning', 'Developer Tools', 'Web Dev Tools', 'IDEs / Code Editors', 'Media Servers', 'Unix-Like', 'Proxy', 'AI Benchmarks']);
+  const addOS = (f, txt) => {
+    if (/windows/i.test(txt)) f.windows = true;
+    if (/\bmac|\bosx/i.test(txt)) f.mac = true;
+    if (/linux/i.test(txt)) f.linux = true;
+    if (/android|\bios|iphone|ipad/i.test(txt)) f.mobile = true;
+    if (/\bweb\b/i.test(txt)) f.web = true;
+    if (/all platforms/i.test(txt)) f.windows = f.mac = f.linux = f.mobile = true;
+  };
+  function facets(x) {
+    if (x._f) return x._f;
+    const f = x._f = {};
+    for (const k of ['paid', 'open', 'free-access', 'account']) if (hasCost(x, k)) f[k] = true;
+    if (x.kind === 'r') return f;
+    const known = KNOWN.get(normUrl(x.url)) || {}, desc = x.en || x.desc, all = [desc, ...x.tags, x.sub].join(' | ');
+    for (const g of [...x.tags, desc]) if (OS_LIST.test(g.trim())) addOS(f, g);
+    for (const g of x.tags) if (/^web-based$/i.test(g)) f.web = true; else if (/^(ios [\d.]+ & above|android app|rooted android)$/i.test(g)) f.mobile = true;
+    if (/^Android (Tools|Camera)$/.test(x.section) || (x.section === 'iOS Tools' && !/Jailbreak|Sideload/.test(x.sub)) || x.sub === 'Emulators on Android') f.mobile = true;
+    if (/^Mac (Apps|Tools)$/.test(x.section)) f.mac = true;
+    if (/^Linux (Apps|Tools)$/.test(x.section)) f.linux = true;
+    if (!DEV_TALK.test(desc)) for (const re of [OS_JOIN, OS_FOR]) for (const m of desc.match(re) || []) addOS(f, m.replace(/\bweb\b/gi, ''));
+    const hosted = x.via === 'awesome-selfhosted' || /self-?host/i.test(all);
+    if (hosted) f.server = true;
+    if (!hosted && (/^Online |^Browser Editors/.test(x.sub) || IN_WEB.test(desc))) f.web = true;
+    if (known.mobile) f.mobile = true;
+    if (known.web) f.web = true;
+    // sem coisa técnica: fora programação, servidor próprio, linha de comando e o que só existe como página de código
+    if (known.task || x.pick && !hosted && !CODE.test(x.url) && !TECH_SEC.has(x.section) && !['Developer', 'Game dev'].includes(x.cat)) f.simple = !TECH.test(desc) || !!known.task;
+    else f.simple = !['Developer', 'Game dev'].includes(x.cat) && !TECH_SEC.has(x.section) && !hosted && !CODE.test(x.url) && !/Jailbreak|Sideload/.test(x.sub) && !TECH.test(all);
+    return f;
+  }
+  const onlyOn = () => S.only ? S.only.split(',') : [];
+  const passes = x => { const f = facets(x); return onlyOn().every(k => f[k]); };
+  function facetBar(list) {
+    if (S.type === 'repos' || S.list) return '';
+    const on = onlyOn(), n = {};
+    for (const x of list) { const f = facets(x); for (const k in f) if (f[k]) n[k] = (n[k] || 0) + 1; }
+    // só aparece o que muda alguma coisa: nem os vazios, nem os que valem para todos os resultados
+    const show = [...new Set([...facetOrder(), ...on])].filter(k => on.includes(k) || (k !== 'account' && n[k] && n[k] < list.length));
+    return show.length ? `<div class="chips facets" role="group" aria-label="${t('on.label')}">${show.map(k => `<button class="chip" data-only="${k}" aria-pressed="${on.includes(k)}">${t(FACETS[k])}${on.includes(k) ? '<span class="n" aria-hidden="true">×</span>' : `<span class="n">${num(n[k])}</span>`}</button>`).join('')}</div>` : '';
+  }
+  const browsing = () => !S.why && !S.q && !S.cat && !S.pick && !S.fav && !S.list && S.type === 'all' && !S.only && !repoFilters();
   function matches(x, ignoreType, ignoreCost) {
     if (!ignoreType && S.type === 'tools' && x.kind !== 't') return false;
     if (!ignoreType && S.type === 'repos' && x.kind !== 'r') return false;
@@ -378,7 +469,7 @@
     if (S.pick && !(x.mine || x.pick || (x.kind === 'r' && x.rating === 'High'))) return false;
     if (S.fav && !saved.has(x.id)) return false;
     if (S.list && !LIST.has(x.id)) return false;
-    if (S.cost && !ignoreCost && !hasCost(x, S.cost)) return false;
+    if (S.only && !ignoreCost && !passes(x)) return false;
     if (x.kind === 'r') {
       if (S.lang && x.lang !== S.lang) return false;
       if (S.lic === 'commercial' && !COMMERCIAL.has(x.license)) return false;
@@ -470,7 +561,7 @@
     if (S.pick && !(x.mine || x.pick || (x.kind === 'r' && x.rating === 'High'))) return false;
     if (S.fav && !saved.has(x.id)) return false;
     if (S.list && !LIST.has(x.id)) return false;
-    if (S.cost && !hasCost(x, S.cost)) return false;
+    if (S.only && !passes(x)) return false;
     if (x.kind === 'r') {
       if (S.lang && x.lang !== S.lang) return false;
       if (S.lic === 'commercial' && !COMMERCIAL.has(x.license)) return false;
@@ -486,7 +577,7 @@
     total = N.t + N.r; CATS.forEach(c => { const n = N.cats[c]; if (n) counts[c] = n.t + n.r; });
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
       <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
-      CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
+      catsForMe().filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
     // celular: a faixa rola de lado; a categoria aberta fica à vista
     const ol = $('index').querySelector?.('ol'), on = ol?.querySelector('[aria-current="true"]');
     if (on && S.cat && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
@@ -511,11 +602,45 @@
 
   // ── kits (kits.js): uma ferramenta por passo. Não depende dos dados grandes para aparecer ──
   const KITS = window.KITS || []; let kitOpen = KITS[0]?.id;
+  // "Para você": o que as respostas mudam, com um botão para mudar. Quem pulou vê só o convite
+  function forYou() {
+    if (!PRO.goal && !PRO.skip) return '';
+    if (!PRO.level) return `<section class="you ask"><p>${t('you.ask')}</p><button class="btn" type="button" data-quiz>${t('you.start')}</button></section>`;
+    return `<section class="you" aria-labelledby="youH">
+      <div class="tasks-head"><h2 id="youH" tabindex="-1">${t('you.title')}</h2><p>${t('you.sum', { l: t('you.l.' + PRO.level), w: t('you.w.' + PRO.weight) })} <button class="link" type="button" data-quiz>${t('you.edit')}</button></p></div>
+      <ul class="finds">${myTasks().map(x => `<li><button data-ask="${esc(tr(x.t))}">${icon(x.o[0][1], x.o[0][0], 40)}<span><b>${esc(tr(x.t).replace(/^./, c => c.toUpperCase()))}</b><span class="f-why">${t('you.use', { x: esc(x.o[0][0]) })}</span></span></button></li>`).join('')}</ul>
+      <div class="chips facets" role="group" aria-label="${t('you.only')}"><span>${t('you.only')}</span>${facetOrder().slice(0, 4).map(k => `<button class="chip" data-only="${k}">${t(FACETS[k])}</button>`).join('')}</div>
+    </section>`;
+  }
+  // ── seis listas pelas premissas do site ──
+  const cause = () => CAUSES.find(c => c.id === S.why);
+  const causesForMe = () => {
+    const first = [...({ data: ['data', 'watch'], cost: ['create', 'know'] }[PRO.weight] || []), ...topics().map(k => ({ image: 'create', video: 'create', sound: 'create', study: 'know', privacy: 'watch', code: 'ai' }[k])),
+      ...({ ready: ['create', 'leave'], ai: ['ai', 'create'], code: ['data', 'ai'] }[PRO.level] || [])], at = c => first.indexOf(c.id) + 1 || 99;
+    return CAUSES.slice().sort((a, b) => at(a) - at(b));
+  };
+  const causesHome = () => CAUSES.length ? `<section class="causes" aria-labelledby="causesH">
+      <div class="tasks-head"><h2 id="causesH">${t('why.title')}</h2><p>${t('why.lede')}</p></div>
+      <ul>${causesForMe().map(c => `<li><button type="button" data-why="${c.id}"><span class="cz-t"><b>${esc(tr(c.name))}</b><span>${esc(tr(c.p))}</span></span>
+        <span class="cz-i" aria-hidden="true">${c.o.slice(0, 5).map(o => icon(o[1], o[0], 34)).join('')}</span></button></li>`).join('')}</ul></section>` : '';
+  function renderCause() {
+    const c = cause(), urls = new Set(c.o.map(o => normUrl(o[1])));
+    list = ITEMS.filter(x => x.kind === 't' && urls.has(normUrl(x.url))); shown = list.length;
+    $('main').removeAttribute('aria-busy'); $('more').textContent = '';
+    $('main').innerHTML = `<div class="results-head"><h2>${title()}</h2><span class="count">${t('res.tn', { n: num(c.o.length) })}</span><button class="link clear" data-clear>${t('why.back')}</button></div>
+      <div class="cause"><p class="cause-p">${esc(tr(c.p))} ${t('why.how')}</p>
+      <ul class="finds">${c.o.map(([n, u, w]) => `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${icon(u, n, 40)}<span><b>${esc(n)}</b><span class="f-why">${esc(tr(w))}</span></span></a></li>`).join('')}</ul>
+      <h3>${t('why.more')}</h3><div class="chips facets">${CAUSES.filter(x => x !== c).map(x => `<button class="chip" type="button" data-why="${x.id}">${esc(tr(x.name))}</button>`).join('')}</div></div>`;
+  }
+  const kitsForMe = () => {
+    const first = [...(PRO.level === 'ai' ? ['ai-app', 'local-ai'] : []), ...topics().map(k => ({ video: 'video', study: 'study', privacy: 'safe', code: 'ai-app', work: 'launch' }[k]))], at = k => (first.indexOf(k.id) + 1 || 99);
+    return KITS.slice().sort((a, b) => at(a) - at(b));
+  };
   function kitsHome() {
     if (!KITS.length) return '';
     return `<section class="kits" aria-labelledby="kitsH">
       <div class="tasks-head"><h2 id="kitsH">${t('kit.title')}</h2><p>${t('kit.lede')}</p></div>
-      ${KITS.map(k => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${k.id === kitOpen ? ' open' : ''}>
+      ${kitsForMe().map(k => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${k.id === kitOpen ? ' open' : ''}>
         <summary><span class="kit-name">${esc(tr(k.name))}</span><span class="kit-n">${t('kit.steps', { n: k.steps.length })}</span></summary>
         <ol class="kit-steps">${k.steps.map(([what, name, url], i) => `<li><span class="kit-no">${i + 1}</span><span class="kit-what">${esc(tr(what))}</span>
           <a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon(url, name, 28)}<span>${esc(name)}</span></a></li>`).join('')}</ol>
@@ -576,7 +701,7 @@
   }
   function homeHtml() {
     const N = HOME ? HOME.counts : homeCounts();
-    return kitsHome() + highlightsHome() + CATS.map((c, i) => {
+    return forYou() + causesHome() + (PRO.goal === 'browse' ? highlightsHome() + kitsHome() : kitsHome() + highlightsHome()) + catsForMe().map((c, i) => {
       const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
       const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
       if (!tools.length && !repos.length) return '';
@@ -601,7 +726,7 @@
   let list = [], shown = 0;
   function sectionChips() {
     if (!S.cat) return '';
-    const pool = dedup(ITEMS.filter(x => x.cat === S.cat && (S.st === 'all' || !x.archived) && (S.type === 'all' || (S.type === 'tools') === (x.kind === 't'))));
+    const pool = dedup(ITEMS.filter(x => x.cat === S.cat && (S.st === 'all' || !x.archived) && (S.type === 'all' || (S.type === 'tools') === (x.kind === 't')) && (!S.only || passes(x))));
     const secs = new Map(); pool.forEach(x => secs.set(x.section, (secs.get(x.section) || 0) + 1));
     let html = `<div class="chips" role="group" aria-label="${t('d.sec')}"><button class="chip" data-sec="" aria-pressed="${!S.sec}">${t('res.allSecs')}</button>` +
       [...secs].map(([s, n]) => `<button class="chip" data-sec="${esc(s)}" aria-pressed="${S.sec === s}">${esc(secName(s))}<span class="n">${n}</span></button>`).join('') + '</div>';
@@ -613,11 +738,12 @@
     return html;
   }
   function title() {
+    if (S.why) return esc(tr(cause().name));
     if (S.list) return t('res.shared');
     if (S.fav) return t('res.saved');
     if (S.q) return t(heroOn() ? 'res.for' : 'res.q', { q: esc(S.q) });   // "mais na biblioteca" só quando a resposta da Helena está acima
     if (S.cat) return esc(S.sub ? I18N.topic(S.sub) : (S.sec ? secName(S.sec) : catName(S.cat)));
-    if (S.cost) return t({ paid: 'cost.paid', open: 'cost.open', 'free-access': 'cost.noacc', account: 'cost.acc' }[S.cost]);
+    if (S.only) return onlyOn().map(k => t(FACETS[k])).join(', ');
     return S.type === 'tools' ? t('res.allTools') : S.type === 'repos' ? t('res.allRepos') : t('res.all');
   }
   function shareBar(list) {
@@ -657,19 +783,21 @@
     }
   }
   function renderExplore() {
+    if (S.why) return renderCause();
     list = dedup(order(ITEMS.filter(x => matches(x))));
+    if (AUTO && S.only === 'simple' && list.length < 3) { AUTO = false; S.only = ''; writeURL(true); return renderExplore(); }   // ligado por mim e quase nada sobrou ("docker"): desligo
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
     let html = `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${S.q && !list.length ? `“${esc(S.q)}”` : title()}</h2>
       <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(', ') : S.type === 'tools' ? t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }) : t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })}</span>
-      ${list.length ? `<button class="link clear" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button>` : ''}</div>` + shareBar(list) + sectionChips() +
+      ${list.length ? `<button class="link clear" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button>` : ''}</div>` + shareBar(list) + sectionChips() + facetBar(list) +
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
-      (S.cost && S.cost !== 'open' && list.length ? `<p class="note">${t('cost.note')}</p>` : '') +
+      (onlyOn().some(k => k !== 'open' && k !== 'simple') && list.length ? `<p class="note">${t('cost.note')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
       if (heroOn()) html = '';   // a Helena já disse que não achou: não repete o título nem o zero
       html += `<div class="empty${heroOn() ? ' short' : ''}"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
-        <p>${S.fav ? t('empty.savedP') : S.cost ? t('empty.costP') : t('empty.noneP')}</p>
+        <p>${S.fav ? t('empty.savedP') : S.only ? t('empty.costP') : t('empty.noneP')}</p>
         <div class="empty-acts">${S.q && !S.fav && !S.list ? `<a class="btn" href="agent.html?q=${encodeURIComponent(S.q)}">${t('empty.tryAi')}</a>` : ''}<button class="${S.fav ? 'btn' : 'link'}" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button></div></div>`;
       $('main').innerHTML = html; shown = 0; $('more').textContent = ''; return;
     }
@@ -700,6 +828,7 @@
   let DATA = 'loading';   // loading → home (só os itens da home) → ready (base inteira); ou error
   const homeReady = () => HOME && browsing() && S.sort === 'rec';
   function renderWaiting() {
+    if (S.why) { renderCause(); phrase.sync(); return; }   // não depende da base: aparece na hora
     const m = $('main'), err = DATA === 'error';
     if (homeReady()) { renderIndex(); updateTypeCounts(); m.removeAttribute('aria-busy'); renderChapters(); if (err) m.insertAdjacentHTML('afterbegin', `<p class="more-line" role="status">${t('load.err')}</p>`); return syncDrawer(); }
     m.setAttribute('aria-busy', String(!err));
@@ -709,23 +838,24 @@
     phrase.sync();
   }
   function updateEarly(patch, replace) {
-    if (patch.type) patch = { ...patch, ...(patch.type === 'repos' ? { cost: '' } : { lang: '', lic: '', st: '' }) };
+    if (patch.type) patch = { ...patch, ...(patch.type === 'repos' ? { only: '' } : { lang: '', lic: '', st: '' }) };
     const p = new URLSearchParams(location.search);
     for (const [k, v] of Object.entries(patch)) v && v !== 'all' && v !== 'rec' ? p.set(k, v === true ? '1' : v) : p.delete(k);
     history[replace ? 'replaceState' : 'pushState'](null, '', p.toString() ? `?${p}` : location.pathname);
     readURL(); syncControls(); renderWaiting();
   }
   function syncControls() {
+    document.dispatchEvent(new Event('toolbox:where'));   // antes mesmo de a base chegar: as perguntas (quiz.js) saem da frente de uma busca
     if ($('q').value.trim() !== S.q) $('q').value = S.q;   // igual: não mexe, senão apaga o espaço de quem ainda está digitando
-    $('sort').value = S.sort; $('pick').checked = S.pick; $('cost').value = S.cost;
+    $('sort').value = S.sort; $('pick').checked = S.pick;
     $('lang').value = S.lang; $('lic').value = S.lic; $('st').value = S.st;
     document.querySelectorAll('#type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.type));
-    $('repoFilters').hidden = S.type !== 'repos'; $('cost').hidden = S.type === 'repos';
+    $('repoFilters').hidden = S.type !== 'repos';
     // celular: o que está ligado dentro do botão Filtros aparece como número nele
-    const on = [S.sort !== 'rec', S.pick, S.cost, ...(S.type === 'repos' ? [S.lang, S.lic, S.st] : [])].filter(Boolean).length;
+    const on = [S.sort !== 'rec', S.pick, ...(S.type === 'repos' ? [S.lang, S.lic, S.st] : [])].filter(Boolean).length;
     $('filtersN').hidden = !on; $('filtersN').textContent = on;
     $('btnSaved').setAttribute('aria-pressed', S.fav);
-    document.body.classList.toggle('home', browsing()); document.body.classList.toggle('asking', heroOn() && !browsing());
+    document.body.classList.toggle('home', browsing() || !!S.why); document.body.classList.toggle('asking', heroOn() && !browsing());
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
@@ -774,7 +904,7 @@
     document.title = browsing() ? TITLE : `${S.q || title().replace(/&amp;/g, '&')} | ravena's toolbox`;
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
-  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.cost = ''; writeURL(opts.replace); render(opts); };
+  const update = (patch, opts = {}) => { patch = withProfile(patch); if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.only = ''; writeURL(opts.replace); render(opts); };
 
   // ── painel de detalhes ─────────────────────────────────────────────────────
   let SIMILAR = null;
@@ -864,11 +994,11 @@
   // ── eventos ────────────────────────────────────────────────────────────────
   document.addEventListener('click', e => {
     if (e.target.closest('a')) return;
-    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-ask],[data-kitsave],[data-kitlink]');
+    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-why],[data-only],[data-ask],[data-kitsave],[data-kitlink]');
     if (!el) return;
     const d = el.dataset;
     if (d.kitsave || d.kitlink) return kitDo(d);
-    if (d.ask) return update({ q: d.ask, type: 'all', cat: '', sec: '', sub: '', pick: false, cost: '', fav: false, list: null, open: null }, { top: true });
+    if (d.ask) return update({ q: d.ask, type: 'all', cat: '', sec: '', sub: '', pick: false, only: '', fav: false, list: null, open: null }, { top: true });
     if (d.share) return share(d.share);
     if (d.save) {
       saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist();
@@ -887,7 +1017,15 @@
       return;
     }
     if (d.copy) return copy(d.copy, t('toast.copied'));
-    if (d.clear !== undefined) return update({ q: '', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, lang: '', lic: '', st: '', cost: '', sort: 'rec', type: 'all', open: null }, { top: true });
+    if (d.only) {
+      if (d.only === 'simple' && PRO.level) savePro({ ...PRO, simple: !onlyOn().includes('simple') });
+      const on = onlyOn(), left = el.parentElement.scrollLeft;
+      update({ only: (on.includes(d.only) ? on.filter(k => k !== d.only) : [...on, d.only]).join(','), open: null }, { top: true });
+      const bar = document.querySelector('.facets'); if (bar) bar.scrollLeft = left;   // a lista é refeita: mantém a rolagem e o foco no mesmo botão
+      return void document.querySelector(`[data-only="${d.only}"]`)?.focus({ preventScroll: true });
+    }
+    if (d.why) return update({ why: d.why }, { top: true });
+    if (d.clear !== undefined) return update({ q: '', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, lang: '', lic: '', st: '', only: '', sort: 'rec', type: 'all', open: null }, { top: true });
     if (d.open && !el.matches('[data-cat],[data-type],[data-sec]')) return openItem(d.open);
     const patch = { open: null };
     if (d.cat !== undefined) Object.assign(patch, { cat: d.cat, sec: '', sub: '' });
@@ -922,12 +1060,12 @@
   $('btnFilters').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
   $('sort').addEventListener('change', e => update({ sort: e.target.value }));
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
-  ['lang', 'lic', 'st', 'cost'].forEach(id => $(id).addEventListener('change', e => update({ [id]: e.target.value }, { top: true })));
+  ['lang', 'lic', 'st'].forEach(id => $(id).addEventListener('change', e => update({ [id]: e.target.value }, { top: true })));
   $('type').addEventListener('click', e => { const b = e.target.closest('button'); if (b) update({ type: b.dataset.t, sec: '', sub: '' }, { top: true }); });
   // entrar em Salvos limpa a busca e os filtros (senão a lista sai filtrada por uma busca antiga); sair só desliga o filtro
   $('btnSaved').addEventListener('click', () => update(S.fav
     ? { fav: false, open: null }
-    : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', cost: '', type: 'all', sort: 'rec', fav: true, list: null, open: null }, { top: true }));
+    : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', only: '', type: 'all', sort: 'rec', fav: true, list: null, open: null }, { top: true }));
   // celular: a busca sai da tela ao rolar; a lupa do menu, que fica preso no topo, leva de volta a ela
   $('btnFind').addEventListener('click', () => { TB.scrollTo(0, { immediate: true, offset: 0 }); $('q').focus({ preventScroll: true }); });
   new IntersectionObserver(es => document.body.classList.toggle('past', !es[0].isIntersecting)).observe($('library'));
@@ -940,7 +1078,7 @@
   // ── abertura: "Eu preciso [juntar um PDF]" e a resposta, na fala da Helena ──
   // Um <select> transparente cobre a parte que muda: teclado, leitor de tela e o seletor do próprio celular.
   // Digitar na busca completa a mesma frase; sem resposta certa, ela pensa e a página mostra os resultados.
-  const heroOn = () => browsing() || (!!S.q && !S.cat && !S.fav && !S.pick && !S.cost && !S.list && S.type !== 'repos');
+  const heroOn = () => browsing() || (!!S.q && !S.cat && !S.fav && !S.pick && (!S.only || S.only === 'simple') && !S.list && S.type !== 'repos');
   const has = (o, i) => o[4][i];
   // atributos de tasks.js: [coluna da comparação, frase quando sim, frase quando não, "ainda não conferi…"]
   const FACTS = [0, 1, 2, 3, 4].map(i => ['c', 'y', 'n', 'u'].map(k => t(`fact.${i}${k}`))), COLS = PT ? [0, 1, 2, 3, 4] : [0, 1, 2, 4];
@@ -1088,7 +1226,7 @@
         else { if (!box.dataset.q) { box.classList.add('unsure', 'busy'); raven.hidden = true; box.append(raven); out.innerHTML = `<p class="ph-does">${t('ph.wait')}</p>`; pose('think'); } wait = setTimeout(reply, 420); }   // só troca a resposta quando a pessoa para de digitar
       } else {
         lastQ = ''; box.dataset.q = ''; box.classList.remove('unsure', 'busy');
-        if (!now || out.dataset.on === '1') { if (now) task(now.task.id); else task(SWAPS.length ? SWAPS[0].id : START[0]); }
+        if (!now || out.dataset.on === '1') { if (now) task(now.task.id); else task(PRO.level && PRO.goal !== 'swap' ? myTasks()[0].id : SWAPS.length ? SWAPS[0].id : START[0]); }
       }
       out.dataset.on = on ? '1' : ''; first = false; room();
     }
@@ -1104,7 +1242,7 @@
       const v = e.target.closest('[data-fb]'); if (v && now) vote(v.dataset.fb);
       if (e.target.closest('.btn.primary')) document.dispatchEvent(new Event('toolbox:open'));
     });
-    return { sync, groups, enter: () => { enter = true; } };
+    return { sync, groups, again: () => { now = null; sync(); }, enter: () => { enter = true; } };
   })();
 
   // ── início ─────────────────────────────────────────────────────────────────
@@ -1126,7 +1264,7 @@
   TB.lib = {
     ready: () => DATA === 'ready',
     state: () => ({ q: S.q, browsing: browsing(), fav: S.fav, pick: S.pick, n: browsing() ? 0 : list.length, mine: browsing() ? 0 : list.filter(isMine).length, saved: saved.size }),
-    go: patch => update({ q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', cost: '', list: null, open: null, ...patch }, { top: true }),
+    go: patch => update({ q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', only: '', list: null, open: null, ...patch }, { top: true }),
     only: patch => update(patch, { top: true }),
     open: id => openItem(id),
     totals: () => HOME ? HOME.counts : homeCounts(),
@@ -1137,6 +1275,8 @@
       const a = answerFor(), u = a && normUrl((a.option || pickFor(a)[0])[1]), first = u && ITEMS.find(x => x.kind === 't' && normUrl(x.url) === u);
       return [...new Set([first, ...list.filter(isMine), ...list.slice(0, 5)].filter(Boolean))].slice(0, 6).map(x => ({ id: x.id, name: x.name, mine: x === first || !!isMine(x) }));
     },
+    profile: () => PRO,
+    setProfile: p => { savePro(p); renderIndex(); if (browsing() && document.querySelector('#main .chapter')) renderChapters(); phrase.again(); },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
   };
   // descrições em PT (projetos e ferramentas): carregadas só no modo PT; cai no inglês se faltar ou falhar.

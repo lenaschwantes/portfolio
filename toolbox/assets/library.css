@@ -279,6 +279,8 @@
 .chip[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .chip .n{font-family:var(--mono);font-size:12px;opacity:.75;margin-left:4px}
 .chips.sub .chip{min-height:30px;font-size:12px}
+.facets .chip{border-radius:var(--r)}   /* cantos retos: separa "afinar" dos assuntos, que são redondos */
+.facets .chip[aria-pressed="true"]{background:var(--me-ink);border-color:var(--me-ink);color:#fff}
 .results{padding:var(--s3) var(--s4) 0}
 /* salvos: compartilhar / lista recebida */
 .share-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 var(--s4) var(--s3);padding:var(--s2) var(--s3);border:1px solid var(--line-2);background:var(--card)}
@@ -347,12 +349,57 @@
 
 .finds{list-style:none;columns:2;column-gap:var(--s5)}
 .finds li{break-inside:avoid;border-top:1px solid var(--line-2)}
-.finds button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;width:100%;text-align:left;padding:16px 0}
+.finds button,.finds a{display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;width:100%;text-align:left;padding:16px 0}
 .finds b{display:block;font:700 21px/1.2 var(--serif)}
-.finds button:hover b{text-decoration:underline;text-underline-offset:4px}
+.finds button:hover b,.finds a:hover b{text-decoration:underline;text-underline-offset:4px}
 .f-why{display:block;margin-top:4px;font-size:15px;color:var(--fg-2)}
 
 .btn-find{display:none}
+/* ── perguntas da Helena na primeira visita ── */
+.qz{display:none}
+.quiz .qz{display:grid;grid-column:1/-1;grid-template-columns:minmax(150px,250px) minmax(0,780px);gap:var(--s3);align-items:center;justify-content:center}
+.quiz .hero>:not(.qz):not(.sr),.quiz .hello-btn,.quiz .hello-bub{display:none}
+.quiz .hero{align-content:center}
+.qz-me{display:block}
+@media (prefers-color-scheme:dark){.qz-me{background:var(--field)}}
+.qz-out{padding:clamp(18px,2.6vw,34px)}
+.qz-out::before{bottom:auto;top:50%}
+.qz h2{font:800 clamp(27px,3.3vw,46px)/1.1 var(--serif);font-stretch:114%;letter-spacing:-.025em;text-wrap:balance}
+.qz h2:focus{outline:0}
+.qz-alt{display:block;margin-top:8px;font-size:.6em;color:var(--fg-2)}
+.qz-n,.qz-p,.qz-priv{font-size:15px;color:var(--fg-2)}
+.qz-n{margin-bottom:8px}
+.qz-p,.qz-priv{margin-top:10px}
+.qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.qz-opts button{min-height:56px;padding:10px 16px;border:1.5px solid var(--fg);background:var(--card);color:var(--fg);font-size:17px;font-weight:600;line-height:1.25;text-align:left}
+.qz-opts:not(.many) button:last-child:nth-child(odd){grid-column:1/-1}
+.qz-opts.many{display:flex;flex-wrap:wrap}
+.qz-opts.many button{min-height:48px}
+.qz-opts button[aria-pressed=true]{background:var(--field);color:var(--field-ink)}
+@media (hover:hover){.qz-opts button:hover{background:var(--field);color:var(--field-ink)}}
+.qz-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:16px}
+.qz-foot .link{min-height:44px;font-size:15px}
+.qz-foot .btn{min-height:44px;font-size:15px;font-weight:700}
+.you{padding:var(--s5) var(--s4);border-bottom:1px solid var(--line)}
+.you.ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:var(--s3);font-size:17px}
+.you h2:focus{outline:0}
+.you .chips{align-items:center;padding:var(--s3) 0 0}
+.you .chips>span{white-space:nowrap;margin-right:6px;font-size:15px;color:var(--fg-2)}
+/* ── seis listas pelas premissas do site ── */
+.causes{padding:var(--s5) var(--s4);border-bottom:1px solid var(--line)}
+.causes ul{list-style:none;padding:0;border-bottom:1.5px solid var(--fg)}
+.causes li button{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;padding:16px 0;border-top:1.5px solid var(--fg);text-align:left}
+.cz-t{min-width:0}
+.cz-t b{display:block;font:800 clamp(21px,2.1vw,31px)/1.12 var(--serif);font-stretch:112%;letter-spacing:-.02em}
+.cz-t>span{display:block;margin-top:5px;font-size:16px;line-height:1.4;color:var(--fg-2);max-width:62ch}
+.cz-i{display:flex;gap:6px;flex:none}
+@media (hover:hover){.causes li button:hover{background:var(--field);color:var(--field-ink);box-shadow:-14px 0 0 var(--field),14px 0 0 var(--field)}.causes li button:hover .cz-t>span{color:var(--field-ink)}}
+.cause{padding:0 var(--s4) var(--s5)}
+.cause-p{max-width:68ch;margin-bottom:var(--s3);font-size:17px;color:var(--fg-2)}
+.finds a,.finds a .f-why{text-decoration:none}
+.finds a:hover b{text-decoration:underline;text-underline-offset:4px}
+.cause h3{margin:var(--s4) 0 12px;font-size:17px}
+.cause .chips{padding:0}
 /* ── responsivo ── */
 @media (max-width:1200px){
   .ch-split,.ch-split.flip{grid-template-columns:1fr}
@@ -391,7 +438,16 @@
   .chapter .grid .card:nth-child(n+3),.chapter .replist li:nth-child(n+2){display:none}
   .interlude{grid-template-columns:minmax(0,1fr);gap:var(--s3);padding:var(--s4) var(--s3)}
   .home .filters-btn,.home .seg{display:none}   /* filtro só faz sentido com resultado na tela */
-  .kits{padding:var(--s4) var(--s3)}
+  .kits,.you,.causes{padding:var(--s4) var(--s3)}
+  .you.ask{padding-block:var(--s3)}
+  .quiz .qz{grid-template-columns:minmax(0,1fr);gap:0}
+  .cause{padding:0 var(--s3) var(--s4)}
+  .cause .chips{flex-wrap:wrap}
+  .causes li button{flex-direction:column;align-items:flex-start;gap:12px}
+  .qz-me{width:128px;margin:0 0 -2px 14px}
+  .qz-out::before{display:none}
+  .qz-opts{grid-template-columns:1fr;gap:8px;margin-top:16px}
+  .qz-opts button{min-height:50px;font-size:16px}
   .kit-steps{grid-template-columns:1fr}
   .kit-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 12px}
   .kit-steps a{grid-column:1/-1}
@@ -440,6 +496,13 @@
 .px-me{display:block;width:400%;height:100%;background:url(ravena-sprite.webp) no-repeat 0 0/100% 100%;image-rendering:pixelated;will-change:transform}
 .px-me[data-pose="think"]{background-image:url(helena-pensa.webp)}
 .px-me[data-pose="party"]{background-image:url(helena-comemora.webp)}
+.px-me[data-pose="wave"]{background-image:url(helena-acena.webp)}
+.px-me[data-pose="laptop"]{background-image:url(helena-notebook.webp)}
+.px-me[data-pose="heart"]{background-image:url(helena-coracao.webp)}
+.px-me[data-pose="point"]{background-image:url(helena-aponta.webp)}
+.px-me[data-f="wave"]{animation:wave .5s step-end infinite}
+@keyframes wave{50%{transform:translateX(-75%)}}
+@media (prefers-reduced-motion:reduce){.px-me[data-f="wave"]{animation:none}}
 .px-me[data-f="blink"]{transform:translateX(-25%)}
 .px-me[data-f="talk"]{animation:mouth .28s step-end infinite}
 @keyframes mouth{50%{transform:translateX(-50%)}}

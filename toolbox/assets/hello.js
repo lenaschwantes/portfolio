@@ -126,6 +126,7 @@
       [t('g.task'), tasks], [t('g.app'), apps],
       [t('g.picks'), () => go({ pick: true })], [t('g.lucky'), lucky],
       s.saved && [t('g.saved', { n: s.saved }), () => go({ fav: true })],
+      [t('g.quiz'), () => { close(); document.dispatchEvent(new Event('toolbox:quiz')); }],
       [t('g.how'), () => say(0)],
     ], { root: true, focus });
   }

@@ -192,7 +192,7 @@ window.TASKS = [
   ['Ente Auth', 'https://ente.com/auth/', ['Login codes on every device, even without an account.', 'Códigos de login em todos os aparelhos, até sem conta.'], ['Without an account, the backup is up to you.', 'Sem conta, a cópia de segurança é com você.'], '101?1'],
   ['Aegis', 'https://getaegis.app/', ['Everything on the phone, offline.', 'Tudo no aparelho, sem internet.'], ['Only for Android.', 'Só para Android.'], '10111']] },
 { id: 'anuncio', g: 'seguranca', t: ['block ads', 'bloquear anúncios'], k: ['ads block adblock ad youtube blocker blocker', 'anuncios anuncio bloquear propaganda adblock youtube bloqueador'], o: [
-  ['uBlock Origin', 'https://ublockorigin.com/', ['Blocks ads and trackers in the browser.', 'Bloqueia anúncios e rastreadores no navegador.'], ['On Chrome, only the Lite version remains.', 'No Chrome, só ficou a versão Lite.'], '10111'],
+  ['uBlock Origin', 'https://github.com/gorhill/uBlock', ['Blocks ads and trackers in the browser.', 'Bloqueia anúncios e rastreadores no navegador.'], ['On Chrome, only the Lite version remains.', 'No Chrome, só ficou a versão Lite.'], '10111'],
   ['Brave', 'https://brave.com/', ['A browser that already comes with the blocker.', 'Um navegador que já vem com o bloqueio.'], ['You have to switch browsers.', 'Você precisa trocar de navegador.'], '10111']] },
 { id: 'vpn', g: 'seguranca', t: ['use a VPN', 'usar uma VPN'], k: ['vpn wifi country block private', 'vpn wifi publico pais bloqueado privado'], o: [
   ['Proton VPN', 'https://protonvpn.com/', ['A free plan with no data limit and no ads.', 'Plano grátis sem limite de dados e sem anúncio.'], ['On the free plan, you do not choose the country.', 'No grátis, você não escolhe o país.'], '10?11']] },
