@@ -1,8 +1,11 @@
 // página do agente: busca semântica local (transformers.js) + IA do provedor escolhido, com a chave do próprio visitante
-    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+    import { pipeline, env } from '../vendor/transformers-2.17.2/transformers.min.js';   // cópia local do pacote do npm, sem mudanças
 
     env.allowLocalModels = false;
     env.useBrowserCache  = true;
+    // o motor também é local. Só a versão SIMD (navegadores de 2023 em diante) e sem threads, que o site não teria como usar
+    env.backends.onnx.wasm.wasmPaths = new URL('../vendor/transformers-2.17.2/', import.meta.url).href;
+    env.backends.onnx.wasm.numThreads = 1;
 
     // ── constants ─────────────────────────────────────────────────────────
     const DB_NAME    = 'RepoEmbeddingsDB';
