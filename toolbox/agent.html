@@ -41,7 +41,7 @@
 .agent .lede{margin-top:var(--s4);color:var(--fg-2);font-size:17px;max-width:46ch}
 .steps{margin-top:var(--s4);list-style:none;counter-reset:s;border-top:1px solid var(--line);max-width:46ch}
 .steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--fg-2)}
-.steps li::before{content:counter(s,decimal-leading-zero);font:12px var(--mono);color:var(--accent);padding-top:2px}
+.steps li::before{content:counter(s);font:12px var(--mono);color:var(--accent);padding-top:2px}
 .panel{border-top:1px solid var(--fg);padding-top:var(--s3)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .model-row{display:block;margin-top:var(--s3)}
@@ -119,9 +119,9 @@
 @media (max-width:360px){.ask{flex-wrap:wrap}.ask>:not(.sr){min-width:0;width:100%}.ask button{min-height:44px}}
 </style>
 <script src="vendor/gsap.min.js?v=ff86cb55" defer></script>
-<script src="assets/i18n.js?v=bb9e2030" defer></script>
+<script src="assets/i18n.js?v=e2cb37d1" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
-<script type="module" src="assets/agent.js?v=f7a94be6"></script>
+<script type="module" src="assets/agent.js?v=29a5fcc5"></script>
 </head>
 <body>
 <header class="topbar">

@@ -39,7 +39,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="preload" href="assets/fonts/pixel-forge.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css?v=588e2211">
-<link rel="stylesheet" href="assets/library.css?v=5b771581">
+<link rel="stylesheet" href="assets/library.css?v=62b73d0b">
 </head>
 <body class="home">
 
@@ -84,11 +84,12 @@
 
 <section class="hero" id="hero" aria-labelledby="heroH">
   <h1 class="sr" id="heroH" data-i18n="hero.h1">ravena's toolbox: the free tool for what you need to do</h1>
-  <p class="lede" data-i18n-html="hero.lede">Tell me what you need to do and I’ll suggest a free tool, weak point included. Or look around: there are <span data-count="tools">15,000</span> tools and <span data-count="repos">6,000</span> open-source projects.</p>
+  <p class="lede" data-i18n-html="hero.lede">Name the paid app you want to replace, or search for what you need to do. There are <span data-count="tools">15,000</span> tools and <span data-count="repos">6,000</span> open-source projects, sorted by topic.</p>
   <div class="ph-copy">
-    <p class="phrase" id="phrase"><span data-i18n="ph.i">I need to</span>
-      <span class="slot"><span class="slot-t" id="phT" aria-hidden="true">merge or shrink a PDF</span><select id="phS" data-i18n-aria="ph.s" aria-label="Choose what you need to do"></select></span></p>
-    <button class="ph-spin" id="phSpin" type="button" data-i18n="ph.spin">Another task</button>
+    <p class="phrase" id="phrase"><span id="phPre">Like</span>
+      <span class="slot"><span class="slot-t" id="phT" aria-hidden="true">Notion</span><select id="phS" data-i18n-aria="ph.s" aria-label="Choose what you need to do"></select></span> <em id="phPos">but open source:</em></p>
+    <ul class="ph-alts" id="phAlts"></ul>
+    <div class="ph-btns"><button class="ph-spin" id="phSpin" type="button">Another app</button><button class="link" id="phMode" type="button">I need to get something done</button></div>
   </div>
   <div class="ph-say">
     <button class="ph-me" id="phMe" type="button" data-i18n-aria="hello.guide" aria-label="Ask Helena for help"><span class="px-wrap" aria-hidden="true"><span class="px-me" data-f="idle"></span></span></button>
@@ -114,7 +115,6 @@
   <p data-i18n="foot.how">My recommendations were checked in December 2026, almost all on the tool’s official site and, when the site blocked the reading, in other public sources. What I couldn’t confirm is marked “not checked”.</p>
   <p data-i18n="foot.risk">The links open sites that are not mine. Check them before you download anything or sign in.</p>
   <p data-i18n="foot.count">Visits are counted without cookies or personal data (GoatCounter). If you answer “Is this what you were looking for?”, I only receive the task, the tool and your yes or no, never what you typed.</p>
-  <p class="foot-who" data-i18n="foot.who">Ravena is my persona. I’m Helena Schwantes, Data Engineer.</p>
   <p class="foot-who"><span data-i18n="hero.eyebrow">Data updated on</span> <span id="updated">—</span></p>
 </footer>
 
@@ -128,16 +128,17 @@
 <script src="vendor/ScrollTrigger.min.js?v=2e3b8c36" defer></script>
 <script src="vendor/lenis.min.js?v=4b5a14e7" defer></script>
 <script src="meta.js?v=e5ed006f" defer></script>
-<script src="assets/i18n.js?v=bb9e2030" defer></script>
+<script src="assets/i18n.js?v=e2cb37d1" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
 <script src="assets/answers.js?v=05dcae24" defer></script>
 <script src="assets/kits.js?v=0846e249" defer></script>
 <script src="assets/highlights.js?v=1e4a210a" defer></script>
+<script src="assets/swaps.js?v=e26d1b5c" defer></script>
 <script src="assets/tasks.js?v=a8dc1af4" defer></script>
 <script src="assets/ask.js?v=da3e2dc4" defer></script>
-<script src="assets/library.js?v=ed89267e" defer></script>
+<script src="assets/library.js?v=2398d8ec" defer></script>
 <script src="assets/hello.js?v=09b11621" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
-<script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
+<script data-goatcounter-settings='{"title":"ravena’s toolbox"}' data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>
 </html>

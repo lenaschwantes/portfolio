@@ -94,7 +94,7 @@
         const T = I18N.t;   // textos próprios (i18n), sem entrada do usuário
         ui.results.innerHTML = `<div class="ex-result"><div class="ex-result-head">${T('agent.exHead')}</div>
             <div class="result-card" style="border:0;padding:0">
-                <div class="result-titlebar"><span class="result-num">01</span><span class="result-name">${T('agent.exName')}</span></div>
+                <div class="result-titlebar"><span class="result-num">1</span><span class="result-name">${T('agent.exName')}</span></div>
                 <div class="result-body"><p class="result-desc">${T('agent.exDesc')}</p>
                     <div class="result-reason"><div class="result-reason-label">&#x25B6; ${T('st.why')}</div>
                         <div class="result-reason-body">${T('agent.exReason')}</div></div></div>
@@ -434,8 +434,7 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
                 ui.results.innerHTML = `
                     <div id="stream-box" class="stream-win">
                         <div class="stream-win-bar">
-                            <span class="stream-win-title">AI_RESPONSE.EXE</span>
-                            <span class="stream-win-live">&#9679; LIVE</span>
+                            <span class="stream-win-title">${I18N.t('st.writing')}</span>
                             <span class="stream-win-close">&#x2715;</span>
                         </div>
                         <div id="stream-text" class="stream-win-body"></div>

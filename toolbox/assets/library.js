@@ -294,7 +294,7 @@
     if (S.open) p.set('open', S.open);
     if (I18N.lang !== 'en') p.set('l', I18N.lang);   // link compartilhado abre no mesmo idioma
     const url = p.toString() ? `?${p}` : location.pathname;
-    replace ? history.replaceState(null, '', url) : history.pushState(null, '', url);
+    replace ? history.replaceState(S.open ? history.state : null, '', url) : history.pushState(S.open ? { painel: true } : null, '', url);
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
@@ -641,10 +641,10 @@
       (err ? '' : `<div class="results"><div class="grid">${'<div class="skeleton"></div>'.repeat(6)}</div></div>`);
     phrase.sync();
   }
-  function updateEarly(patch) {
+  function updateEarly(patch, replace) {
     const p = new URLSearchParams(location.search);
     for (const [k, v] of Object.entries(patch)) v && v !== 'all' && v !== 'rec' ? p.set(k, v === true ? '1' : v) : p.delete(k);
-    history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    history[replace ? 'replaceState' : 'pushState'](null, '', p.toString() ? `?${p}` : location.pathname);
     readURL(); syncControls(); renderWaiting();
   }
   function syncControls() {
@@ -690,6 +690,7 @@
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
   }
+  const TITLE = document.title;
   function render(opts = {}) {
     if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
     setQuery();
@@ -702,9 +703,10 @@
     if (!opts.keepHome) syncDrawer();
     if (opts.top) toLibrary(TB.reduced);
     phrase.sync();
+    document.title = browsing() ? TITLE : `${S.q || title().replace(/&amp;/g, '&')} | ravena's toolbox`;
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
-  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
+  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
 
   // ── painel de detalhes ─────────────────────────────────────────────────────
   let SIMILAR = null;
@@ -762,7 +764,7 @@
       $('similar').innerHTML = items.length ? items.map(relRow).join('') : `<li class="hint-line">${t('d.noSim')}</li>`;
     } catch { $('similar') && ($('similar').innerHTML = `<li class="hint-line">${t('d.simErr')}</li>`); }
   }
-  let lastFocus = null;
+  let lastFocus = null, lastOpen = null;
   // trap de foco: inerta o resto da página enquanto o painel está aberto (irmãos do drawer, menos o scrim)
   const drawerBg = on => { const d = $('drawer'), s = $('scrim'); [...d.parentElement.children].forEach(el => { if (el !== d && el !== s) el.inert = on; }); };
   function syncDrawer() {
@@ -774,21 +776,22 @@
         d.setAttribute('aria-hidden', 'true'); d.removeAttribute('aria-modal');
         drawerBg(false); TB.lock(false);
         // devolve o foco ao gatilho; se ele não for mais focável, cai na busca — nunca fica no botão de fechar escondido
-        const back = lastFocus && lastFocus.isConnected && lastFocus !== document.body ? lastFocus : $('q');
-        back?.focus?.({ preventScroll: true });
+        const back = lastFocus?.isConnected && lastFocus !== document.body ? lastFocus : [...document.querySelectorAll('#main .c-hit')].find(b => b.dataset.open === lastOpen);
+        (back || $('main')).focus({ preventScroll: true });   // nunca a busca: no celular ela abriria o teclado
       }
       return;
     }
     $('dBody').innerHTML = drawerHtml(x); $('dBody').scrollTop = 0;
-    if (!d.classList.contains('open')) { lastFocus = document.activeElement; TB.lock(true); }
+    if (!d.classList.contains('open')) { lastFocus = document.activeElement; lastOpen = x.id; TB.lock(true); }
     d.classList.add('open'); d.inert = false; $('scrim').classList.add('on');
     d.setAttribute('aria-hidden', 'false'); d.setAttribute('aria-modal', 'true'); drawerBg(true);
     $('dClose').focus({ preventScroll: true });
     if (x.kind === 'r') fillSimilar(x);
     else if (x.kind === 't' && !TOOL_LINKS) loadToolLinks().then(() => { if (S.open === x.id && toolLinks(x).length) $('dBody').innerHTML = drawerHtml(x); });
   }
-  const openItem = id => { S.open = id; writeURL(); syncDrawer(); };
-  const closeItem = () => { if (!S.open) return; S.open = null; writeURL(); syncDrawer(); };
+  // abrir cria um passo no histórico; fechar desfaz esse passo, então "voltar" nunca reabre o painel. Ir de um item a outro lá dentro não cria outro
+  const openItem = id => { const was = !!S.open; S.open = id; writeURL(was); syncDrawer(); };
+  const closeItem = () => { if (!S.open) return; const mine = history.state?.painel; S.open = null; syncDrawer(); mine ? history.back() : writeURL(true); };
 
   // ── eventos ────────────────────────────────────────────────────────────────
   document.addEventListener('click', e => {
@@ -836,9 +839,10 @@
     }
   });
   let qt = 0;
-  const typed = () => { clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true }); };
-  $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(typed, 180); });
-  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); qt = 0; phrase.enter?.(); update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
+  // a primeira letra cria um passo no histórico ("voltar" leva de volta à home); as seguintes só o atualizam
+  const typed = top => { clearTimeout(qt); qt = 0; const q = $('q').value.trim(); update({ q, open: null }, { replace: !!S.q || !q, top }); };
+  $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(typed, 180, false); });
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); phrase.enter?.(); typed(true); } });
   $('btnFilters').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
   $('sort').addEventListener('change', e => update({ sort: e.target.value }));
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
@@ -850,7 +854,9 @@
     : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', type: 'all', fav: true, list: null, open: null }, { top: true }));
   $('dClose').addEventListener('click', closeItem);
   $('scrim').addEventListener('click', closeItem);
-  addEventListener('popstate', () => { readURL(); render(); });
+  // só o painel mudou: não redesenha a lista (perderia a rolagem e os cartões já carregados)
+  const view = () => JSON.stringify({ ...S, open: null });
+  addEventListener('popstate', () => { const was = view(); readURL(); if (DATA === 'ready' && was === view()) syncDrawer(); else render(); });
 
   // ── abertura: "Eu preciso [juntar um PDF]" e a resposta, na fala da Helena ──
   // Um <select> transparente cobre a parte que muda: teclado, leitor de tela e o seletor do próprio celular.
@@ -869,9 +875,22 @@
     const box = $('hero'), sel = $('phS'), out = $('phOut'), word = $('phT'), raven = $('ravenBox');
     const groups = ['imagem', 'video', 'som', 'texto', 'arquivos', 'estudo', 'trabalho', 'computador', 'seguranca', 'lazer'].map(g => [g, t('grp.' + g)]);
     if (!box || !TASKS.length) return { sync() {}, groups };
-    let now = null, chosen = null, wait = 0, dots = 0, first = true, lastQ = '', asked = false;
+    let now = null, chosen = null, wait = 0, dots = 0, first = true, lastQ = '', asked = false, quiet = false;
+    // "Tipo Notion, só que open source": cada programa de swaps.js vira uma tarefa como as outras
+    const SWAPS = (window.SWAPS || []).map(([app, o]) => ({ id: 'troca-' + norm(app).replace(/\W+/g, '-'), app, nome: app.replace(/^(Adobe|Microsoft) /, ''), t: [`replace ${app}`, `trocar o ${app}`], o: o.map(([n, u, d]) => [n, u, d, null, '????']) }));
+    const ALL = [...SWAPS, ...TASKS], pre = $('phPre'), pos = $('phPos'), alts = $('phAlts');
+    const bare = x => norm(x).replace(/^(adobe|microsoft|google) /, ''), NICK = { 'google fotos': 'google photos', 'pacote office': 'office', premiere: 'premiere pro', gpt: 'chatgpt', 'chat gpt': 'chatgpt' };
+    // "notion", "alternativa ao notion", "tipo photoshop", "slack open source"
+    function swapFor(q) {
+      if (!heroOn()) return null;
+      let k = norm(q).replace(/[?!.,]/g, ' ').replace(/^\s*(uma? |algo )?(alternativas?|substitut[oa]s?|parecid[oa]|programa|app|tipo|like|alternatives?|replacement|replace|trocar|substituir)\s+/, '').replace(/^(tipo|a|ao|aos|do|da|o|to|for|com|como)\s+/, '')
+        .replace(/\s+(so que )?(but )?(open ?source|gratis|gratuit[oa]|free|livre|de graca|alternatives?|alternativas?)\s*$/, '').replace(/\s+/g, ' ').trim();
+      k = NICK[k] || k; if (!k || k === 'drive' && !/drive/.test(norm(q))) return null;
+      const f = SWAPS.find(x => norm(x.app) === k || bare(x.app) === k); return f ? { task: f, option: null, asks: [] } : null;
+    }
+    const answer = () => swapFor(S.q) || answerFor();
     const voted = new Map();   // tarefa e ferramenta -> 'sim' ou 'nao', só nesta visita
-    sel.innerHTML = groups.map(([g, n]) => `<optgroup label="${esc(n)}">${TASKS.filter(x => x.g === g).map(x => `<option value="${x.id}">${esc(tr(x.t))}</option>`).join('')}</optgroup>`).join('');
+    sel.innerHTML = (SWAPS.length ? `<optgroup label="${esc(t('grp.troca'))}">${SWAPS.map(x => `<option value="${x.id}">${esc(x.app)}</option>`).join('')}</optgroup>` : '') + groups.map(([g, n]) => `<optgroup label="${esc(n)}">${TASKS.filter(x => x.g === g).map(x => `<option value="${x.id}">${esc(tr(x.t))}</option>`).join('')}</optgroup>`).join('');
     const pose = p => document.dispatchEvent(new CustomEvent('toolbox:pose', { detail: p }));
     // a parte que muda se monta em quadradinhos: cada letra guarda o lugar dela, então nada sai do lugar
     function write(text) {
@@ -898,6 +917,8 @@
     function show(a, o) {
       const from = raven.hidden || !raven.offsetWidth ? null : raven.getBoundingClientRect(), f = a.task, [best, ok] = pickFor(a), asks = a.asks.filter(i => COLS.includes(i));
       now = a; chosen = o = o || best;
+      alts.hidden = !f.app;
+      if (f.app) alts.innerHTML = f.o.map((x, n) => `<li><button type="button" data-opt="${n}" aria-pressed="${x === o}">${icon(x[1], x[0], 22)}<span>${esc(x[0])}</span></button></li>`).join('');
       let note = '';
       if (!ok && o === best) { const no = asks.filter(i => has(o, i) === '0'), unk = asks.filter(i => has(o, i) !== '1' && has(o, i) !== '0'); note = [no.length && t('ph.none'), ...no.map(i => FACTS[i][2]), ...unk.map(i => FACTS[i][3])].filter(Boolean).join(' '); }
       const known = COLS.filter(i => i < 4 && '10'.includes(has(o, i))).map(i => FACTS[i][has(o, i) === '1' ? 1 : 2]).filter(Boolean).join(' ');
@@ -910,12 +931,12 @@
         ${o[3] ? `<p class="ph-weak"><b>${t('ph.weak')}</b> ${esc(tr(o[3]))}</p>` : ''}
         ${known ? `<p class="ph-facts">${esc(known)}</p>` : ''}
         <div class="ph-acts"><a class="btn primary" href="${esc(safeUrl(o[1]))}" target="_blank" rel="noopener">${t('ph.open', { x: esc(o[0]) })}</a>
-          ${rest.length ? `<span class="ph-or">${t('ans.or')} ${rest.map(x => `<button type="button" class="link" data-opt="${f.o.indexOf(x)}">${esc(x[0])}</button>`).join(', ')}</span>` : ''}</div>
+          ${rest.length && !f.app ? `<span class="ph-or">${t('ans.or')} ${rest.map(x => `<button type="button" class="link" data-opt="${f.o.indexOf(x)}">${esc(x[0])}</button>`).join(', ')}</span>` : ''}</div>
         ${rated ? `<details class="ph-cmp"${wasOpen ? ' open' : ''}><summary>${t('ph.cmp', { n: f.o.length })}</summary><table><thead><tr><td></td>${f.o.map((x, n) => `<th scope="col"${x === o ? ' class="on"' : ''}><button type="button" class="link" data-opt="${n}">${esc(x[0])}</button></th>`).join('')}</tr></thead>
           <tbody>${COLS.map(i => `<tr><th scope="row">${esc(FACTS[i][0])}</th>${f.o.map(x => `<td data-v="${esc(has(x, i))}">${fact(x, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : ''}
         ${!browsing() || asked ? `<div class="ph-fb" role="group" aria-label="${esc(t('fb.q'))}">${feedback()}</div>` : ''}
-        ${browsing() ? `<button class="link ph-more" type="button" data-ask="${esc(tr(f.t))}">${t('ph.more')}</button>` : ''}`;
-      if (!first) $('phLive').textContent = t('ph.say', { x: tr(f.t), y: o[0] });
+        ${browsing() ? `<button class="link ph-more" type="button" data-ask="${esc(f.app || tr(f.t))}">${t(f.app ? 'ph.moreApp' : 'ph.more', { x: esc(f.app || '') })}</button>` : ''}`;
+      if (!first && !quiet) $('phLive').textContent = t('ph.say', { x: tr(f.t), y: o[0] });
       perch(from); pose('point');
     }
     // "Era isso que você procurava?": conta tarefa, ferramenta e sim/não no GoatCounter; o texto digitado não vai
@@ -929,19 +950,51 @@
     }
     function vote(v) {
       if (v === 'busca') { TB.scrollTo(0, { immediate: true, offset: 0 }); $('q').focus({ preventScroll: true }); return $('q').select(); }
-      if (v === 'mais') return update({ q: tr(now.task.t) });
+      if (v === 'mais') return update({ q: now.task.app || tr(now.task.t) });
       if (v === 'lista') return TB.scrollTo(document.querySelector('.results-head'), { offset: -TB.barHeight() - 64 });
       voted.set(key(), v);
       try { window.goatcounter?.count?.({ path: `resposta-${v}/${key()}`, title: `${now.task.t[1]}: ${chosen[0]}`, event: true }); } catch {}
       const box = out.querySelector('.ph-fb'); box.innerHTML = feedback(); box.querySelector('span').focus({ preventScroll: true });
       if (v === 'sim') document.dispatchEvent(new Event('toolbox:open')); else pose('think');
     }
-    function task(id) { const f = TASKS.find(x => x.id === id); sel.value = id; write(tr(f.t)); show({ task: f, option: null, asks: [] }); }
-    const other = () => { asked = false; const l = TASKS.filter(x => x.id !== now?.task.id); task(l[Math.floor(Math.random() * l.length)].id); };
+    // a frase tem duas formas: "Tipo [programa], só que open source" e "Eu preciso [tarefa]"
+    function say(f) {
+      box.classList.toggle('swap', !!f.app); sel.value = f.id;
+      pre.textContent = t(f.app ? 'ph.like' : 'ph.i'); pos.textContent = f.app ? t('ph.but') : '';
+      $('phSpin').textContent = t(f.app ? 'ph.spinApp' : 'ph.spin'); $('phMode').textContent = t(f.app ? 'ph.toTask' : 'ph.toApp');
+      write(f.nome || tr(f.t));
+    }
+    function task(id) { const f = ALL.find(x => x.id === id), was = box.classList.contains('swap'); say(f); show({ task: f, option: null, asks: [] }); if (was !== !!f.app && !first) room(); }
+    // reserva a altura da troca mais comprida: a página não pula quando a frase muda sozinha
+    const copy = box.querySelector('.ph-copy');
+    const room = () => {
+      if (!SWAPS.length || !box.classList.contains('swap') || box.classList.contains('on')) { copy.style.minHeight = ''; return; }
+      const c = copy.cloneNode(true), w = c.querySelector('#phT'), u = c.querySelector('#phAlts'); let h = 0;
+      c.querySelector('select').remove(); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+      c.style.cssText = `position:absolute;visibility:hidden;left:0;top:0;width:${copy.clientWidth}px`; box.append(c);
+      SWAPS.filter(f => f.nome.length < 10).forEach(f => {
+        const p = f.nome.split(' '), end = p.pop(); w.innerHTML = `${esc(p.join(' '))} <span class="ph-end">${esc(end)}<i class="ph-down"></i></span>`;
+        u.innerHTML = f.o.map(x => `<li><button><i style="width:22px"></i><span>${esc(x[0])}</span></button></li>`).join(''); h = Math.max(h, c.offsetHeight);
+      });
+      c.remove(); copy.style.minHeight = h + 'px';
+    };
+    addEventListener('resize', room); document.fonts?.ready.then(room);
+    const rnd = l => l[Math.floor(Math.random() * l.length)].id;
+    const SHORT = SWAPS.filter(x => x.nome.length < 10);   // cabem numa linha: só esses passam sozinhos
+    const next = () => task(SWAPS[(SWAPS.indexOf(now?.task) + 1) % SWAPS.length].id);
+    const other = () => { asked = false; now?.task.app ? next() : task(rnd(TASKS.filter(x => x.id !== now?.task.id))); };
+    // a home mostra um programa depois do outro; para de vez no primeiro toque, clique ou foco na abertura
+    let turns = 0, still = TB.reduced || SWAPS.length < 2;
+    ['pointerdown', 'focusin', 'keydown'].forEach(e => box.addEventListener(e, () => { still = true; }));
+    const turn = setInterval(() => {
+      if (still || turns > 8) return clearInterval(turn);
+      if (document.hidden || scrollY > 200 || !browsing() || !now?.task.app || box.matches(':hover') || S.open) return;
+      turns++; quiet = true; task(SHORT[(SHORT.indexOf(now.task) + 1) % SHORT.length].id); quiet = false;
+    }, 4500);
     const unsure = () => { out.innerHTML = `<p class="ph-does">${t(document.querySelector('#main .empty') ? 'ph.nothing' : 'ph.unsure')}</p>`; };
     function reply() {   // a busca parou: completa a frase ou diz que não sabe
-      const a = answerFor(); box.classList.toggle('unsure', !a); box.classList.remove('busy');
-      if (a) { if (a.task.id !== now?.task.id || box.dataset.q !== S.q) { sel.value = a.task.id; write(tr(a.task.t)); show(a); } }
+      const a = answer(); box.classList.toggle('unsure', !a); box.classList.remove('busy');
+      if (a) { if (a.task.id !== now?.task.id || box.dataset.q !== S.q) { say(a.task); show(a); } }
       else { now = null; raven.hidden = true; box.append(raven); unsure(); $('phLive').textContent = out.textContent; pose('think'); }
       box.dataset.q = S.q;
     }
@@ -956,14 +1009,16 @@
         else { if (!box.dataset.q) { box.classList.add('unsure', 'busy'); raven.hidden = true; box.append(raven); out.innerHTML = `<p class="ph-does">${t('ph.wait')}</p>`; pose('think'); } wait = setTimeout(reply, 420); }   // só troca a resposta quando a pessoa para de digitar
       } else {
         lastQ = ''; box.dataset.q = ''; box.classList.remove('unsure', 'busy');
-        if (!now || out.dataset.on === '1') { if (now && TASKS.includes(now.task)) task(now.task.id); else task(START[Math.floor(Math.random() * START.length)]); }
+        if (!now || out.dataset.on === '1') { if (now) task(now.task.id); else task(SWAPS.length ? SWAPS[0].id : START[0]); }
       }
-      out.dataset.on = on ? '1' : ''; first = false;
+      out.dataset.on = on ? '1' : ''; first = false; room();
     }
-    // tarefas que quase todo mundo já precisou fazer: uma delas abre a página
+    // tarefas que quase todo mundo já precisou fazer: as primeiras de quem troca para "Eu preciso…"
     const START = ['pdf', 'fundo', 'voz', 'senha', 'transcrever', 'enviar', 'foto', 'curriculo'].filter(id => TASKS.some(x => x.id === id));
     let enter = false;
-    sel.addEventListener('change', () => { const f = TASKS.find(x => x.id === sel.value); if (browsing()) { asked = true; task(f.id); } else update({ q: tr(f.t) }, { replace: true }); });
+    sel.addEventListener('change', () => { const f = ALL.find(x => x.id === sel.value); if (browsing()) { asked = true; task(f.id); } else update({ q: f.app || tr(f.t) }, { replace: true }); });
+    $('phMode').addEventListener('click', () => { asked = false; task(now?.task.app ? START[Math.floor(Math.random() * START.length)] : SWAPS[0].id); });
+    alts.addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (b && now) { const n = b.dataset.opt; show(now, now.task.o[n]); alts.querySelector(`[data-opt="${n}"]`).focus({ preventScroll: true }); } });
     $('phSpin').addEventListener('click', other); raven.addEventListener('click', () => browsing() && other());
     out.addEventListener('click', e => {
       const b = e.target.closest('[data-opt]'); if (b && now) { const inTable = b.closest('table'), n = b.dataset.opt; show(now, now.task.o[n]); (inTable ? out.querySelector(`table [data-opt="${n}"]`) : out.querySelector('.btn')).focus({ preventScroll: true }); }
