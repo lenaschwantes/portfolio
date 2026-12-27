@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://helena.schwantes.com.br/toolbox/">
 <!-- dados (tools/repos): inicia o download ja na analise do HTML; prioridade baixa p/ nao competir com o CSS do 1o paint. o fetch no library.js reaproveita o preload (URL igual, com o mesmo ?v=). stamp_assets.py mantem o ?v= em sincronia. -->
-<link rel="preload" href="tools.json?v=c0a3e0a1" as="fetch" crossorigin fetchpriority="low">
+<link rel="preload" href="tools.json?v=7ad8dbf7" as="fetch" crossorigin fetchpriority="low">
 <link rel="preload" href="repos.json?v=f773d56b" as="fetch" crossorigin fetchpriority="low">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ravena's toolbox">
@@ -21,7 +21,7 @@
 <meta property="og:image" content="https://helena.schwantes.com.br/toolbox/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ravena's toolbox — 13k free tools and 6k open-source projects">
+<meta property="og:image:alt" content="ravena's toolbox — 15k free tools and 6k open-source projects">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,8 +35,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=f03bc8e5">
-<link rel="stylesheet" href="assets/library.css?v=57f0fa5e">
+<link rel="stylesheet" href="assets/site.css?v=dc384f28">
+<link rel="stylesheet" href="assets/library.css?v=a1acc4fb">
 </head>
 <body>
 
@@ -54,16 +54,19 @@
   <button class="btn-saved" id="btnSaved" aria-pressed="false">☆<span class="long" data-i18n="nav.saved"> Saved</span> <span class="mono" id="savedN">0</span></button>
 </header>
 
-<section class="hero">
-  <div class="collage" id="collage" aria-hidden="true"></div>
+<section class="hero" aria-labelledby="heroH">
   <div class="hero-copy">
     <p class="eyebrow"><span data-i18n="hero.eyebrow">ravena's toolbox · restocked</span> <span id="updated">—</span></p>
-    <h1 class="sr" data-i18n="hero.h1">ravena's toolbox: free tools and open-source repos</h1>
-    <div class="swap" id="swap" data-rise>
-      <p class="swap-q"><span class="swap-l1" id="swapL1"><span data-i18n="swap.like">Like</span> <button class="swap-app" id="swapApp" type="button">Notion</button>,</span><br><em data-i18n="swap.but">but open source:</em></p>
-      <ul class="swap-alts" id="swapAlts"></ul>
-    </div>
-    <p class="lede" data-rise data-i18n-html="hero.lede"></p>
+    <h1 class="sr" id="heroH" data-i18n="hero.h1">ravena's toolbox: free tools and open-source repos</h1>
+    <p class="phrase" id="phrase"><span data-i18n="ph.i">I need to</span>
+      <span class="slot"><span class="slot-t" id="phV">remove</span><select id="phVs" data-i18n-aria="ph.v" aria-label="What to do"></select></span>
+      <span class="slot"><span class="slot-t" id="phO">the vocals from a song</span><select id="phOs" data-i18n-aria="ph.o" aria-label="With what"></select></span><span id="phTail"></span></p>
+    <button class="ph-spin" id="phSpin" type="button" data-i18n="ph.spin">Spin another one</button>
+    <p class="lede" data-rise data-i18n-html="hero.lede">A personal curation of free <span class="kind">tools</span> and <span class="kind r">open-source projects</span>, sorted by what they do, with recommendations I actually use.</p>
+  </div>
+  <div class="ph-say">
+    <button class="ph-me" id="phMe" type="button" data-i18n-aria="hello.guide" aria-label="Need a hand?"><span class="px-wrap" aria-hidden="true"><span class="px-me" data-f="idle"></span></span></button>
+    <div class="ph-out" id="phOut"></div>
   </div>
   <div class="figures" data-rise>
     <div class="f-tool"><b data-count="tools">—</b><span data-i18n="fig.tools">tools</span></div>
@@ -72,37 +75,41 @@
     <div><b data-count="cats">—</b><span data-i18n="fig.cats">categories</span></div>
   </div>
 </section>
-<div class="toolbar" id="library">
+<div class="toolbar" id="library" role="search">
   <label class="search"><span class="sr" data-i18n="search.label">Search tools and repos</span>
     <input class="field" id="q" type="search" data-i18n-ph="search.ph" autocomplete="off"><kbd>/</kbd></label>
+  <button class="filters-btn" id="btnFilters" type="button" aria-expanded="false" aria-controls="filters"><span data-i18n="f.btn">Filters</span><span class="n" id="filtersN" hidden></span></button>
   <div class="seg" id="type" role="group" data-i18n-aria="type.label">
     <button data-t="all" aria-pressed="true"><span data-i18n="type.all">All</span><span class="n" data-n="all"></span></button>
     <button data-t="tools" aria-pressed="false"><span class="kind" data-i18n="type.tools">Tools</span><span class="n" data-n="tools"></span></button>
     <button data-t="repos" aria-pressed="false"><span class="kind r" data-i18n="type.repos">Repos</span><span class="n" data-n="repos"></span></button>
   </div>
-  <select class="field" id="sort" aria-label="Sort">
+  <div class="filters" id="filters">
+  <select class="field" id="sort" data-i18n-aria="sort.label" aria-label="Sort">
     <option value="rec" data-i18n="sort.rec">Recommended first</option>
     <option value="name" data-i18n="sort.name">Name, A to Z</option>
     <option value="stars" data-i18n="sort.stars">Most stars (repos)</option>
     <option value="recent" data-i18n="sort.recent">Recently updated (repos)</option>
   </select>
   <div class="repo-only" id="repoFilters" hidden>
-    <select class="field" id="lang" aria-label="Language"><option value="" data-i18n="f.anyLang">Any language</option><option value="Python">Python</option><option value="Javascript">JavaScript</option></select>
-    <select class="field" id="lic" aria-label="License"><option value="" data-i18n="f.anyLic">Any license</option><option value="commercial" data-i18n="f.commercial">OK for commercial use</option></select>
-    <select class="field" id="st" aria-label="Status"><option value="" data-i18n="f.anyStatus">Active (hides archived)</option><option value="active" data-i18n="f.active">Commit in last 90 days</option><option value="all" data-i18n="f.archived">Include archived</option></select>
+    <select class="field" id="lang" data-i18n-aria="d.lang" aria-label="Language"><option value="" data-i18n="f.anyLang">Any language</option><option value="Python">Python</option><option value="Javascript">JavaScript</option></select>
+    <select class="field" id="lic" data-i18n-aria="d.lic" aria-label="License"><option value="" data-i18n="f.anyLic">Any license</option><option value="commercial" data-i18n="f.commercial">OK for commercial use</option></select>
+    <select class="field" id="st" data-i18n-aria="d.status" aria-label="Status"><option value="" data-i18n="f.anyStatus">Active (hides archived)</option><option value="active" data-i18n="f.active">Commit in last 90 days</option><option value="all" data-i18n="f.archived">Include archived</option></select>
   </div>
   <label class="check"><input type="checkbox" id="pick"><span id="pickLabel">Picked tools + top repos</span></label>
+  </div>
 </div>
 
 <div class="body">
-  <nav class="index" id="index" aria-label="Categories"></nav>
-  <main class="main" id="main" aria-live="polite">
+  <nav class="index" id="index" data-i18n-aria="idx.title" aria-label="Categories"></nav>
+  <p class="sr" id="srCount" role="status"></p>
+  <main class="main" id="main">
     <div class="results" style="padding-top:48px"><div class="grid">
       <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
     </div></div>
   </main>
 </div>
-<p class="more-line" id="more" aria-live="polite"></p>
+<p class="more-line" id="more"></p>
 
 <footer class="foot">
   <p data-i18n-html="foot.src"></p>
@@ -113,21 +120,22 @@
 </footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Details" role="dialog">
+<div class="drawer" id="drawer" aria-hidden="true" data-i18n-aria="drawer.label" aria-label="Details" role="dialog" inert>
   <div class="drawer-head"><span class="mono" style="color:var(--muted)" data-i18n-html="drawer.head">Details · Esc to close</span><button class="x" id="dClose" data-i18n-aria="drawer.close">×</button></div>
   <div class="drawer-body" id="dBody"></div>
-</aside>
+</div>
 
 <script src="vendor/gsap.min.js?v=ff86cb55" defer></script>
 <script src="vendor/ScrollTrigger.min.js?v=2e3b8c36" defer></script>
 <script src="vendor/lenis.min.js?v=4b5a14e7" defer></script>
-<script src="meta.js?v=ff7bd627" defer></script>
-<script src="assets/i18n.js?v=3a7a3d32" defer></script>
-<script src="assets/site.js?v=cc90d30a" defer></script>
-<script src="assets/answers.js?v=d77fb8d0" defer></script>
+<script src="meta.js?v=ed0c3c19" defer></script>
+<script src="assets/i18n.js?v=e51bf1e8" defer></script>
+<script src="assets/site.js?v=78f18d6b" defer></script>
+<script src="assets/answers.js?v=93595fc9" defer></script>
+<script src="assets/kits.js?v=2a41e39a" defer></script>
 <script src="assets/highlights.js?v=1e4a210a" defer></script>
-<script src="assets/library.js?v=e2bf8f3c" defer></script>
-<script src="assets/hello.js?v=917da827" defer></script>
+<script src="assets/library.js?v=1785e596" defer></script>
+<script src="assets/hello.js?v=4d69736b" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
 <script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>

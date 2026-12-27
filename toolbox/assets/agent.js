@@ -17,7 +17,8 @@
 
     // ── state ─────────────────────────────────────────────────────────────
     let extractorReq = null, reposData = [], isReady = false;
-    let searchHistory = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    let searchHistory = [];
+    try { const h = JSON.parse(localStorage.getItem(HIST_KEY)); if (Array.isArray(h)) searchHistory = h.filter(q => typeof q === 'string'); } catch {}   // histórico corrompido não derruba a página
 
     // ── providers ─────────────────────────────────────────────────────────
     const PROVIDERS = {

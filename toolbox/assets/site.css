@@ -99,7 +99,9 @@ body.leaving{opacity:0}
 .topnav a:hover{color:var(--fg);background:var(--bg-2)}
 .topnav a[aria-current="page"]{color:var(--fg);box-shadow:inset 0 -3px 0 var(--me)}
 .topbar .spacer{flex:1}
-.topbar .hint{color:var(--muted)}
+.topbar .hint{color:var(--muted);white-space:nowrap}
+.topbar>*,.topnav a{flex-shrink:0;white-space:nowrap}
+@media (max-width:1100px){.topbar .hint{display:none}}
 .lang-btn{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--mono);letter-spacing:.04em;padding:6px 11px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg)}
 .lang-btn:hover{border-color:var(--fg);color:var(--fg);background:var(--bg-2)}
 /* bandeira do idioma de destino: SVG (emoji de bandeira não renderiza no Windows) */
@@ -126,7 +128,7 @@ html[lang^="pt"] .lang-btn .flag-br{display:none}
 
 /* ── formulários ── */
 .field{width:100%;min-height:44px;padding:0 14px;background:var(--card);border:1px solid var(--line-2);border-radius:var(--r);outline:none}
-.field:focus{border-color:var(--fg)}
+.field:focus{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg)}
 select.field{padding-right:32px;appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
   background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
@@ -166,18 +168,22 @@ select.field{padding-right:32px;appearance:none;
   .brand{font-size:19px}
   .topbar .hint,.topbar .long{display:none}
   .brand .wordmark{font-size:12px}
-  .brand .wordmark b{font-size:17px}
+  .brand .wordmark b{font-size:17px;color:var(--me-ink)}
   .topnav a{white-space:nowrap}
-  /* menu rola de lado em vez de alargar a página (EN e Salvos saíam da tela a 375 px) */
-  .topnav{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
-  .topnav::-webkit-scrollbar{display:none}
-  .topbar>:not(.topnav){flex-shrink:0}
+  .topbar>*{flex-shrink:0}
+}
+/* celular: marca e idioma na primeira linha, menu e Salvos na segunda. Ao rolar, só a segunda fica presa */
+@media (max-width:640px){
+  .topbar{height:auto;flex-wrap:wrap;gap:0 var(--s2);top:calc(-1*var(--top))}
+  .topbar:has(:focus-visible){top:0}
+  .brand,.lang-btn{order:1}
+  .topbar .spacer{order:1;height:var(--top)}
+  .topnav{order:2;flex:1 1 0;margin-left:-8px}
+  .topnav a{display:flex;align-items:center;min-height:44px;padding:0 10px}
+  .btn-saved{order:2;min-height:36px}
 }
 @media (max-width:420px){
   .topnav a[data-i18n-title="nav.skillTitle"]{display:none}   /* a skill continua no rodapé */
-  .topbar{gap:6px}
-  .topnav a{padding:6px 8px}
   .brand svg{width:23px;height:22px}
   .foot{grid-template-columns:1fr;padding:var(--s4) var(--s3)}
 }

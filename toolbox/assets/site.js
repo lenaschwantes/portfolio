@@ -81,5 +81,7 @@ if (window.top !== window.self) { document.documentElement.textContent = ''; win
   });
   addEventListener('pageshow', () => document.body.classList.remove('leaving'));
 
-  window.TB = { $, esc, safeUrl, toast, copy, icon, smooth, scrollTo, lock, intro, reveal, reduced };
+  // altura da barra presa no topo: no celular a linha da marca sai da tela (top negativo) e sobra a do menu
+  const barHeight = () => { const b = document.querySelector('.topbar'); return b.offsetHeight + (parseFloat(getComputedStyle(b).top) || 0); };
+  window.TB = { barHeight, $, esc, safeUrl, toast, copy, icon, smooth, scrollTo, lock, intro, reveal, reduced };
 })();

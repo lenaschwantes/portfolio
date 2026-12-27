@@ -65,7 +65,7 @@ window.ANSWERS = [
     task: ['Remove objects from a photo', 'Remover objetos de uma foto'],
     first: { name: 'IOPaint', url: 'https://www.iopaint.com/' }, alts: [] },
   { id: 'icons', q: ['ai icons', 'gerar icones'], more: 'svg icons',
-    m: /(gerar|criar|fazer) (um |uma )?(icone|vetor|logo)s?|(generat|creat|mak)\w* (an? )?(icon|vector)s?|(icon|vector) generat|\bai (icon|vector)s?|gerador de (icone|vetor)/,
+    m: /(gerar|criar|fazer) (um |uma )?(icone|vetor)s?|(generat|creat|mak)\w* (an? )?(icon|vector)s?|(icon|vector) generat|\bai (icon|vector)s?|gerador de (icone|vetor)/,
     task: ['Create icons and vectors', 'Criar ícones e vetores'],
     first: { name: 'Recraft', url: 'https://www.recraft.ai/' }, alts: [] },
   { id: 'image-ai', home: true, q: ['image generation', 'gerar imagem'],

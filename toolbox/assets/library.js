@@ -106,6 +106,8 @@
     sincronizar: ['sync'], compartilhar: ['share', 'sharing'], remoto: ['remote'], rede: ['network'], diagrama: ['diagram'], diagramas: ['diagram'], fluxograma: ['flowchart', 'diagram'],
     celular: ['mobile', 'android', 'ios'],
     cortar: ['cut', 'cutter', 'trim', 'crop'], ampliar: ['upscale', 'enlarge'], redimensionar: ['resize', 'resizer', 'resizing'], girar: ['rotate'], gerar: ['generate', 'generator', 'create'], gerador: ['generator', 'generate', 'maker'],
+    xadrez: ['chess'], abrir: ['open', 'extract'], rar: ['rar', 'archiving / compression'], afinar: ['tuner', 'tuning'], afinador: ['tuner'], violao: ['guitar'], guitarra: ['guitar'], cronometro: ['timer', 'stopwatch'], adesivo: ['sticky', 'stickers'], planejar: ['planner', 'planning', 'plan'], legendar: ['subtitle', 'caption', 'captions'], impressao: ['printing', 'printer', 'print'], impressora: ['printer', 'printing'], previsao: ['forecast', 'weather'], ruido: ['noise', 'denoise'], identificar: ['identify', 'identification', 'identifier'], privado: ['private', 'privacy'], criptografado: ['encrypted', 'encryption'],
+    dublar: ['dub', 'dubbing', 'dubs'], dublagem: ['dub', 'dubbing', 'dubs'], virtual: ['virtual'], residencial: ['home'], seguro: ['secure', 'safe'], rapido: ['fast', 'quick'], leve: ['lightweight'], simples: ['simple'], gravacao: ['recording', 'record'], corte: ['cut', 'crop'], planta: ['plant'], estrela: ['star', 'stars'], ceu: ['sky', 'astronomy'],
     criar: ['create', 'creator', 'maker', 'make', 'builder', 'generator'], fazer: ['make', 'maker', 'create', 'creator'], criador: ['creator', 'maker', 'builder'], montar: ['build', 'builder', 'create'],
     transferir: ['transfer', 'send', 'share'], transferencia: ['transfer'], reproduzir: ['player', 'play'], tocar: ['player', 'play'], tocador: ['player'], ouvir: ['listen', 'listening', 'player'], assistir: ['watch', 'streaming'],
     buscar: ['search'], busca: ['search'], buscador: ['search engine', 'search engines'], pesquisar: ['search', 'research'], pesquisa: ['search', 'research', 'survey'], procurar: ['search', 'find', 'finder'], comparar: ['compare', 'comparison'],
@@ -141,10 +143,10 @@
     [/\b(edit(ar|or|ores)|edicao) (de )?(fotos?|imagens|imagem)\b|\b(photo|image) edit(or|ors|ing)\b/, ['photo editor', 'image editor', 'photo editors', 'editing software', 'photo editing', 'image editing']],
     [/\b(aumentar|melhorar) (a )?(resolucao|qualidade)( (de|da|das) )?(imagens|imagem|fotos?)?\b|\b(enhance|upscale) (photo|image)s?\b|\b(photo|image) (enhance|upscale)r?\b/, ['upscale', 'upscaler', 'upscaling']],
     [/\be-?mails? (temporarios?|descartave(l|is))\b|\b(temp(orary)?|disposable) e?-?mails?\b/, ['temp mail', 'temporary mail', 'temp-mail', 'disposable email']],
-    [/\bpdf (para|em|to) (word|docx?|excel|imagem|jpg|epub)\b|\bconver(ter|sor|t) (de )?pdf\b|\bpdf converter\b/, ['pdf conversion tools', 'pdf converter', 'convert pdf', 'online pdf toolkits', 'offline pdf toolkits']],
+    [/\bconver(ter|sor|t) (de )?pdf( (para|em|to) \w+)?\b|\bpdf (para|em|to) (word|docx?|excel|imagem|jpg|epub)\b|\bpdf converter\b/, ['pdf conversion tools', 'pdf converter', 'convert pdf', 'online pdf toolkits', 'offline pdf toolkits']],
     [/\bassin(ar|atura) (de |digital (de )?)?(documentos?|contratos?|digital|eletronica)\b|\b(sign (documents?|contracts?)|e-?signature)\b/, ['e-signature', 'docusign', 'sign document', 'signature']],
     [/\bextrair (o )?textos? (de|da|das) (imagem|imagens|fotos?)\b|\bimagem (para|em) texto\b|\bextract text from (an )?images?\b/, ['ocr', 'image to text']],
-    [/\blistas? de (tarefas?|afazeres)\b|\bto-?do( lists?)?\b/, ['to do lists', 'to-do lists', 'to-do apps', 'todo manager', 'todo', 'to-do']],
+    [/\blistas? de (tarefas?|afazeres)\b|\bto-?do( lists?)?\b/, ['to do lists', 'to-do lists', 'to-do apps', 'todo manager', 'todo list', 'to-do list', 'to do list', 'todo app', 'todoist']],
     [/\b(quadros? )?kanban( boards?)?\b/, ['kanban']],
     [/\bmapas? menta(l|is)\b|\bmind ?maps?\b/, ['mind map', 'mind mapping', 'mindmap', 'mind maps']],
     [/\b(fazer|criar|editor de) (uma )?(apresentac(ao|oes)|slides)\b/, ['presentation', 'presentations', 'slides', 'powerpoint']],
@@ -157,17 +159,39 @@
     [/\bformularios?\b/, ['form builder', 'form builders', 'forms', 'survey', 'google forms', 'typeform']],
     [/\b(encurtar|encurtador(es)?)( (de |o |um )?(links?|urls?))?\b|\b(link|url) shorteners?\b/, ['url shorteners', 'url shortener', 'link shortener', 'shorteners', 'shorten']],
     [/\b(rodar|usar|instalar) (uma )?(ia|llm|modelos?)( de ia)? (local(mente)?|no (pc|computador)|offline)\b|\bia local\b|\brun ai locally\b|\blocal (ai|llms?)\b/, ['local ai', 'local llm', 'local llms', 'local ai frontends', 'run ai locally', 'llms locally', 'local model runner', 'local model runners']],
-    [/\b(programar|codar) com ia\b|\bia (para|pra) (programar|codigo)\b|\bai coding( tools?)?\b/, ['ai coding', 'ai web coding', 'ai coding agents', 'coding agent', 'coding harnesses', 'copilot']],
+    [/\b(programar|codar) com ia\b|\bia (para|pra) (programar|codigo)\b|\bai coding( tools?)?\b/, ['ai coding', 'ai web coding', 'ai coding agents', 'coding agent', 'coding harnesses', 'ai code editor']],
     [/\bagentes? (de )?ia\b|\bai agents?\b/, ['ai agent', 'ai agents', 'ai agent platforms', 'agentic ai']],
-    [/\b(gerar |criar |fazer |colocar )?legendas? automaticas?\b|\bauto(matic)? (subtitles?|captions?)\b/, ['subtitles', 'subtitle', 'captions', 'auto-subs']],
+    [/\b(gerar |criar |fazer |colocar )?legendas? automaticas?\b|\bauto(matic)? (subtitles?|captions?)\b/, ['auto-subs', 'subtitle generator', 'generate subtitles', 'subtitle generation', 'automatic subtitles', 'auto subtitles', 'auto captions', 'audio & subtitles']],
     [/\befeitos? (sonoros?|de som)\b|\bsound effects?\b|\bsfx\b/, ['sound effects', 'sound effect', 'sfx']],
+    [/\b(baixar|baixador de|download(er)?) (de )?(videos?|musicas?)?( (do|no|from))? ?youtube\b|\byoutube (video )?download(er|s)?\b/, ['youtube downloader', 'youtube-dl', 'yt-dlp', 'ytdownloader', 'download youtube', 'youtube videos download']],
+    [/^(automacao|automatizar|automation)( de)?( tarefas| processos| tasks)?$/, ['workflow automation', 'low-code/no-code', 'task automation', 'automation platform', 'zapier']],
+    [/\b(vagas?|empregos?|trabalhos?) remot[oa]s?\b|\bremote jobs?\b/, ['remote jobs', 'remote job', 'remote work']],
+    [/\bprevisao do tempo\b|\bweather( forecast)?\b/, ['weather', 'weather apps', 'climate / weather', 'forecast']],
+    [/\bpape(l|is) de parede\b|\bwallpapers?\b/, ['wallpaper', 'wallpapers', 'wallpaper tools']],
+    [/\b(gerenciador de )?area de transferencia\b|\bclipboard( managers?)?\b/, ['clipboard', 'clipboard managers', 'clipboard manager']],
+    [/\b(remover|tirar|reduzir|reducao de) (o )?ruidos?( (de|do|no) (audio|fundo|som))?\b|\bnoise (removal|reduction|cancell?ing)\b/, ['noise reduction', 'noise suppression', 'noise removal', 'remove noise', 'background noise', 'denoise', 'noise cancelling', 'noise cancellation']],
+    [/\b(identificar|reconhecer|descobrir) (a |uma )?musicas?\b|\bsong (identification|recognition|finder)\b/, ['song identification', 'song recognition', 'music recognition', 'shazam', 'identify songs']],
+    [/\bmaquinas? virtua(l|is)\b|\bvirtual machines?\b/, ['virtual machine', 'virtual machines', 'virtualization', 'virtualbox']],
+    [/\bautomacao residencial\b|\bcasa inteligente\b|\bsmart home\b/, ['home automation', 'smart home', 'smart home automation', 'internet of things']],
+    [/\bloja (virtual|online)\b|\be-?commerce\b/, ['e-commerce', 'ecommerce', 'online store', 'headless commerce', 'shopify']],
+    [/\bquadros? branc[oa]s?\b|\blousa (digital|virtual)\b|\bwhiteboards?\b/, ['whiteboard', 'whiteboards', 'whiteboards / handwritten']],
+    [/\bmarcas? d'? ?agua\b|\bwatermarks?\b/, ['watermark', 'watermarks']],
+    [/\bnotas? fisca(l|is)\b|\binvoices?\b/, ['invoice', 'invoices', 'invoicing']],
+    [/\b(comparar|comparador de) (textos?|arquivos?|codigos?)\b|\b(text|file) (diff|compare)\b/, ['diffs', 'difftool', 'text compare', 'compare text', 'file comparison', 'compare files', 'diff tool', 'diff viewer']],
+    [/\bimpress(ao|ora) 3d\b|\b3d print(ing|er)\b/, ['3d printing', '3d printer', '3d print', '3d printable']],
+    [/\bresum(ir|o|idor)( de| o)? (textos?|artigos?|videos?|livros?)\b|\bsummari[sz]e (text|article|video)s?\b/, ['summarize', 'summarizer', 'summary', 'summaries', 'summarization']],
+    [/\b(gerador de|gerar|criar) senhas?\b|\bpassword generators?\b/, ['password generator', 'generate passwords', 'password managers']],
+    [/\bassinaturas? de e-?mails?\b|\be-?mail signatures?\b/, ['email signature', 'email signatures']],
+    [/\bbloquear (sites|apps|aplicativos|distracoes)\b|\b(site|app|website) blockers?\b/, ['app blockers', 'block sites', 'block websites', 'website blocker', 'site blocker', 'block distracting']],
+    [/\b(controle|controlar|planilha) (de )?(gastos|despesas|financeiro|financas)\b|\b(financas|orcamento) (pessoais|pessoal|domestico|familiar)\b|\b(expense tracker|personal finance)s?\b/, ['personal finance', 'budgeting', 'expense tracker', 'expense tracking', 'expenses', 'budget']],
+    [/\bjogos? (gratis|gratuitos?)\b|\bfree games?\b/, ['free games', 'free game', 'open source games']],
     [/\bcursos? de (programacao|codigo)\b|\baprender (a )?programa(r|cao)\b|\blearn (to code|programming)\b|\bprogramming courses?\b/, ['developer learning', 'learn to code', 'learn programming', 'programming courses', 'coding courses']],
     [/\brecupera(r|cao) (de )?(arquivos?|dados|fotos?)( apagad[oa]s?| deletad[oa]s?| perdid[oa]s?)?\b|\b(file|data) recovery\b/, ['file recovery', 'data recovery', 'recover deleted', 'undelete']],
-    [/\blimp(ar|eza|ador) (de |do |o |meu )?(pc|computador|windows|disco)\b|\b(pc|disk) clean(er|up)\b/, ['disk cleaner', 'disk cleanup', 'system cleaner', 'cleaner', 'cleanup', 'debloat', 'bleachbit']],
+    [/\blimp(ar|eza|ador) (de |do |o |meu )?(pc|computador|windows|disco)\b|\b(pc|disk) clean(er|up)\b/, ['disk cleaner', 'disk cleanup', 'system cleaner', 'pc cleaner', 'disk cleaning', 'junk files', 'bleachbit']],
     [/\b(acesso|area de trabalho|desktop|controle) remot[oa]\b|\bacessar (o )?(pc|computador) (de longe|remot\w+)\b|\bremote (desktop|access)\b/, ['remote desktop', 'remote access', 'remote control', 'teamviewer']],
     [/\b(transferir|transferencia|enviar|mandar|compartilhar) (de )?arquivos?( grandes?)?\b|\bfile (transfer|sharing)\b/, ['file transfer', 'file sharing', 'share files', 'send files', 'wetransfer']],
-    [/\b(agendar|agendador de|programar) (posts?|postagens|publicac(ao|oes)|redes sociais)\b|\b(schedule posts|social media (scheduler|manager|management))\b/, ['schedule posts', 'social media management', 'social media scheduling', 'social media scheduler', 'scheduling posts', 'buffer', 'hootsuite']],
-    [/\b(monitor(ar)?|acompanhar|comparar|comparador|historico) (de )?precos?\b|\bprice (track(er|ing)|histor(y|ies)|comparison)\b/, ['price tracker', 'price tracking', 'price tracker', 'price history', 'price comparison', 'price monitoring', 'camelcamelcamel']],
+    [/\b(agendar|agendador de|programar) (posts?|postagens|publicac(ao|oes)|redes sociais)\b|\b(schedule posts|social media (scheduler|manager|management))\b/, ['schedule posts', 'social media management', 'social media scheduling', 'social media scheduler', 'scheduling posts', 'hootsuite']],
+    [/\b(monitor(ar)?|acompanhar|comparar|comparador|historico) (de )?precos?\b|\bprice (track(er|ing)|histor(y|ies)|comparison)\b/, ['price tracker', 'price tracking', 'price history', 'price monitoring', 'camelcamelcamel']],
     [/\b(tirar |captura de |capturar )?(print|tela)s? (da|de|do) (tela|site|pagina)\b|\b(captura|capturar|print) (de |da |a )?tela\b|\bscreenshots?\b/, ['screenshot', 'screenshot tools', 'screen capture']],
   ];
   const PDF_KIT = new Set(['merge', 'combine', 'join', 'split', 'compress', 'compressor', 'sign', 'signature', 'edit', 'editor']);
@@ -176,7 +200,8 @@
   function level(h, w) {
     let best = 0;
     for (let i = h.indexOf(w); i >= 0; i = h.indexOf(w, i + 1)) {
-      if (i && AN.test(h[i - 1])) { best = best || .4; continue; }
+      if (i && (AN.test(h[i - 1]) || (h[i - 1] === '-' && w.includes(' ')))) {   // "hosting tools" não é "self-hosting tools"
+        best = best || .4; continue; }
       const e = h[i + w.length];
       if (!e || !AN.test(e) || (e === 's' && !AN.test(h[i + w.length + 1] || ''))) return 1;
       best = .8;
@@ -208,7 +233,8 @@
     const pdf = toks.includes('pdf');
     return toks.map(w => {
       if (w[0] === '§' && TOPICS[w.slice(1)]) return TOPICS[w.slice(1)][1].map(s => ({ w: s, lit: false }));
-      const pt = Object.hasOwn(PTEN, w) ? PTEN[w] : null;
+      // plural e feminino caem na mesma entrada: "remotas" → "remoto"
+      const one = w.replace(/s$/, ''), key = [w, one, one.replace(/a$/, 'o')].find(k => Object.hasOwn(PTEN, k)), pt = key ? PTEN[key] : null;
       const lit = !pt || pt.includes(w);   // palavra só do português ("som") não casa no meio das inglesas ("awesome")
       const syn = new Set([w, ...(pt || [])]);
       if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) syn.add(w.slice(0, -1));
@@ -408,17 +434,27 @@
       ${a.alts.length ? `<p class="ans-alts"><span>${t('ans.or')}</span> ${a.alts.map(o => ansLink(o) + (o.note ? ` <small>(${esc(tr(o.note))})</small>` : '')).join(' · ')}</p>` : ''}
     </section>`;
   }
-  let ansAll = false;
-  // na home: tarefa à esquerda (busca o assunto), ferramenta à direita (abre o site). Não depende dos dados grandes
-  function answersHome() {
-    if (!ANS.length) return '';
-    const items = ansAll ? ANS : ANS.filter(a => a.home);
-    return `<section class="tasks" aria-labelledby="tasksH">
-      <div class="tasks-head"><h2 id="tasksH">${t('ans.title')}</h2><p>${t('ans.lede')}</p></div>
-      <ul class="tasks-list" id="tasksList">${items.map(a => `<li><button data-ask="${esc(tr(a.q))}">${esc(tr(a.task))}</button>
-        <a href="${esc(safeUrl(a.first.url))}" target="_blank" rel="noopener">${icon(a.first.url, a.first.name, 22)}<span>${esc(a.first.name)}</span></a></li>`).join('')}</ul>
-      <button class="link tasks-more" data-asks aria-expanded="${ansAll}" aria-controls="tasksList">${ansAll ? t('ans.less') : t('ans.all', { n: ANS.length })}</button>
-    </section>`;
+  // ── kits (kits.js): uma ferramenta por passo. Não depende dos dados grandes para aparecer ──
+  const KITS = window.KITS || []; let kitOpen = KITS[0]?.id;
+  function kitsHome() {
+    if (!KITS.length) return '';
+    return `<section class="kits" aria-labelledby="kitsH">
+      <div class="tasks-head"><h2 id="kitsH">${t('kit.title')}</h2><p>${t('kit.lede')}</p></div>
+      ${KITS.map(k => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${k.id === kitOpen ? ' open' : ''}>
+        <summary><span class="kit-name">${esc(tr(k.name))}</span><span class="kit-n">${t('kit.steps', { n: k.steps.length })}</span></summary>
+        <ol class="kit-steps">${k.steps.map(([what, name, url], i) => `<li><span class="kit-no">${i + 1}</span><span class="kit-what">${esc(tr(what))}</span>
+          <a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon(url, name, 28)}<span>${esc(name)}</span></a></li>`).join('')}</ol>
+        <div class="kit-acts"><button class="btn primary" type="button" data-kitsave="${esc(k.id)}">${t('kit.save')}</button><button class="btn" type="button" data-kitlink="${esc(k.id)}">${t('kit.link')}</button></div>
+      </details>`).join('')}</section>`;
+  }
+  document.addEventListener('toggle', e => { if (e.target.matches?.('.kit') && e.target.open) kitOpen = e.target.dataset.kit; }, true);
+  const kitIds = id => KITS.find(k => k.id === id).steps.map(st => ITEMS.filter(x => x.kind === 't' && normUrl(x.url) === normUrl(st[2])).sort((a, b) => b.pick - a.pick)[0]?.id).filter(Boolean);
+  function kitDo(d) {
+    if (DATA !== 'ready') return toast(t('load.wait'));
+    const ids = kitIds(d.kitsave || d.kitlink);
+    if (d.kitlink) return copy(location.origin + location.pathname + '?list=' + encList(ids) + (I18N.lang !== 'en' ? '&l=' + I18N.lang : ''), t('toast.copied'));
+    ids.forEach(id => saved.add(id)); persist(); toast(t('kit.saved', { n: ids.length })); document.dispatchEvent(new Event('toolbox:party'));
+    document.querySelectorAll('[data-save]').forEach(b => { if (ids.includes(b.dataset.save)) { b.setAttribute('aria-pressed', true); b.textContent = '★'; } });
   }
 
   // ── destaques (highlights.js): seis ferramentas por semana + projetos em alta nas últimas duas semanas ──
@@ -460,7 +496,7 @@
     </section>`;
   }
   function renderChapters() {
-    $('main').innerHTML = answersHome() + highlightsHome() + CATS.map((c, i) => {
+    $('main').innerHTML = kitsHome() + highlightsHome() + CATS.map((c, i) => {
       const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
       const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
       if (!tools.length && !repos.length) return '';
@@ -545,7 +581,7 @@
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
     const answer = answerFor();
     let html = `<div class="results-head"><h2>${title()}</h2>
-      <span class="count">${S.type === 'all' ? t('res.count', { t: num(nt), r: num(nr) }) : num(list.length)}</span>
+      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(' · ') : num(list.length)}</span>
       <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() + (answer ? answerBlock(answer) : '') +
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
@@ -584,7 +620,7 @@
     const m = $('main'), err = DATA === 'error';
     m.setAttribute('aria-busy', String(!err));
     const a = answerFor();   // a resposta já aparece enquanto o resto carrega
-    m.innerHTML = (browsing() ? answersHome() : `<div class="results-head"><h2>${err ? '' : title()}</h2></div>` + (a ? answerBlock(a) : '')) + `
+    m.innerHTML = (browsing() ? kitsHome() : `<div class="results-head"><h2>${err ? '' : title()}</h2></div>` + (a ? answerBlock(a) : '')) + `
       <p class="more-line" role="status">${t(err ? 'load.err' : 'load.wait')}</p>` +
       (err ? '' : `<div class="results"><div class="grid">${'<div class="skeleton"></div>'.repeat(6)}</div></div>`);
   }
@@ -595,10 +631,14 @@
     readURL(); syncControls(); renderWaiting();
   }
   function syncControls() {
-    if ($('q').value.trim() !== S.q) $('q').value = S.q;   // igual: não mexe, senão apaga o espaço de quem ainda está digitando $('sort').value = S.sort; $('pick').checked = S.pick;
+    if ($('q').value.trim() !== S.q) $('q').value = S.q;   // igual: não mexe, senão apaga o espaço de quem ainda está digitando
+    $('sort').value = S.sort; $('pick').checked = S.pick;
     $('lang').value = S.lang; $('lic').value = S.lic; $('st').value = S.st;
     document.querySelectorAll('#type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === S.type));
     $('repoFilters').hidden = S.type !== 'repos';
+    // celular: o que está ligado dentro do botão Filtros aparece como número nele
+    const on = [S.sort !== 'rec', S.pick, ...(S.type === 'repos' ? [S.lang, S.lic, S.st] : [])].filter(Boolean).length;
+    $('filtersN').hidden = !on; $('filtersN').textContent = on;
     $('btnSaved').setAttribute('aria-pressed', S.fav);
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
@@ -610,7 +650,7 @@
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
   // a barra é sticky: grudada no topo, a posição dela é a atual, não a do lugar dela. Usa o fim do hero, que vem logo antes
-  const toLibrary = immediate => TB.scrollTo(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - document.querySelector('.topbar').offsetHeight, { immediate, offset: 0 });
+  const toLibrary = immediate => TB.scrollTo(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - TB.barHeight(), { immediate, offset: 0 });
   function render(opts = {}) {
     if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
     QID++;
@@ -620,18 +660,23 @@
     if (ans && ITEMS.filter(x => x.kind === 't' && textMatch(x)).length < 3) { words = parseQuery(ans.more || ans.q[0]); QID++; }
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
     ALT_INTENT = !!S.q && words.length > 0 && ALT_Q.test(norm(S.q));
-    // nenhum item tem tudo o que foi digitado: tira o termo que menos aparece até achar algo (e a página avisa)
+    // nenhum item tem tudo o que foi digitado: tira primeiro o que não existe na base, depois o que o dicionário não conhece, depois o termo mais comum
+    // (o raro é o que diz o assunto), até achar algo. A página avisa
     LOOSE = false; QID++;
-    while (words.length > 1 && !ALT_INTENT && !ITEMS.some(x => textMatch(x))) {
+    while (words.length > 1 && !ALT_INTENT && !ITEMS.some(x => matches(x))) {
       const freq = words.map(g => ITEMS.reduce((n, x) => n + (hit(x.hay, g) ? 1 : 0), 0));
-      words.splice(freq.indexOf(Math.min(...freq)), 1); LOOSE = true; QID++;
+      const unk = words.findIndex(g => g.length === 1);   // palavra fora do dicionário ("controle" em "controle de gastos")
+      words.splice(!Math.min(...freq) ? freq.indexOf(0) : unk >= 0 ? unk : freq.indexOf(Math.max(...freq)), 1); LOOSE = true; QID++;
     }
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
     syncControls(); renderIndex(); updateTypeCounts();
     browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
+    // o leitor de tela ouve só o total: com aria-live na lista, cada busca lia todos os cartões
+    $('srCount').textContent = browsing() ? '' : (document.querySelector('#main .count')?.textContent || '') + (S.type === 'all' ? '' : ' ' + t(S.type === 'tools' ? 'type.tools' : 'type.repos'));
     syncDrawer();
     if (opts.top) toLibrary(TB.reduced);
+    document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
   const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
 
@@ -675,7 +720,7 @@
       <p class="d-desc">${esc(x.desc || t('card.noDesc'))}</p>
       <dl class="d-facts">${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}<dt>${t('d.status')}</dt><dd><i class="dot ${h}"></i>${hlabel}${x.pushed ? ` · ${t('d.lastCommit', { x: ago(x.pushed) })}` : ''}</dd>
         <dt>${t('d.stars')}</dt><dd>${tip(x.stars != null ? num(x.stars) : '—', 'tip.stars')}</dd>
-        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? ` · ${t('d.lastOn', { x: x.last_seen })}` : ''), 'tip.trending')}</dd>
+        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? ` · ${t('d.lastOn', { x: esc(x.last_seen) })}` : ''), 'tip.trending')}</dd>
         <dt>${t('d.lang')}</dt><dd>${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)}</dd>
         <dt>${t('d.lic')}</dt><dd>${licDisplay ? (lKey ? tip(esc(licDisplay) + licExtra, lKey) : esc(licDisplay) + licExtra) : t('d.noLic')}</dd>
         <dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}" data-type="repos" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button></dd></dl>
@@ -699,7 +744,7 @@
     document.querySelectorAll('.card').forEach(c => c.classList.toggle('sel', c.dataset.open === S.open));
     if (!x) {
       if (d.classList.contains('open')) {
-        d.classList.remove('open'); $('scrim').classList.remove('on');
+        d.classList.remove('open'); d.inert = true; $('scrim').classList.remove('on');
         d.setAttribute('aria-hidden', 'true'); d.removeAttribute('aria-modal');
         drawerBg(false); TB.lock(false);
         // devolve o foco ao gatilho; se ele não for mais focável, cai na busca — nunca fica no botão de fechar escondido
@@ -710,7 +755,7 @@
     }
     $('dBody').innerHTML = drawerHtml(x); $('dBody').scrollTop = 0;
     if (!d.classList.contains('open')) { lastFocus = document.activeElement; TB.lock(true); }
-    d.classList.add('open'); $('scrim').classList.add('on');
+    d.classList.add('open'); d.inert = false; $('scrim').classList.add('on');
     d.setAttribute('aria-hidden', 'false'); d.setAttribute('aria-modal', 'true'); drawerBg(true);
     $('dClose').focus({ preventScroll: true });
     if (x.kind === 'r') fillSimilar(x);
@@ -722,10 +767,10 @@
   // ── eventos ────────────────────────────────────────────────────────────────
   document.addEventListener('click', e => {
     if (e.target.closest('a')) return;
-    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-ask],[data-asks]');
+    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-ask],[data-kitsave],[data-kitlink]');
     if (!el) return;
     const d = el.dataset;
-    if (d.asks !== undefined) { ansAll = !ansAll; el.closest('.tasks').outerHTML = answersHome(); return document.querySelector('[data-asks]').focus({ preventScroll: true }); }
+    if (d.kitsave || d.kitlink) return kitDo(d);
     if (d.ask) return update({ q: d.ask, type: 'all', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, open: null }, { top: true });
     if (d.share) return share(d.share);
     if (d.save) {
@@ -768,6 +813,7 @@
   const typed = () => { clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true }); };
   $('q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(typed, 180); });
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(qt); qt = 0; update({ q: $('q').value.trim(), open: null }, { replace: true, top: true }); } });
+  $('btnFilters').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', $('filters').classList.toggle('open')));
   $('sort').addEventListener('change', e => update({ sort: e.target.value }));
   $('pick').addEventListener('change', e => update({ pick: e.target.checked }, { top: true }));
   ['lang', 'lic', 'st'].forEach(id => $(id).addEventListener('change', e => update({ [id]: e.target.value }, { top: true })));
@@ -792,77 +838,73 @@
   });
   $('updated').textContent = TOOLS_META.generated;
   // colagem da abertura: uma escolha a dedo por seção, espalhadas na metade direita,
-  // em posições fixas (semente) para a composição não mudar a cada visita
-  (() => {
-    const box = $('collage'); if (!box) return;
-    const picks = [...new Map(ITEMS.filter(x => x.pick).map(x => [x.section, x])).values()];
-    const n = matchMedia('(max-width:760px)').matches ? 7 : 14;
-    let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    const cells = [];   // grade 4x4 na área à direita, um ícone por célula com folga aleatória
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) cells.push([c, r]);
-    cells.sort(() => rnd() - .5);
-    // telas largas: grade 4x4 à direita do texto · telas médias e celular: faixa da largura inteira abaixo do texto
-    const strip = matchMedia('(max-width:1100px)').matches;
-    box.innerHTML = picks.slice(0, n).map((x, i) => {
-      const [c, r] = cells[i % cells.length];
-      // na tela larga a colagem fica só na faixa acima dos números (não cobre o "6,019")
-      const avail = strip ? 0 : Math.max(160, document.querySelector('.figures').offsetTop - 90);
-      const left = strip ? 2 + i * (86 / n) + rnd() * 3 : 64 + c * 8 + rnd() * 3;
-      const top = strip ? `${10 + rnd() * 45}%` : `${24 + r * (avail - 24) / 4 + rnd() * 10}px`;
-      const rot = (rnd() * 16 - 8).toFixed(1);
-      return `<a href="./?open=${encodeURIComponent(x.id)}" data-open="${esc(x.id)}" tabindex="-1" style="left:${left}%;top:${top};--r:${rot}deg" data-depth="${(0.4 + rnd()).toFixed(2)}">${icon(x.url, x.name, 30)}<span class="tip">${esc(x.name)}</span></a>`;
-    }).join('');
-    box.addEventListener('click', e => { const a = e.target.closest('a[data-open]'); if (a) { e.preventDefault(); e.stopPropagation(); openItem(a.dataset.open); } }, true);
-    // leve deslocamento com o mouse (paralaxe), desligado para quem reduz movimento
-    if (TB.reduced || !window.gsap || matchMedia('(hover:none)').matches) return;
-    const els = [...box.querySelectorAll('a')];
-    box.parentElement.addEventListener('pointermove', e => {
-      const b = box.getBoundingClientRect(), dx = (e.clientX - b.left) / b.width - .5, dy = (e.clientY - b.top) / b.height - .5;
-      els.forEach(el => gsap.to(el, { x: -dx * 28 * el.dataset.depth, y: -dy * 22 * el.dataset.depth, duration: .8, ease: 'power3.out' }));
+  }
+  const FAMOUS = ['Notion', 'Adobe Photoshop', 'Slack', 'Google Analytics', 'Figma', 'Trello', 'ChatGPT', 'Zapier', 'Vercel',
+    'Canva', 'Dropbox', 'Zoom', 'Claude Code', 'Postman', 'Jira', 'Google Docs', '1Password', 'Airtable', 'Miro', 'Obsidian'];
+  // ── o que a Helena (hello.js) pode ver e fazer na biblioteca ──
+  const isMine = x => x.mine || x.pick;
+  TB.lib = {
+    ready: () => DATA === 'ready',
+    state: () => ({ q: S.q, browsing: browsing(), fav: S.fav, pick: S.pick, n: browsing() ? 0 : list.length, mine: browsing() ? 0 : list.filter(isMine).length, saved: saved.size }),
+    go: patch => update({ q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', list: null, open: null, ...patch }, { top: true }),
+    only: patch => update(patch, { top: true }),
+    open: id => openItem(id),
+    tasks: () => ANS.map(a => ({ label: tr(a.task), q: tr(a.q) })),
+    apps: () => { const n = {}; ITEMS.forEach(x => (x.alt || []).forEach(a => { n[a] = (n[a] || 0) + 1; })); return FAMOUS.filter(a => n[a] >= 3); },
+    // indicações para a busca atual: a resposta da tarefa, depois as escolhas da Helena, depois as mais bem colocadas
+    best: () => {
+      const a = answerFor(), u = a && normUrl(a.first.url), first = u && ITEMS.find(x => x.kind === 't' && normUrl(x.url) === u);
+      return [...new Set([first, ...list.filter(isMine), ...list.slice(0, 5)].filter(Boolean))].slice(0, 6).map(x => ({ id: x.id, name: x.name, mine: x === first || !!isMine(x) }));
+    },
+    lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
+  };
+  // ── abertura: "Eu preciso [tirar] [a voz de uma música]" ──
+  // Cada parte verde é um <select> transparente sobre o texto: funciona com teclado, leitor de tela e no seletor do celular.
+  // As respostas aparecem antes da base; o verbo "trocar" (app pago → open source) entra quando ela chega.
+  const phrase = (() => {
+    const P = window.PHRASE || [], vs = $('phVs'), os = $('phOs'), out = $('phOut'); if (!vs || !P.length || !ANS.length) return { apps() {} };
+    const byId = new Map(ANS.map(a => [a.id, a])), pt = I18N.lang === 'pt';
+    let G = P, spin = 0;
+    const opt = arr => arr.map((x, i) => `<option value="${i}">${esc(x)}</option>`).join('');
+    const fillO = () => { os.innerHTML = opt(G[vs.value].o.map(o => tr(o[0]))); };
+    const words = () => { const g = G[vs.value]; $('phV').textContent = tr(g.v); $('phO').textContent = tr(g.o[os.value][0]); $('phTail').textContent = g.apps ? ' ' + t('ph.tail') : ''; };
+    function answer() {
+      const g = G[vs.value], key = g.o[os.value][1];
+      if (g.apps) {
+        const by = new Map(); ITEMS.forEach(x => x.alt?.includes(key) && !by.has(normUrl(x.url)) && by.set(normUrl(x.url), x));
+        const rank = x => (x.mine ? 3e6 : 0) + (x.pick ? 2e6 : 0) + (x.starred ? 1e6 : 0) + (x.stars || 0);
+        out.innerHTML = `<p class="ph-k">${esc(t('ph.alts', { x: key }))}</p><ul class="ph-alts">${[...by.values()].sort((a, b) => rank(b) - rank(a)).slice(0, 4).map(x => `<li><button type="button" data-open="${esc(x.id)}">${icon(x.url, x.name, 22)}<span>${esc(x.name)}</span></button></li>`).join('')}</ul>
+          <button class="link" type="button" data-ask="${esc(key)}">${t('ph.more')}</button>`;
+      } else {
+        const a = byId.get(key), f = a.first;
+        out.innerHTML = `<p class="ph-k">${t('ph.go')}</p><p class="ph-first"><a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">${icon(f.url, f.name, 36)}<span>${esc(f.name)}</span></a></p>
+          ${a.alts.length ? `<p class="ph-or">${t('ans.or')} ${a.alts.map(ansLink).join(' · ')}</p>` : ''}
+          <button class="link" type="button" data-ask="${esc(tr(a.q))}">${t('ph.more')}</button>`;
+      }
+    }
+    // guarda a maior altura já usada: a página não sobe e desce a cada troca
+    const grow = () => [$('phrase'), out].forEach(el => { el.style.minHeight = Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight) + 'px'; });
+    let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; $('phrase').style.minHeight = out.style.minHeight = ''; } });
+    const set = (v, o = 0) => { vs.value = v; fillO(); os.value = o; words(); answer(); };
+    const talk = () => { clearInterval(spin); out.classList.remove('busy'); grow(); out.setAttribute('aria-live', 'polite'); document.dispatchEvent(new Event('toolbox:say')); };
+    vs.innerHTML = opt(G.map(g => tr(g.v))); set(0);
+    vs.addEventListener('change', () => { talk(); set(vs.value); });
+    os.addEventListener('change', () => { talk(); words(); answer(); });
+    // caça-níquel: gira algumas frases e para numa, nunca na mesma
+    $('phSpin').addEventListener('click', () => {
+      clearInterval(spin); grow();
+      const all = G.flatMap((g, v) => g.o.map((_, o) => [v, o])).filter(([v, o]) => v != vs.value || o != os.value);
+      const rnd = () => all[Math.floor(Math.random() * all.length)], end = rnd(); let n = TB.reduced ? 0 : 13;
+      if (!n) return set(...end);
+      out.classList.add('busy'); document.dispatchEvent(new Event('toolbox:think'));
+      spin = setInterval(() => { if (!n--) { talk(); return set(...end); } const [v, o] = rnd(); $('phV').textContent = tr(G[v].v); $('phO').textContent = tr(G[v].o[o][0]); $('phTail').textContent = ''; }, 70);
     });
+    return { apps() {
+      const list = TB.lib.apps(); if (!list.length || G !== P) return;
+      const v = vs.value; G = [...P, { v: ['replace', 'trocar'], apps: true, o: list.map(a => [[a, 'o ' + a], a]) }];
+      vs.insertAdjacentHTML('beforeend', `<option value="${P.length}">${esc(tr(G.at(-1).v))}</option>`); vs.value = v;
+    } };
   })();
-  }
-  // ── abertura: "Tipo Notion, só que open source:" girando com alternativas reais ──
-  function heroSwap() {
-    const box = $('swap'), app = $('swapApp'), ul = $('swapAlts'); if (!box) return;
-    const FAMOUS = ['Notion', 'Adobe Photoshop', 'Slack', 'Google Analytics', 'Figma', 'Trello', 'ChatGPT', 'Zapier', 'Vercel',
-      'Canva', 'Dropbox', 'Zoom', 'Claude Code', 'Postman', 'Jira', 'Google Docs', '1Password', 'Airtable', 'Miro', 'Obsidian'];
-    const by = new Map();
-    ITEMS.forEach(x => (x.alt || []).forEach(a => { if (FAMOUS.includes(a)) { if (!by.has(a)) by.set(a, new Map()); by.get(a).set(x.url, x); } }));
-    const rank = x => (x.mine ? 3e6 : 0) + (x.pick ? 2e6 : 0) + (x.starred ? 1e6 : 0) + (x.stars || 0);
-    const deck = FAMOUS.filter(a => by.get(a)?.size >= 3).map(a => [a, [...by.get(a).values()].sort((p, q) => rank(q) - rank(p)).slice(0, 4)]);
-    if (!deck.length) return;
-    let i = 0;
-    // "Tipo <app>," cabe numa linha só: nome longo ("Adobe Photoshop") encolhe até 55% em vez de quebrar,
-    // assim a vírgula não fica sozinha e a página não pula a cada troca
-    const l1 = $('swapL1'), q = l1?.parentElement;
-    const fitSwap = () => {
-      if (!l1) return;
-      app.style.fontSize = '';
-      const over = () => l1.getBoundingClientRect().width > q.clientWidth;   // span inline: scrollWidth é sempre 0
-      for (let s = .95; over() && s > .5; s -= .05) app.style.fontSize = s.toFixed(2) + 'em';
-    };
-    addEventListener('resize', fitSwap);
-    document.fonts?.ready.then(fitSwap);
-    const show = () => {
-      const [name, alts] = deck[i];
-      app.textContent = name; app.dataset.q = name; app.setAttribute('aria-label', t('swap.app', { x: name }));
-      fitSwap();
-      ul.innerHTML = alts.map(x => `<li><button type="button" data-open="${esc(x.id)}">${icon(x.url, x.name, 22)}<span>${esc(x.name)}</span></button></li>`).join('');
-    };
-    show();
-    app.addEventListener('click', () => update({ q: app.dataset.q, type: 'all', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, open: null }, { top: true }));
-    if (TB.reduced || deck.length < 2) return;
-    // troca a cada 3,5 s; para enquanto o mouse ou o foco estão na frase, ou com a aba escondida
-    let held = false;
-    ['pointerenter', 'focusin'].forEach(e => box.addEventListener(e, () => { held = true; }));
-    ['pointerleave', 'focusout'].forEach(e => box.addEventListener(e, () => { held = box.matches(':focus-within'); }));
-    setInterval(() => {
-      if (held || document.hidden || scrollY > innerHeight) return;
-      box.classList.add('out');
-      setTimeout(() => { i = (i + 1) % deck.length; show(); box.classList.remove('out'); }, 250);
-    }, 3500);
-  }
 
   // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
   const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
@@ -870,7 +912,7 @@
     if (qt) typed();   // o que foi digitado há menos de 180 ms também conta
     const typing = document.activeElement === $('q');
     DATA = 'ready'; $('main').removeAttribute('aria-busy');
-    persist(); readURL(); render(); heroSwap(); initStats();
+    persist(); readURL(); render(); phrase.apps(); initStats();
     TB.smooth(); TB.intro();
     // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
     if (!browsing() && !typing) {
@@ -883,7 +925,7 @@
   // o arquivo PT é grande (~380 KB): os cartões aparecem antes e as descrições entram quando ele chega
   const bootWithDesc = () => {
     boot();
-    const get = I18N.lang === 'pt' ? fetch('desc_pt.json?v=da493b82') : fetch('desc_en.json?v=268dd540');   // EN: só as descrições que vieram em chinês/coreano/japonês
+    const get = I18N.lang === 'pt' ? fetch('desc_pt.json?v=e8d18cb3') : fetch('desc_en.json?v=268dd540');   // EN: só as descrições que vieram em chinês/coreano/japonês
     get.then(r => r.ok ? r.json() : {}).then(map => {
       applyPt(map);
       if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
@@ -897,7 +939,7 @@
   };
   // dados grandes por fetch (JSON): tira ~2,9 MB de parse do caminho de render; shell e hero ficam de pé enquanto carregam
   Promise.all([
-    fetch('tools.json?v=c0a3e0a1').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('tools.json?v=7ad8dbf7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=f773d56b').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]).then(([TOOLS, REPOS]) => { initData(TOOLS, REPOS); indexItems(); bootWithDesc(); })
     .catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
