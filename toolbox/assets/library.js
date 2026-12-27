@@ -332,6 +332,37 @@
         <span class="no">${String(i + 1).padStart(2, '0')}</span><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
   }
 
+  // ── respostas por tarefa (answers.js): "preciso de X → uso Y" ───────────────
+  const ANS = window.ANSWERS || [], tr = v => v ? v[I18N.lang === 'pt' ? 1 : 0] : '';
+  // só numa busca simples: com categoria, salvos ou só projetos a pessoa já está filtrando
+  const answerFor = () => {
+    if (!S.q || S.cat || S.fav || S.pick || S.list || S.type === 'repos') return null;
+    const q = norm(S.q).trim().replace(/\s+/g, ' ');
+    return ANS.find(a => a.m.test(q)) || null;
+  };
+  const ansLink = o => `<a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener">${esc(o.name)}</a>`;
+  function answerBlock(a) {
+    const f = a.first;
+    return `<section class="answer" aria-label="${esc(t('ans.label'))}">
+      <p class="ans-k">${t('ans.need')} <b>${esc(tr(a.task))}</b></p>
+      <div class="ans-first">${icon(f.url, f.name, 44)}<h3>${ansLink(f)}</h3></div>
+      ${f.note ? `<p class="ans-note">${esc(tr(f.note))}</p>` : ''}
+      ${a.alts.length ? `<p class="ans-alts"><span>${t('ans.or')}</span> ${a.alts.map(o => ansLink(o) + (o.note ? ` <small>(${esc(tr(o.note))})</small>` : '')).join(' · ')}</p>` : ''}
+    </section>`;
+  }
+  let ansAll = false;
+  // na home: tarefa à esquerda (busca o assunto), ferramenta à direita (abre o site). Não depende dos dados grandes
+  function answersHome() {
+    if (!ANS.length) return '';
+    const items = ansAll ? ANS : ANS.filter(a => a.home);
+    return `<section class="tasks" aria-labelledby="tasksH">
+      <div class="tasks-head"><h2 id="tasksH">${t('ans.title')}</h2><p>${t('ans.lede')}</p></div>
+      <ul class="tasks-list" id="tasksList">${items.map(a => `<li><button data-ask="${esc(tr(a.q))}">${esc(tr(a.task))}</button>
+        <a href="${esc(safeUrl(a.first.url))}" target="_blank" rel="noopener">${icon(a.first.url, a.first.name, 22)}<span>${esc(a.first.name)}</span></a></li>`).join('')}</ul>
+      <button class="link tasks-more" data-asks aria-expanded="${ansAll}" aria-controls="tasksList">${ansAll ? t('ans.less') : t('ans.all', { n: ANS.length })}</button>
+    </section>`;
+  }
+
   // ── modo navegar: um capítulo por categoria ────────────────────────────────
   // intervalo entre capítulos: os repos que ficaram mais tempo em alta, em lista tipográfica grande
   function hallOfFame() {
@@ -347,7 +378,7 @@
     </section>`;
   }
   function renderChapters() {
-    $('main').innerHTML = CATS.map((c, i) => {
+    $('main').innerHTML = answersHome() + CATS.map((c, i) => {
       const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
       const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
       if (!tools.length && !repos.length) return '';
@@ -430,9 +461,10 @@
     list = dedup(order(ITEMS.filter(x => matches(x))));
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
+    const answer = answerFor();
     let html = `<div class="results-head"><h2>${title()}</h2>
       <span class="count">${S.type === 'all' ? t('res.count', { t: num(nt), r: num(nr) }) : num(list.length)}</span>
-      <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() +
+      <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() + (answer ? answerBlock(answer) : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
       html += `<div class="empty"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
@@ -468,7 +500,8 @@
   function renderWaiting() {
     const m = $('main'), err = DATA === 'error';
     m.setAttribute('aria-busy', String(!err));
-    m.innerHTML = `<div class="results-head"><h2>${err || browsing() ? '' : title()}</h2></div>
+    const a = answerFor();   // a resposta já aparece enquanto o resto carrega
+    m.innerHTML = (browsing() ? answersHome() : `<div class="results-head"><h2>${err ? '' : title()}</h2></div>` + (a ? answerBlock(a) : '')) + `
       <p class="more-line" role="status">${t(err ? 'load.err' : 'load.wait')}</p>` +
       (err ? '' : `<div class="results"><div class="grid">${'<div class="skeleton"></div>'.repeat(6)}</div></div>`);
   }
@@ -493,10 +526,15 @@
     const map = { all: nt + nr, tools: nt, repos: nr };
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
+  // a barra é sticky: grudada no topo, a posição dela é a atual, não a do lugar dela. Usa o fim do hero, que vem logo antes
+  const toLibrary = immediate => TB.scrollTo(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - document.querySelector('.topbar').offsetHeight, { immediate, offset: 0 });
   function render(opts = {}) {
     if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
     QID++;
     words = S.q.trim() ? parseQuery(S.q) : [];
+    // a tarefa tem resposta, mas as palavras digitadas acham quase nada na base: usa os termos em inglês da resposta
+    const ans = answerFor();
+    if (ans && ITEMS.filter(x => x.kind === 't' && textMatch(x)).length < 3) { words = parseQuery(ans.more || ans.q[0]); QID++; }
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
     ALT_INTENT = !!S.q && words.length > 0 && /(^|\s)(alternativa|alternativas|substituto|substitutos|parecido|semelhante|concorrente|alternative|alternatives|replacement|instead|versus)(\s|$)/.test(norm(S.q));
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
@@ -504,7 +542,7 @@
     syncControls(); renderIndex(); updateTypeCounts();
     browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
     syncDrawer();
-    if (opts.top) TB.scrollTo($('library'), { immediate: TB.reduced });
+    if (opts.top) toLibrary(TB.reduced);
   }
   const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
 
@@ -595,9 +633,11 @@
   // ── eventos ────────────────────────────────────────────────────────────────
   document.addEventListener('click', e => {
     if (e.target.closest('a')) return;
-    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear]');
+    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-ask],[data-asks]');
     if (!el) return;
     const d = el.dataset;
+    if (d.asks !== undefined) { ansAll = !ansAll; el.closest('.tasks').outerHTML = answersHome(); return document.querySelector('[data-asks]').focus({ preventScroll: true }); }
+    if (d.ask) return update({ q: d.ask, type: 'all', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, open: null }, { top: true });
     if (d.share) return share(d.share);
     if (d.save) {
       saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist();
@@ -745,7 +785,7 @@
     TB.smooth(); TB.intro();
     // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
     if (!browsing() && !typing) {
-      const toResults = () => TB.scrollTo($('library'), { immediate: true });
+      const toResults = () => toLibrary(true);
       toResults();
       document.fonts?.ready.then(() => { if (scrollY > 0) toResults(); });   // a fonte muda a altura do hero: reajusta
     }
