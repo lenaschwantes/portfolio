@@ -112,8 +112,8 @@
 .kit-name{font:800 clamp(20px,2.3vw,32px)/1.12 var(--serif);font-stretch:118%;letter-spacing:-.02em;flex:1;min-width:0}
 .kit summary:hover .kit-name{color:var(--me-ink)}
 .kit-n{font:12px var(--mono);color:var(--muted);white-space:nowrap}
-.kit-steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--fg);border:1.5px solid var(--fg)}
-.kit-steps li{background:var(--card);padding:14px;display:flex;flex-direction:column;gap:8px}
+.kit-steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--card);border:1.5px solid var(--fg);overflow:hidden}
+.kit-steps li{background:var(--card);box-shadow:0 0 0 1px var(--fg);padding:14px;display:flex;flex-direction:column;gap:8px}
 .kit-no{font:800 15px/1 var(--sans);color:var(--me-ink)}
 .kit-what{font-size:14px;color:var(--fg-2);line-height:1.35}
 .kit-steps a{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:auto;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
@@ -442,6 +442,7 @@
   .you.ask{padding-block:var(--s3)}
   .quiz .qz{grid-template-columns:minmax(0,1fr);gap:0}
   .cause{padding:0 var(--s3) var(--s4)}
+  .you .tasks-head .link,.results-head .clear{min-height:44px}
   .cause .chips{flex-wrap:wrap}
   .causes li button{flex-direction:column;align-items:flex-start;gap:12px}
   .qz-me{width:128px;margin:0 0 -2px 14px}
@@ -544,3 +545,15 @@
 @media (max-width:360px){.ph-say,.hero.on .ph-say{--me-w:44px;gap:10px}.ph-name{font-size:20px}.ph-last{white-space:normal}}
 @media (max-width:360px){.past .btn-saved{display:none}}   /* tela mínima: a lupa ocupa o lugar de Salvos enquanto rola */
 @media (max-width:860px){.body:has(.empty.short) .index{display:none}}   /* nada encontrado: a faixa só mostraria "Tudo 0" */
+/* celular deitado: a Helena fica ao lado, e as respostas cabem na tela */
+@media (max-height:500px) and (min-width:560px){
+  .quiz .hero{padding-block:12px}
+  .quiz .qz{grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+  .qz-me{width:110px;margin:0}
+  .qz-out{padding:12px 16px}
+  .qz h2{font-size:24px}
+  .qz-n{margin-bottom:2px}
+  .qz-opts{grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .qz-opts button,.qz-opts.many button{min-height:44px;padding:6px 12px;font-size:15px}
+  .qz-foot{margin-top:8px}
+}

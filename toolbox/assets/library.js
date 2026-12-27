@@ -349,10 +349,13 @@
   const CAUSES = window.CAUSES || [];   // listas pelas premissas do site (causes.js); ?why=
   const PRO_KEY = 'toolbox.profile';
   let PRO = {}; try { PRO = JSON.parse(localStorage.getItem(PRO_KEY) || 'null') || {}; } catch {}
+  // perfil estragado ou de uma versão antiga: vale só o que o site entende
+  { const one = (v, l) => l.includes(v) ? v : undefined, p = PRO && typeof PRO === 'object' ? PRO : {}, level = one(p.level, ['ready', 'ai', 'code']);
+    PRO = { skip: p.skip, simple: p.simple, goal: one(p.goal, ['now', 'swap', 'build', 'browse']), level, topics: Array.isArray(p.topics) ? p.topics : [], weight: one(p.weight, ['cost', 'account', 'data', 'easy']) || (level && 'cost') }; }
   const savePro = p => { PRO = p; try { localStorage.setItem(PRO_KEY, JSON.stringify(p)); } catch {} };
   const TOPIC = {   // assunto escolhido -> categorias da biblioteca e tarefas conferidas (grupo ou id em tasks.js)
     image: [['Image & Design'], ['imagem']], video: [['Video'], ['video']], sound: [['Audio'], ['som']], study: [['Learning'], ['estudo']],
-    work: [['Business', 'Text & Writing', 'Files & PDF'], ['trabalho', 'texto']], code: [['Developer', 'AI', 'Game dev'], ['codigo', 'programar', 'ia-local', 'site-proprio']], privacy: [['Privacy & Security'], ['seguranca']],
+    work: [['Business', 'Text & Writing', 'Files & PDF'], ['trabalho', 'texto']], code: [['Developer', 'AI', 'Game dev'], ['codigo', 'programar', 'ia-local', 'site-proprio', 'diagrama', 'ia', 'remoto']], privacy: [['Privacy & Security'], ['seguranca']],
   };
   const topics = () => (PRO.topics || []).filter(k => TOPIC[k]);
   const catsForMe = () => {
@@ -370,15 +373,17 @@
     // uma lista (?why=) ocupa a página sozinha: buscar ou filtrar sai dela, e abrir uma sai da busca
     if (patch.why) return { q: '', type: 'all', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, only: '', open: null, ...patch };
     if (Object.keys(patch).some(k => k !== 'open')) patch = { ...patch, why: '' };
+    // apagou a busca que começou com "Sem coisa técnica" ligado: volta ao começo, não a uma lista de 7 mil ferramentas
+    if ('q' in patch && !patch.q && !('only' in patch) && S.q && S.only === 'simple' && PRO.level === 'ready' && !S.cat && S.type === 'all') { AUTO = false; return { ...patch, only: '' }; }
     const start = PRO.level === 'ready' && PRO.simple !== false && browsing() && (patch.q || patch.cat || patch.type === 'tools') && !patch.only && patch.type !== 'repos' && !patch.fav && !patch.list && !patch.pick && !patch.open;
     if (start) AUTO = true; else if ('only' in patch) AUTO = false;
     return start && !['Developer', 'Game dev'].includes(patch.cat) && !TECH_SEC.has(patch.sec) ? { ...patch, only: 'simple' } : patch;
   };
   // tarefas conferidas dos assuntos escolhidos, um de cada por vez; primeiro as que já atendem ao que mais pesa para a pessoa
-  const myTasks = () => {
+  const myTasks = (max = 6) => {
     const at = { account: 2, easy: 4 }[PRO.weight] ?? (PRO.level === 'ready' ? 4 : -1), ok = x => at < 0 || x.o[0][4]?.[at] === '1' ? 0 : 1;
     const pools = (topics().length ? topics() : ['work', 'image', 'privacy']).map(k => TOPIC[k][1].flatMap(g => TASKS.filter(x => (x.g === g || x.id === g) && !(PRO.level === 'code' && x.id === 'programar'))).sort((a, b) => ok(a) - ok(b)));
-    const out = []; for (let i = 0; out.length < 6 && i < 12; i++) for (const p of pools) if (p[i] && out.length < 6 && !out.includes(p[i])) out.push(p[i]);
+    const out = []; for (let i = 0; out.length < max && i < 12; i++) for (const p of pools) if (p[i] && out.length < max && !out.includes(p[i])) out.push(p[i]);
     return out;
   };
   // botões acima dos resultados: podem ser combinados (a ferramenta precisa atender a todos)
@@ -601,14 +606,14 @@
   // ── fim das respostas
 
   // ── kits (kits.js): uma ferramenta por passo. Não depende dos dados grandes para aparecer ──
-  const KITS = window.KITS || []; let kitOpen = KITS[0]?.id;
+  const KITS = window.KITS || []; let kitOpen;   // sem escolha: abre o primeiro da ordem de quem está vendo
   // "Para você": o que as respostas mudam, com um botão para mudar. Quem pulou vê só o convite
   function forYou() {
     if (!PRO.goal && !PRO.skip) return '';
     if (!PRO.level) return `<section class="you ask"><p>${t('you.ask')}</p><button class="btn" type="button" data-quiz>${t('you.start')}</button></section>`;
     return `<section class="you" aria-labelledby="youH">
       <div class="tasks-head"><h2 id="youH" tabindex="-1">${t('you.title')}</h2><p>${t('you.sum', { l: t('you.l.' + PRO.level), w: t('you.w.' + PRO.weight) })} <button class="link" type="button" data-quiz>${t('you.edit')}</button></p></div>
-      <ul class="finds">${myTasks().map(x => `<li><button data-ask="${esc(tr(x.t))}">${icon(x.o[0][1], x.o[0][0], 40)}<span><b>${esc(tr(x.t).replace(/^./, c => c.toUpperCase()))}</b><span class="f-why">${t('you.use', { x: esc(x.o[0][0]) })}</span></span></button></li>`).join('')}</ul>
+      <ul class="finds">${(PRO.goal === 'swap' ? myTasks() : myTasks(7).slice(1)).map(x => `<li><button data-ask="${esc(tr(x.t))}">${icon(x.o[0][1], x.o[0][0], 40)}<span><b>${esc(tr(x.t).replace(/^./, c => c.toUpperCase()))}</b><span class="f-why">${t('you.use', { x: esc(x.o[0][0]) })}</span></span></button></li>`).join('')}</ul>
       <div class="chips facets" role="group" aria-label="${t('you.only')}"><span>${t('you.only')}</span>${facetOrder().slice(0, 4).map(k => `<button class="chip" data-only="${k}">${t(FACETS[k])}</button>`).join('')}</div>
     </section>`;
   }
@@ -627,8 +632,9 @@
     const c = cause(), urls = new Set(c.o.map(o => normUrl(o[1])));
     list = ITEMS.filter(x => x.kind === 't' && urls.has(normUrl(x.url))); shown = list.length;
     $('main').removeAttribute('aria-busy'); $('more').textContent = '';
+    if (document.querySelector('.cause')?.dataset.id === c.id) return;   // a base terminou de chegar: a lista já está na tela
     $('main').innerHTML = `<div class="results-head"><h2>${title()}</h2><span class="count">${t('res.tn', { n: num(c.o.length) })}</span><button class="link clear" data-clear>${t('why.back')}</button></div>
-      <div class="cause"><p class="cause-p">${esc(tr(c.p))} ${t('why.how')}</p>
+      <div class="cause" data-id="${c.id}"><p class="cause-p">${esc(tr(c.p))} ${t('why.how')}</p>
       <ul class="finds">${c.o.map(([n, u, w]) => `<li><a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${icon(u, n, 40)}<span><b>${esc(n)}</b><span class="f-why">${esc(tr(w))}</span></span></a></li>`).join('')}</ul>
       <h3>${t('why.more')}</h3><div class="chips facets">${CAUSES.filter(x => x !== c).map(x => `<button class="chip" type="button" data-why="${x.id}">${esc(tr(x.name))}</button>`).join('')}</div></div>`;
   }
@@ -640,7 +646,7 @@
     if (!KITS.length) return '';
     return `<section class="kits" aria-labelledby="kitsH">
       <div class="tasks-head"><h2 id="kitsH">${t('kit.title')}</h2><p>${t('kit.lede')}</p></div>
-      ${kitsForMe().map(k => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${k.id === kitOpen ? ' open' : ''}>
+      ${kitsForMe().map((k, i) => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${(kitOpen === undefined ? !i : k.id === kitOpen) ? ' open' : ''}>
         <summary><span class="kit-name">${esc(tr(k.name))}</span><span class="kit-n">${t('kit.steps', { n: k.steps.length })}</span></summary>
         <ol class="kit-steps">${k.steps.map(([what, name, url], i) => `<li><span class="kit-no">${i + 1}</span><span class="kit-what">${esc(tr(what))}</span>
           <a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon(url, name, 28)}<span>${esc(name)}</span></a></li>`).join('')}</ol>
@@ -903,6 +909,18 @@
     phrase.sync();
     document.title = browsing() ? TITLE : `${S.q || title().replace(/&amp;/g, '&')} | ravena's toolbox`;
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
+    backFromList();
+  }
+  // saiu de uma lista (?why=) para o começo: volta à linha em que a pessoa clicou, não ao alto da página
+  let LASTWHY = '';
+  function backFromList() {
+    const id = LASTWHY; LASTWHY = S.why;
+    if (!id || !browsing()) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const b = document.querySelector(`.causes [data-why="${id}"]`); if (!b || !browsing()) return;
+      TB.scrollTo(0, { immediate: true, offset: 0 });   // interrompe a rolagem suave, que ainda guarda a altura da página curta
+      window.scrollTo({ top: b.getBoundingClientRect().top + scrollY - innerHeight * .4, behavior: 'instant' }); b.focus({ preventScroll: true });
+    }));
   }
   const update = (patch, opts = {}) => { patch = withProfile(patch); if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.only = ''; writeURL(opts.replace); render(opts); };
 
@@ -1024,7 +1042,7 @@
       const bar = document.querySelector('.facets'); if (bar) bar.scrollLeft = left;   // a lista é refeita: mantém a rolagem e o foco no mesmo botão
       return void document.querySelector(`[data-only="${d.only}"]`)?.focus({ preventScroll: true });
     }
-    if (d.why) return update({ why: d.why }, { top: true });
+    if (d.why) { update({ why: d.why }, { top: true }); const h = document.querySelector('.results-head h2'); h.tabIndex = -1; return h.focus({ preventScroll: true }); }
     if (d.clear !== undefined) return update({ q: '', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, lang: '', lic: '', st: '', only: '', sort: 'rec', type: 'all', open: null }, { top: true });
     if (d.open && !el.matches('[data-cat],[data-type],[data-sec]')) return openItem(d.open);
     const patch = { open: null };
@@ -1276,7 +1294,7 @@
       return [...new Set([first, ...list.filter(isMine), ...list.slice(0, 5)].filter(Boolean))].slice(0, 6).map(x => ({ id: x.id, name: x.name, mine: x === first || !!isMine(x) }));
     },
     profile: () => PRO,
-    setProfile: p => { savePro(p); renderIndex(); if (browsing() && document.querySelector('#main .chapter')) renderChapters(); phrase.again(); },
+    setProfile: p => { savePro(p); kitOpen = undefined; renderIndex(); if (browsing() && document.querySelector('#main .chapter')) renderChapters(); phrase.again(); },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
   };
   // descrições em PT (projetos e ferramentas): carregadas só no modo PT; cai no inglês se faltar ou falhar.
