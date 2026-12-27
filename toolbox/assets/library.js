@@ -75,7 +75,7 @@
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=428cbd97').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=d01712aa').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -296,7 +296,8 @@
     S.lang = p.get('lang') || ''; S.lic = p.get('lic') || ''; S.st = p.get('st') || p.get('status') || '';
     const open = p.get('open') || (p.get('tool') && 't:' + p.get('tool')) || (p.get('repo') && 'r:' + p.get('repo'));
     S.open = BY_ID.get(open)?.id || null;
-    if (p.get('repo') && S.type === 'all') S.type = 'repos';
+    if ((p.get('repo') || repoFilters()) && S.type === 'all') S.type = 'repos';   // linguagem, licença e situação só existem na aba Projetos
+    if (S.type !== 'repos') S.lang = S.lic = S.st = '';
   }
   function writeURL(replace) {
     const p = new URLSearchParams();
@@ -369,26 +370,36 @@
     }[S.sort];
     return list.sort(by);
   }
-  const hl = s => { const e = esc(s); return HL ? e.replace(HL, m => `<mark>${m}</mark>`) : e; };
+  // destaca as palavras da busca no texto sem acento e devolve o texto original: "edicao" marca "edição", e "amp" não quebra o "&"
+  const tidy = s => String(s).replace(/`/g, '');
+  const hl = raw => {
+    const s = tidy(raw); if (!HL) return esc(s);
+    let flat = '', out = '', end = 0, i = 0; const at = [];
+    for (const c of s) { for (const k of norm(c)) { flat += k; for (let j = 0; j < k.length; j++) at.push(i); } i += c.length; }
+    at.push(s.length);
+    for (const m of flat.matchAll(HL)) { const a = at[m.index], b = at[m.index + m[0].length]; if (b <= a || a < end) continue; out += esc(s.slice(end, a)) + `<mark>${esc(s.slice(a, b))}</mark>`; end = b; }
+    return out + esc(s.slice(end));
+  };
   const getData = () => Promise.all([
-    fetch('tools.json?v=baf70e5e').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('tools.json?v=8110c344').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]);
 
   // ── cartões ────────────────────────────────────────────────────────────────
   const saveBtn = x => `<button class="save" data-save="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="${saved.has(x.id) ? t('card.unsave') : t('card.save')} ${esc(x.name)}">${saved.has(x.id) ? '★' : '☆'}</button>`;
   const avatar = (name, size) => `<span class="ico avatar" style="width:${size}px;height:${size}px"><img src="https://github.com/${esc(name.split('/')[0])}.png?size=${size * 2}" alt="" loading="lazy" width="${size}" height="${size}"></span>`;
+  // em português compara também o texto original (x.en): a tradução da descrição pode não sair igual à do assunto
+  const showDesc = x => x.desc && [x.desc, x.en].every(d => !d || ![x.sub || '', x.sub ? I18N.topic(x.sub) : '', x.section, secName(x.section)].some(s => norm(d) === norm(s)));
   function card(x) {
     if (x.kind === 't') {
       // "substitui X" é o que responde "serve pro que eu uso?" → sobe pra logo abaixo do nome.
       // a descrição só aparece quando acrescenta algo (não repete a subseção/seção já mostrada no topo).
-      const showDesc = x.desc && norm(x.desc) !== norm(x.sub || '') && norm(x.desc) !== norm(secName(x.section));
       return `<article class="card t${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
         <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${esc(x.sub ? I18N.topic(x.sub) : secName(x.section))}</span>${saveBtn(x)}</div>
         ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
-        ${showDesc ? `<p class="c-desc">${hl(x.desc)}</p>` : ''}
+        ${showDesc(x) ? `<p class="c-desc">${hl(x.desc)}</p>` : ''}
         <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.tags.slice(0, 2).map(tg => `<span>${hl(tagName(tg))}</span>`).join('')}</div>
         <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
       </article>`;
@@ -477,7 +488,7 @@
     const ids = kitIds(d.kitsave || d.kitlink);
     if (d.kitlink) return copy(location.origin + location.pathname + '?list=' + encList(ids) + (I18N.lang !== 'en' ? '&l=' + I18N.lang : ''), t('toast.copied'));
     ids.forEach(id => saved.add(id)); persist(); toast(t('kit.saved', { n: ids.length })); document.dispatchEvent(new Event('toolbox:party'));
-    document.querySelectorAll('[data-save]').forEach(b => { if (ids.includes(b.dataset.save)) { b.setAttribute('aria-pressed', true); b.textContent = '★'; } });
+    document.querySelectorAll('[data-save]').forEach(b => { if (ids.includes(b.dataset.save)) { b.setAttribute('aria-pressed', true); b.setAttribute('aria-label', `${t('card.unsave')} ${BY_ID.get(b.dataset.save)?.name || ''}`); b.textContent = '★'; } });
   }
 
   // ── destaques (highlights.js): seis ferramentas por semana + projetos em alta nas últimas duas semanas ──
@@ -551,11 +562,11 @@
     if (!S.cat) return '';
     const pool = dedup(ITEMS.filter(x => x.cat === S.cat && (S.st === 'all' || !x.archived) && (S.type === 'all' || (S.type === 'tools') === (x.kind === 't'))));
     const secs = new Map(); pool.forEach(x => secs.set(x.section, (secs.get(x.section) || 0) + 1));
-    let html = `<div class="chips" role="group" aria-label="Section"><button class="chip" data-sec="" aria-pressed="${!S.sec}">${t('res.allSecs')}</button>` +
+    let html = `<div class="chips" role="group" aria-label="${t('d.sec')}"><button class="chip" data-sec="" aria-pressed="${!S.sec}">${t('res.allSecs')}</button>` +
       [...secs].map(([s, n]) => `<button class="chip" data-sec="${esc(s)}" aria-pressed="${S.sec === s}">${esc(secName(s))}<span class="n">${n}</span></button>`).join('') + '</div>';
     if (S.sec) {
       const subs = new Map(); pool.filter(x => x.section === S.sec && x.sub).forEach(x => subs.set(x.sub, (subs.get(x.sub) || 0) + 1));
-      if (subs.size) html += `<div class="chips sub" role="group" aria-label="Subsection"><button class="chip" data-sub="" aria-pressed="${!S.sub}">${t('res.allSubs')}</button>` +
+      if (subs.size) html += `<div class="chips sub" role="group" aria-label="${t('res.allSubs')}"><button class="chip" data-sub="" aria-pressed="${!S.sub}">${t('res.allSubs')}</button>` +
         [...subs].map(([s, n]) => `<button class="chip" data-sub="${esc(s)}" aria-pressed="${S.sub === s}">${esc(I18N.topic(s))}<span class="n">${n}</span></button>`).join('') + '</div>';
     }
     return html;
@@ -613,7 +624,8 @@
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
-      html += `<div class="empty"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
+      if (heroOn()) html = '';   // a Helena já disse que não achou: não repete o título nem o zero
+      html += `<div class="empty${heroOn() ? ' short' : ''}"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
         <p>${S.fav ? t('empty.savedP') : t('empty.noneP')}</p>
         <div class="empty-acts">${S.q && !S.fav && !S.list ? `<a class="btn" href="agent.html?q=${encodeURIComponent(S.q)}">${t('empty.tryAi')}</a>` : ''}<button class="${S.fav ? 'btn' : 'link'}" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button></div></div>`;
       $('main').innerHTML = html; shown = 0; $('more').textContent = ''; return;
@@ -654,6 +666,7 @@
     phrase.sync();
   }
   function updateEarly(patch, replace) {
+    if (patch.type && patch.type !== 'repos') patch = { ...patch, lang: '', lic: '', st: '' };
     const p = new URLSearchParams(location.search);
     for (const [k, v] of Object.entries(patch)) v && v !== 'all' && v !== 'rec' ? p.set(k, v === true ? '1' : v) : p.delete(k);
     history[replace ? 'replaceState' : 'pushState'](null, '', p.toString() ? `?${p}` : location.pathname);
@@ -718,7 +731,7 @@
     document.title = browsing() ? TITLE : `${S.q || title().replace(/&amp;/g, '&')} | ravena's toolbox`;
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
-  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); writeURL(opts.replace); render(opts); };
+  const update = (patch, opts = {}) => { if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; writeURL(opts.replace); render(opts); };
 
   // ── painel de detalhes ─────────────────────────────────────────────────────
   let SIMILAR = null;
@@ -730,9 +743,9 @@
     return (SIMILAR.get(name) || []).map(n => BY_ID.get('r:' + n)).filter(Boolean);
   }
   const relRow = x => `<li><button data-open="${esc(x.id)}">${x.kind === 'r' ? avatar(x.name, 28) : icon(x.url, x.name, 28)}
-    <span><span class="r-name">${esc(x.name)}</span><span class="r-desc">${esc(x.desc || '')}</span></span></button></li>`;
+    <span><span class="r-name">${esc(x.name)}</span><span class="r-desc">${esc(tidy(x.desc || ''))}</span></span></button></li>`;
   function drawerHtml(x) {
-    const share = location.origin + location.pathname + '?open=' + encodeURIComponent(x.id);
+    const share = location.origin + location.pathname + '?open=' + encodeURIComponent(x.id) + (I18N.lang !== 'en' ? '&l=' + I18N.lang : '');
     const actions = `<div class="d-actions"><a class="btn primary" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${x.kind === 'r' ? t('d.openGh') : t('d.openSite')}</a>
       <button class="btn" data-save="${esc(x.id)}">${saved.has(x.id) ? t('d.saved') : t('d.save')}</button>
       <button class="btn" data-copy="${esc(share)}">${t('d.copy')}</button></div>`;
@@ -740,7 +753,7 @@
       const near = order(ITEMS.filter(y => y.kind === 't' && y.section === x.section && y.sub === x.sub && y.id !== x.id)).slice(0, 6);
       return `<span class="d-kind">${t('card.tool')}</span>
         <div class="d-title">${icon(x.url, x.name, 44)}<h2>${esc(x.name)}</h2></div>
-        <p class="d-desc">${esc(x.desc)}</p>
+        <p class="d-desc">${esc(tidy(x.desc))}</p>
         <dl class="d-facts"><dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}">${esc(catName(x.cat))}</button></dd>
           <dt>${t('d.sec')}</dt><dd><button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button>${x.sub ? ` › <button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}" data-sub="${esc(x.sub)}">${esc(I18N.topic(x.sub))}</button>` : ''}</dd>
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(', ')}</dd>` : ''}
@@ -818,13 +831,20 @@
       saved.has(d.save) ? saved.delete(d.save) : saved.add(d.save); persist();
       document.querySelectorAll(`[data-save="${CSS.escape(d.save)}"]`).forEach(b => {
         const on = saved.has(d.save); b.setAttribute('aria-pressed', on);
+        if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', `${t(on ? 'card.unsave' : 'card.save')} ${BY_ID.get(d.save)?.name || ''}`);
         b.textContent = b.classList.contains('btn') ? (on ? t('d.saved') : t('d.save')) : (on ? '★' : '☆');
       });
       toast(saved.has(d.save) ? t('toast.saved') : t('toast.removed'));
-      if (S.fav) render(); return;
+      if (S.fav) {   // o cartão sai da lista: o foco passa para o vizinho, em vez de voltar ao começo da página
+        const inPanel = !!S.open, at = [...document.querySelectorAll('#main .save')].indexOf(el);
+        render();
+        const left = document.querySelectorAll('#main .save');
+        (inPanel ? $('dBody').querySelector('[data-save]') : left[Math.min(Math.max(at, 0), left.length - 1)] || document.querySelector('.empty .btn'))?.focus({ preventScroll: true });
+      }
+      return;
     }
     if (d.copy) return copy(d.copy, t('toast.copied'));
-    if (d.clear !== undefined) return update({ q: '', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, lang: '', lic: '', st: '', type: 'all', open: null }, { top: true });
+    if (d.clear !== undefined) return update({ q: '', cat: '', sec: '', sub: '', pick: false, fav: false, list: null, lang: '', lic: '', st: '', sort: 'rec', type: 'all', open: null }, { top: true });
     if (d.open && !el.matches('[data-cat],[data-type],[data-sec]')) return openItem(d.open);
     const patch = { open: null };
     if (d.cat !== undefined) Object.assign(patch, { cat: d.cat, sec: '', sub: '' });
@@ -834,19 +854,20 @@
     update(patch, { top: true });
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && e.target.matches('.replist .row')) return openItem(e.target.dataset.open);
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.replist .row')) { e.preventDefault(); return openItem(e.target.dataset.open); }
     const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName);
     if (e.key === 'Escape') { if (S.open) return closeItem(); if (typing) document.activeElement.blur(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey || S.open) return;
     if (e.key === '/') { e.preventDefault(); $('q').focus(); }
     else if (e.key === 'j' || e.key === 'k') {
       const cards = [...document.querySelectorAll('#main .card')]; if (!cards.length) return;
+      document.activeElement?.blur?.();   // senão o Enter seguinte também aciona o botão que estava em foco
       let i = cards.findIndex(c => c.classList.contains('kb'));
       i = Math.max(0, Math.min(cards.length - 1, i + (e.key === 'j' ? 1 : -1)));
       cards.forEach((c, j) => c.classList.toggle('kb', j === i));
       cards[i].scrollIntoView({ block: 'center', behavior: TB.reduced ? 'auto' : 'smooth' });
       if (i >= cards.length - 4) more();
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'Enter' && !e.target.closest?.('a,button,summary,[role="button"]')) {
       const c = document.querySelector('#main .card.kb'); if (c) openItem(c.dataset.open);
     }
   });
@@ -863,7 +884,7 @@
   // entrar em Salvos limpa a busca e os filtros (senão a lista sai filtrada por uma busca antiga); sair só desliga o filtro
   $('btnSaved').addEventListener('click', () => update(S.fav
     ? { fav: false, open: null }
-    : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', type: 'all', fav: true, list: null, open: null }, { top: true }));
+    : { q: '', cat: '', sec: '', sub: '', pick: false, lang: '', lic: '', st: '', type: 'all', sort: 'rec', fav: true, list: null, open: null }, { top: true }));
   // celular: a busca sai da tela ao rolar; a lupa do menu, que fica preso no topo, leva de volta a ela
   $('btnFind').addEventListener('click', () => { TB.scrollTo(0, { immediate: true, offset: 0 }); $('q').focus({ preventScroll: true }); });
   new IntersectionObserver(es => document.body.classList.toggle('past', !es[0].isIntersecting)).observe($('library'));
@@ -1075,8 +1096,16 @@
     },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
   };
-  // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
-  const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
+  // descrições em PT (projetos e ferramentas): carregadas só no modo PT; cai no inglês se faltar ou falhar.
+  // ferramenta sem descrição mostra o assunto, já traduzido. O texto em inglês fica em x.en e no x.hay (a busca acha pelos dois)
+  const applyPt = map => {
+    const isPt = I18N.lang === 'pt';
+    for (const x of ITEMS) {
+      if (x.en || (x.kind !== 'r' && !isPt)) continue;
+      const pt = Object.hasOwn(map, x.desc) ? map[x.desc] : !isPt || x.kind !== 't' ? '' : x.desc === x.sub ? I18N.topic(x.sub) : x.desc === x.section ? secName(x.section) : '';
+      if (pt && pt !== x.desc) { x.hay += ' ' + norm(pt); x.en = x.desc; x.desc = pt; }
+    }
+  };
   let shownOnce = false;
   const firstShow = () => {
     if (shownOnce) return; shownOnce = true; persist();
@@ -1101,19 +1130,24 @@
     else if (keepHome && S.open) { const b = $('dBody'), y = b.scrollTop, f = b.contains(document.activeElement); if (!f) { b.innerHTML = drawerHtml(BY_ID.get(S.open)); b.scrollTop = y; } if (S.open.startsWith('r:')) fillSimilar(BY_ID.get(S.open)); }
   };
   // descrições PT/EN percorrem ITEMS, então rodam depois de initData/indexItems
-  // o arquivo PT é grande (~380 KB): os cartões aparecem antes e as descrições entram quando ele chega
+  // os arquivos PT são grandes (projetos e ferramentas em arquivos separados): os cartões aparecem antes e as descrições entram quando ele chega
   const bootWithDesc = () => {
     boot();
-    const get = I18N.lang === 'pt' ? fetch('desc_pt.json?v=e8d18cb3') : fetch('desc_en.json?v=268dd540');   // EN: só as descrições que vieram em chinês/coreano/japonês
-    get.then(r => r.ok ? r.json() : {}).then(map => {
+    const get = f => f.then(r => r.ok ? r.json() : {}).catch(() => ({}));   // se um arquivo falhar, o outro ainda entra
+    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=e8d18cb3')), get(fetch('desc_pt_tools.json?v=8ab55f30'))]
+      : [get(fetch('desc_en.json?v=268dd540'))]).then(maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
+      const map = Object.assign({}, ...maps);
       applyPt(map);
       if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
-      document.querySelectorAll('#main [data-open^="r:"]').forEach(el => {
+      document.querySelectorAll('#main [data-open]').forEach(el => {
         const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
-        if (d && x?.desc) d.innerHTML = hl(x.desc);
+        if (!d || !x?.en) return;
+        if (x.kind === 't' && !showDesc(x)) d.remove(); else d.innerHTML = hl(x.desc);
       });
       const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
-      if (o?.kind === 'r' && dd && o.desc) dd.textContent = o.desc;
+      if (o?.en && dd) dd.textContent = tidy(o.desc);
+      // "mais como esta" no painel
+      if (o) document.querySelectorAll('#dBody [data-open]').forEach(el => { const d = el.querySelector('.r-desc'), x = BY_ID.get(el.dataset.open); if (d && x?.en) d.textContent = tidy(x.desc); });
     }).catch(() => {});
   };
   // a base inteira (~5 MB de JSON) é preparada em fatias, para não travar a rolagem e os toques
@@ -1135,7 +1169,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=8904ff95').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=67a6a331').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();

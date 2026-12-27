@@ -86,7 +86,7 @@ body.leaving{opacity:0}
 @keyframes hop{0%,75%{transform:none}25%,50%{transform:translateY(-2px)}}
 
 /* carimbo de "escolhido a dedo": tinta rosa, levemente torto, como num fichário */
-.stamp{display:inline-block;font:400 9px/1 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--me-ink);
+.stamp{display:inline-block;font:400 10px/1 var(--pixel);letter-spacing:.06em;text-transform:uppercase;color:var(--me-ink);
   border:1.5px solid currentColor;padding:5px 6px 4px;transform:rotate(-4deg);border-radius:2px;
   box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 25%,transparent);opacity:.92;white-space:nowrap}
 .kind{display:inline-flex;align-items:center;gap:6px}
@@ -137,7 +137,7 @@ select.field{padding-right:32px;appearance:none;
 .seg button{min-height:42px;padding:0 14px;font-size:14px;border-right:1px solid var(--line-2)}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
-.seg .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:4px}
+.seg .n{font-family:var(--mono);font-size:12px;opacity:.75;margin-left:4px}
 
 /* ── painel lateral (detalhes) ── */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(20,18,16,.28);opacity:0;pointer-events:none;transition:opacity .2s}

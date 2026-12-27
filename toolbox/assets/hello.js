@@ -222,5 +222,12 @@
   card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   launcher.addEventListener('click', () => open(true));
 
+  // celular: rolando para baixo o botão sai da frente do texto; volta ao rolar para cima ou parar no fim
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, end = innerHeight + y > document.documentElement.scrollHeight - 80;
+    if (Math.abs(y - lastY) < 12 && !end) return;
+    launcher.classList.toggle('away', y > lastY && y > 200 && !end); lastY = y;
+  }, { passive: true });
   showLauncher();   // não abre sozinha
 })();
