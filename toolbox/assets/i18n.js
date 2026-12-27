@@ -4,13 +4,16 @@
 (() => {
   const D = {
     en: {
+      // home (home.js guarda os textos da resposta)
+      'h.q': 'What do you need to do?', 'h.ph': 'edit a photo on my phone', 'h.go': 'Answer', 'h.explore': 'Explore', 'h.browse': 'I don’t know, I just want to look around', 'h.raven': 'Surprise me: the raven picks something', 'h.luck': 'Surprise me', 'h.nav': 'Site', 'h.more': 'More',
+      'h.skill': 'Skill for Claude Code', 'h.how': 'The answers were checked in December 2026, almost all on the tool’s official site; when a site blocked the reading, on other public sources. What I couldn’t confirm says so.', 'h.who': 'Ravena is my persona. I’m Helena Schwantes, Data Engineer.',
       'nav.library': 'Library', 'nav.agent': 'AI search', 'nav.lists': 'Lists', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Claude Code skill that searches this library and live GitHub for what fits your project', 'skill.lede': 'Ask Claude "is there a lib for X?" or "what can I use to build Y?" and it searches this library and live GitHub before answering, instead of suggesting tools from memory.', 'skill.what': 'A skill is a set of instructions that Claude Code — Anthropic\'s coding agent in the terminal — loads on its own when it fits the task.', 'skill.install': 'Install', 'skill.copy': 'Copy', 'skill.needs': 'Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.', 'skill.try': 'Try it', 'skill.tryP': 'Or just ask Claude Code for a tool. The skill kicks in on its own.', 'skill.files': 'Files', 'skill.fSkill': 'instructions Claude reads', 'skill.fScout': 'the search script',
       'nav.saved': ' Saved', 'nav.hint': 'press / to search', 'lang.other': 'PT', 'lang.label': 'Ver em português',
       'hero.eyebrow': "ravena's toolbox · restocked",
-      'hero.h1': "ravena's toolbox: free tools and open-source projects", 'ph.i': 'I need to', 'ph.v': 'What to do', 'ph.o': 'With what', 'ph.tail': 'with something open source', 'ph.spin': 'Spin another one', 'ph.go': 'I’d go with', 'ph.alts': 'Instead of {x}:', 'ph.more': 'See more options',
+      'hero.h1': 'The whole library',
       'kit.title': 'I want to…', 'kit.lede': 'Kits from my own picks: one tool per step, in the order you use them.', 'kit.steps': '{n} steps', 'kit.save': 'Save the whole kit', 'kit.link': 'Copy kit link', 'kit.saved': '{n} tools saved in this browser',
-      'hero.lede': 'A personal curation of free <span class="kind">tools</span> and <span class="kind r">open-source projects</span>, sorted by what they do, with recommendations I actually use.',
+      'hero.lede': '<span data-count="tools">15,000</span> tools and <span data-count="repos">6,000</span> open-source projects, sorted by what they do. I haven’t tested them all: the ones I picked are marked.',
       'hero.sticker': 'hand-picked first',
       'hello.guide': 'Need a hand?', 'hello.back': 'Back',
       'g.hi': 'Hi! Helena here. I keep {t} free tools and {r} open-source projects in this box. Where do we start?',
@@ -28,7 +31,7 @@
       'hello.4': 'Use Claude Code? My repo-scout skill searches here before recommending anything.',
       'fig.tools': 'tools', 'fig.repos': 'open-source projects', 'fig.picked': 'by hand', 'fig.cats': 'categories',
       'stamp': 'picked',
-      'search.label': 'Search tools and projects', 'search.ph': 'Search an app, task or paid tool — try “transcribe audio” or “pdf”',
+      'search.label': 'Search tools and projects', 'search.ph': 'Search an app, task or paid tool: “transcribe audio”, “pdf”…',
       'type.all': 'All', 'type.tools': 'Tools', 'type.repos': 'Projects', 'type.label': 'Show', 'sort.label': 'Sort', 'f.btn': 'Filters', 'search.ph.sm': 'App, task or paid tool', 'drawer.label': 'Details',
       'sort.rec': 'Recommended first', 'sort.name': 'Name, A to Z', 'sort.stars': 'Most popular (projects)', 'sort.recent': 'Recently updated (projects)',
       'f.anyLang': 'Any language', 'f.anyLic': 'Any license', 'f.commercial': 'OK for commercial use',
@@ -39,10 +42,7 @@
       'idx.title': 'Index', 'idx.all': 'Everything',
       'ch.tools': 'tools', 'ch.repos': 'projects', 'blk.tools': 'Tools', 'blk.repos': 'Most trending projects',
       'blk.allTools': 'All {n} tools →', 'blk.allRepos': 'All {n} projects →',
-      'hof.eyebrow': 'Hall of fame · since 2023', 'hof.title': 'The repos that refused<br>to leave the trending page.',
-      'hof.note': 'Ranked by how many days each one showed up on GitHub Trending. Next.js has been there {n} days, roughly one in every four.',
-      'hof.days': 'days',
-      'hi.title': 'Highlights', 'hi.lede': 'Six tools to try this week, and what is trending on GitHub.', 'hi.tools': 'Tools of the week', 'hi.repos': 'Trending in the last 2 weeks',
+      'hi.title': 'Worth a try this week', 'hi.lede': 'Six tools to try this week, and what is trending on GitHub.', 'hi.tools': 'Tools of the week', 'hi.repos': 'Trending on GitHub',
       'card.tool': 'Tool', 'card.repo': 'Repo', 'card.fmhy': 'Community pick', 'card.days': '{n} days on Trending',
       'card.noLic': 'no license', 'card.noDesc': 'No description', 'card.details': 'details →',
       'card.save': 'Save', 'card.unsave': 'Remove from saved', 'card.open': 'Details:', 'card.mine': 'I use this', 'd.mine': 'in my stack', 'card.alt': 'replaces {x}', 'd.alt': 'replaces', 'd.oss': 'open source', 'd.ossYes': 'yes, via {x}',
@@ -100,13 +100,15 @@
       'lists.ref': 'Reference only', 'lists.refDesc': 'No open data or API — useful to browse manually.',
     },
     pt: {
+      'h.q': 'O que você precisa fazer?', 'h.ph': 'editar uma foto no celular', 'h.go': 'Responder', 'h.explore': 'Explorar', 'h.browse': 'Não sei, só quero explorar', 'h.raven': 'Me surpreenda: o corvo escolhe uma ferramenta', 'h.luck': 'Me surpreenda', 'h.nav': 'Site', 'h.more': 'Mais',
+      'h.skill': 'Skill para o Claude Code', 'h.how': 'As respostas foram conferidas em dezembro de 2026, quase todas no site oficial da ferramenta; quando o site bloqueou a leitura, em outras fontes públicas. O que não consegui confirmar está dito.', 'h.who': 'Ravena é a minha persona. Eu sou a Helena Schwantes, Data Engineer.',
       'nav.library': 'Biblioteca', 'nav.agent': 'Busca IA', 'nav.lists': 'Listas', 'nav.skill': 'skill', 'nav.skillLong': 'Claude ',
       'nav.skillTitle': 'Skill do Claude Code que busca nesta biblioteca e no GitHub o que serve para o seu projeto', 'skill.lede': 'Pergunte ao Claude "tem uma lib pra X?" ou "o que eu uso pra construir Y?" e ele busca nesta biblioteca e no GitHub antes de responder, em vez de sugerir ferramenta de memória.', 'skill.what': 'Uma skill é um conjunto de instruções que o Claude Code — o agente de código no terminal da Anthropic — carrega sozinho quando serve à tarefa.', 'skill.install': 'Instalar', 'skill.copy': 'Copiar', 'skill.needs': 'Precisa de Python 3. A busca ao vivo no GitHub também precisa do <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logado.', 'skill.try': 'Testar', 'skill.tryP': 'Ou só peça uma ferramenta ao Claude Code. A skill entra sozinha.', 'skill.files': 'Arquivos', 'skill.fSkill': 'instruções que o Claude lê', 'skill.fScout': 'o script de busca',
       'nav.saved': ' Salvos', 'nav.hint': 'aperte / para buscar', 'lang.other': 'EN', 'lang.label': 'View in English',
       'hero.eyebrow': 'a caixa de ferramentas da ravena · reabastecida em',
-      'hero.h1': 'ravena\'s toolbox: ferramentas gratuitas e projetos open source', 'ph.i': 'Eu preciso', 'ph.v': 'O que fazer', 'ph.o': 'Com o quê', 'ph.tail': 'por algo open source', 'ph.spin': 'Girar outra', 'ph.go': 'Eu iria de', 'ph.alts': 'No lugar do {x}:', 'ph.more': 'Ver mais opções',
+      'hero.h1': 'A biblioteca inteira',
       'kit.title': 'Quero…', 'kit.lede': 'Kits com as minhas escolhas: uma ferramenta por passo, na ordem de uso.', 'kit.steps': '{n} passos', 'kit.save': 'Salvar o kit inteiro', 'kit.link': 'Copiar link do kit', 'kit.saved': '{n} ferramentas salvas neste navegador',
-      'hero.lede': 'Uma curadoria pessoal de <span class="kind">ferramentas</span> gratuitas e <span class="kind r">projetos open source</span>, organizados pelo que fazem, com recomendações que eu realmente uso.',
+      'hero.lede': '<span data-count="tools">15.000</span> ferramentas e <span data-count="repos">6.000</span> projetos open source, separados pelo que fazem. Não testei todos: os que escolhi estão marcados.',
       'hero.sticker': 'escolhas primeiro',
       'hello.guide': 'Quer uma mãozinha?', 'hello.back': 'Voltar',
       'g.hi': 'Oi! Helena aqui. Guardo {t} ferramentas grátis e {r} projetos open source nesta caixa. Por onde começamos?',
@@ -124,7 +126,7 @@
       'hello.4': 'Usa o Claude Code? A minha skill repo-scout busca aqui antes de te recomendar qualquer coisa.',
       'fig.tools': 'ferramentas', 'fig.repos': 'projetos open source', 'fig.picked': 'a dedo', 'fig.cats': 'categorias',
       'stamp': 'escolha',
-      'search.label': 'Buscar ferramentas e projetos', 'search.ph': 'Busque um app, tarefa ou programa pago — tente “transcrever áudio” ou “pdf”',
+      'search.label': 'Buscar ferramentas e projetos', 'search.ph': 'Busque um app, tarefa ou programa pago: “transcrever áudio”, “pdf”…',
       'type.all': 'Tudo', 'type.tools': 'Ferramentas', 'type.repos': 'Projetos', 'type.label': 'Mostrar', 'sort.label': 'Ordenar', 'f.btn': 'Filtros', 'search.ph.sm': 'App, tarefa ou programa', 'drawer.label': 'Detalhes',
       'sort.rec': 'Recomendados primeiro', 'sort.name': 'Nome, de A a Z', 'sort.stars': 'Mais populares (projetos)', 'sort.recent': 'Atualizados recentemente (projetos)',
       'f.anyLang': 'Qualquer linguagem', 'f.anyLic': 'Qualquer licença', 'f.commercial': 'Pode usar comercialmente',
@@ -135,10 +137,7 @@
       'idx.title': 'Índice', 'idx.all': 'Tudo',
       'ch.tools': 'ferramentas', 'ch.repos': 'projetos', 'blk.tools': 'Ferramentas', 'blk.repos': 'Projetos mais em alta',
       'blk.allTools': 'Todas as {n} ferramentas →', 'blk.allRepos': 'Todos os {n} projetos →',
-      'hof.eyebrow': 'Hall da fama · desde 2023', 'hof.title': 'Os repos que se recusaram<br>a sair do trending.',
-      'hof.note': 'Ordenados pelos dias em que cada um apareceu no GitHub Trending. O Next.js esteve lá {n} dias, mais ou menos um em cada quatro.',
-      'hof.days': 'dias',
-      'hi.title': 'Destaques', 'hi.lede': 'Seis ferramentas para conhecer nesta semana e o que está em alta no GitHub.', 'hi.tools': 'Ferramentas da semana', 'hi.repos': 'Em alta nas últimas 2 semanas',
+      'hi.title': 'Para testar nesta semana', 'hi.lede': 'Seis ferramentas para conhecer nesta semana e o que está em alta no GitHub.', 'hi.tools': 'Ferramentas da semana', 'hi.repos': 'Em alta no GitHub',
       'card.tool': 'Ferramenta', 'card.repo': 'Repo', 'card.fmhy': 'Escolha da comunidade', 'card.days': '{n} dias no Trending',
       'card.noLic': 'sem licença', 'card.noDesc': 'Sem descrição', 'card.details': 'detalhes →',
       'card.save': 'Salvar', 'card.unsave': 'Remover dos salvos', 'card.open': 'Detalhes:', 'card.mine': 'eu uso', 'd.mine': 'no meu stack', 'card.alt': 'substitui {x}', 'd.alt': 'substitui', 'd.oss': 'código aberto', 'd.ossYes': 'sim, via {x}',
@@ -234,7 +233,7 @@
     'Bluesky Tools': 'Ferramentas para Bluesky', 'Facebook Tools': 'Ferramentas para Facebook', 'Linux Distros': 'Distros Linux', 'Dev News': 'Notícias dev',
     'Bilibili Tools': 'Ferramentas para Bilibili', 'Instagram Tools': 'Ferramentas para Instagram', 'AI Agents': 'Agentes de IA',
     'Web & APIs': 'Web e APIs', 'Other': 'Outros', 'Security': 'Segurança', 'Learning': 'Aprendizado', 'Image & Video': 'Imagem e vídeo', 'Self-hosted': 'Auto-hospedados',
-    'DevTools': 'Ferramentas dev', 'Games & Creative': 'Jogos e criação', 'Agentic AI': 'IA agêntica', 'LLMs & Models': 'LLMs e modelos', 'Automation & Bots': 'Automação e bots',
+    'DevTools': 'Ferramentas dev', 'Machine Learning': 'Aprendizado de máquina', 'Internet & Downloads': 'Internet e downloads', 'Documents & Notes': 'Documentos e notas', 'Business & Finance': 'Negócios e finanças', 'Games & Creative': 'Jogos e criação', 'Agentic AI': 'IA agêntica', 'LLMs & Models': 'LLMs e modelos', 'Automation & Bots': 'Automação e bots',
     'Claude Skills': 'Skills do Claude', 'Data & Analytics': 'Dados e análise', 'Audio & Voice': 'Áudio e voz',
   };
 
@@ -283,10 +282,9 @@
   }
   document.addEventListener('click', e => { if (e.target.closest('[data-setlang]')) set(lang === 'en' ? 'pt' : 'en'); });
   apply();
-  // título da aba no idioma escolhido
-  if (lang === 'pt') document.title = document.title
-    .replace('useful tools and open-source repos', 'ferramentas úteis e projetos open source')
-    .replace(/^Agent ·/, 'Busca IA ·');
+  // título da aba no idioma escolhido: <title data-pt="…">
+  const ti = document.querySelector('title');
+  if (lang === 'pt' && ti?.dataset.pt) document.title = ti.dataset.pt;
 
   window.I18N = { lang, t, cat, sec, tag, num, apply, set };
 })();

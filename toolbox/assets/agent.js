@@ -478,8 +478,8 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
         ui.results.innerHTML = repos.map((r, i) => `
             <div class="result-card">
                 <div class="result-titlebar">
-                    <span class="result-num">${String(i+1).padStart(2,'0')}</span>
-                    <a href="./?open=${encodeURIComponent('r:' + r.name)}" class="result-name">${esc(r.name)}</a>
+                    <span class="result-num">${i+1}</span>
+                    <a href="library.html?open=${encodeURIComponent('r:' + r.name)}" class="result-name">${esc(r.name)}</a>
                     <a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener" class="result-gh">GitHub ↗</a>
                 </div>
                 <div class="result-body">

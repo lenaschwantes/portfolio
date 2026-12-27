@@ -1,24 +1,23 @@
-/* toolbox — fichário editorial com a alma do site original
-   cor: papel claro + tinta · rosa = ferramentas e marca · verde-azulado = repos (as cores do chaoticravena)
-   fontes: Young Serif (títulos, robusta, cara de rótulo de fichário) · Atkinson Hyperlegible Next (texto, feita para leitura fácil)
-           IBM Plex Mono (metadados, herdada do site original) · Press Start 2P (só os números de capítulo)
-   assinatura: números em pixel, carimbo "picked" nas escolhas a dedo, linhas finas de fichário */
+/* toolbox — oficina: um gaveteiro rosa esmaltado, etiquetas de rotuladora e um balcão com impressora
+   cor: rosa é a única cor de marca; o resto é branco frio e tinta. Verde-azulado só separa projetos de ferramentas
+   fontes: Archivo (tudo) · IBM Plex Mono (só código e o recibo) · Silkscreen e Press Start 2P (só a marca e a Helena)
+   assinatura: a fita de rotuladora (.tape) e o contorno de pixel em volta do que é da Helena (.px-box) */
 
 :root{
-  /* suíço técnico: branco frio, tinta, grade fina; limão ácido como campo de cor; rosa como assinatura */
-  --bg:#f3f3f1;--bg-2:#e7e7e4;--card:#ffffff;
+  --bg:#f2f3f5;--bg-2:#e4e6ea;--card:#ffffff;
   --fg:#0e0e0e;--fg-2:#3a3a3a;--muted:#6a6a6a;
-  --line:#d4d4d0;--line-2:#b9b9b4;
-  --field:#d4ff3a;--field-ink:#0e0e0e;
+  --line:#d5d8dd;--line-2:#b6bac1;
+  --field:#ffc9e2;--field-ink:#0e0e0e;
   /* rosa = só o que é pessoal (marca, escolhas, salvos, minha voz); interface genérica usa a tinta */
   --me:#e5157f;
   --me-ink:#c20f68;   /* rosa para texto pequeno: 4,9:1 sobre o fundo (o --me fica nos títulos grandes) */
-  --accent:var(--fg);--accent-ink:var(--bg);--mark:#d4ff3a;
+  --accent:var(--fg);--accent-ink:var(--bg);--mark:#ffc9e2;
   --tool:#e5157f;--repo:#00806e;
   --ok:#2f7d4f;--warn:#a86a00;--off:#8a857b;
   --serif:'Archivo',system-ui,sans-serif;   /* display: Archivo larga e pesada (font-stretch nos títulos) */
   --sans:'Archivo',system-ui,sans-serif;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --mono:var(--sans);   /* legendas na fonte do texto; fonte de código só em código e no recibo */
+  --code:'IBM Plex Mono',ui-monospace,monospace;
   --pixel:'Press Start 2P',var(--mono);
   --pixel-wide:'Silkscreen',var(--mono);   /* nome da marca e o TOOLBOX gigante */
   --r:2px;
@@ -32,7 +31,7 @@
     --line:#2a2a2a;--line-2:#3c3c3c;
     --me:#ff6eb4;
     --me-ink:#ff6eb4;
-    --accent:var(--fg);--accent-ink:var(--bg);--mark:#4d5c10;
+    --accent:var(--fg);--accent-ink:var(--bg);--mark:#7a2350;
     --tool:#ff6eb4;--repo:#2ec4b6;
     --ok:#5fbf86;--warn:#e0a640;--off:#7c776e;
   }

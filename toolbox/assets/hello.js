@@ -1,6 +1,6 @@
 // toolbox — a Helena de pixel guia a navegação: pergunta o que a pessoa procura, leva até lá e ajuda a escolher.
 // Sem IA e sem enviar nada: só usa o que a biblioteca já sabe (TB.lib, em library.js).
-// Na abertura ela responde à frase (library.js); rolando a página, vira um botão no canto. Só se apresenta na primeira conversa.
+// Fica na biblioteca como um botão no canto; na home ela é parte da página (home.js). Só se apresenta na primeira conversa.
 // Sem scrim e sem roubar o foco quando abre sozinho; o leitor de tela recebe cada fala inteira, não letra a letra.
 (() => {
   if (!window.I18N || !window.TB) return;
@@ -149,24 +149,10 @@
   }
 
   // ── balão: aparece por 7 s depois que ela leva a algum lugar, ou uma vez por busca que não achou nada ──
-  // na abertura a Helena grande já está na tela: o botão do canto só aparece depois que ela sai
-  const hero = document.getElementById('phMe'); let heroOn = !!hero;
-  const showLauncher = () => { launcher.hidden = heroOn || !card.hidden; };
-  if (hero) {
-    new IntersectionObserver(es => { heroOn = es.at(-1).isIntersecting; showLauncher(); }).observe(hero);
-    hero.addEventListener('click', () => open(true));
-    const big = hero.querySelector('.px-me'); let hush = null;
-    if (!reduced) setInterval(() => {   // pisca de vez em quando, só enquanto está na tela
-      if (!heroOn || document.hidden || big.dataset.f !== 'idle') return;
-      big.dataset.f = 'blink'; setTimeout(() => { if (big.dataset.f === 'blink') big.dataset.f = 'idle'; }, 130);
-    }, 4200);
-    // pensa enquanto a frase gira; volta a apontar quando a resposta chega
-    document.addEventListener('toolbox:think', () => { clearTimeout(hush); big.dataset.pose = 'think'; big.dataset.f = 'idle'; });
-    document.addEventListener('toolbox:say', () => { delete big.dataset.pose; if (reduced) return; big.dataset.f = 'talk'; clearTimeout(hush); hush = setTimeout(() => { big.dataset.f = 'idle'; }, 900); });
-  }
+  const showLauncher = () => { launcher.hidden = !card.hidden; };
   // comemora quando alguém salva um kit inteiro (onde ela estiver: abertura, janela ou botão do canto)
   let partyT = null;
-  const everyone = () => [face, launcher.querySelector('.px-me'), hero?.querySelector('.px-me')].filter(Boolean);
+  const everyone = () => [face, launcher.querySelector('.px-me')];
   document.addEventListener('toolbox:party', () => {
     clearTimeout(partyT); launcher.classList.add('party');
     everyone().forEach(el => { el.dataset.pose = 'party'; if (!reduced) el.dataset.f = 'talk'; });
@@ -202,7 +188,7 @@
     stopTyping(); clearTimeout(blinkT);
     card.hidden = true; showLauncher();
     markSeen();
-    if (hadFocus) (launcher.hidden ? hero : launcher).focus({ preventScroll: true });
+    if (hadFocus) launcher.focus({ preventScroll: true });
   }
   // terminar o tour ("Começar a explorar") leva pra biblioteca e põe o cursor na busca — antes não fazia nada
   function finish() {
@@ -221,5 +207,5 @@
   card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   launcher.addEventListener('click', () => open(true));
 
-  showLauncher();   // não abre sozinha: na abertura ela já fala, pela frase
+  showLauncher();   // não abre sozinha
 })();

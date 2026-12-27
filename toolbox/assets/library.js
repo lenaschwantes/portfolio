@@ -10,10 +10,10 @@
     'Image & Design', 'Video', 'Audio', 'Social Media', 'System', 'Linux & macOS', 'Mobile', 'Learning', 'Business', 'Useful Sites'];
   // categoria do repo (pipeline) → categoria comum
   const REPO_CAT = {
-    'Claude Skills': 'AI', 'Agentic AI': 'AI', 'LLMs & Models': 'AI', 'Image & Video': 'Image & Design',
-    'Games & Creative': 'Image & Design', 'Audio & Voice': 'Audio', 'Security': 'Privacy & Security',
-    'Learning': 'Learning', 'Self-hosted': 'System', 'Data & Analytics': 'Developer', 'Web & APIs': 'Developer',
-    'DevTools': 'Developer', 'Automation & Bots': 'Developer', 'Other': 'Developer',
+    'Claude Skills': 'AI', 'Agentic AI': 'AI', 'LLMs & Models': 'AI', 'Machine Learning': 'AI', 'Image & Video': 'Image & Design',
+    'Games & Creative': 'Image & Design', 'Audio & Voice': 'Audio', 'Security': 'Privacy & Security', 'Internet & Downloads': 'Internet & Search',
+    'Learning': 'Learning', 'Self-hosted': 'System', 'Documents & Notes': 'Text & Writing', 'Business & Finance': 'Business',
+    'Data & Analytics': 'Developer', 'Web & APIs': 'Developer', 'DevTools': 'Developer', 'Automation & Bots': 'Developer', 'Other': 'Developer',
   };
   // repos de engine/framework de jogo vão para "Game dev" (o pipeline mistura com arte e gráficos em "Games & Creative")
   const GAMEDEV = /game ?engine|\bgodot\b|\bunity\b|\bunreal engine\b|\bbevy\b|\bphaser\b|\bpygame\b|\braylib\b|\blove2d\b|\bdefold\b|\blibgdx\b|\bmonogame\b|rpg ?maker|game framework|game development|\b(2d|3d|html5|browser|multiplayer|indie|pixel)\b.{0,25}\bgames?\b.{0,15}\b(engine|framework|library|toolkit|maker|editor|template|sdk)\b|\bgames?\b.{0,12}\b(engine|framework|sdk|toolkit|maker)\b/i;
@@ -49,7 +49,7 @@
     kind: 't', id: 't:' + t.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') + '#' + t.section,
     name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [],
     cat: t.cat, section: t.section, sub: t.sub || '', pick: !!t.pick, starred: !!t.starred, mine: !!t.mine, ord: i,
-    alt: t.alt || [], oss: !!t.oss, via: t.via, stars: t.stars, kw: t.kw || [],
+    alt: t.alt || [], was: t.was, oss: !!t.oss, via: t.via, stars: t.stars, kw: t.kw || [],
     // open source do OpenAlternative: dá pra usar sem conta (ou hospedar), leva o mesmo empurrão de "No Sign-Up"
     score: (t.mine ? 60 : 0) + (t.pick ? 30 : 0) + (t.starred ? 20 : 0) + (t.oss ? 5 : accountPenalty(t.tags || [])),
   }));
@@ -66,11 +66,15 @@
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   function indexItems(from = 0, to = ITEMS.length) {
     ITEMS.slice(from, to).forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nn = norm(x.name); x.ahay = norm((x.alt || []).join(' ')); x.shay = norm(x.section + ' ' + x.sub); x.khay = norm((x.kw || []).join(' ')); });
-    if (to >= ITEMS.length) BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+    if (to >= ITEMS.length) {
+      BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+      // ferramenta repetida que foi juntada a outra: link antigo e salvo antigo continuam valendo
+      for (const x of ITEMS) for (const id of x.was || []) { if (!BY_ID.has(id)) BY_ID.set(id, x); if (saved.delete(id)) saved.add(x.id); }
+    }
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=91ca39f9').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=428cbd97').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -266,7 +270,7 @@
   const S = { q: '', type: 'all', cat: '', sec: '', sub: '', sort: 'rec', pick: false, fav: false, lang: '', lic: '', st: '', open: null, list: null };
   // lista compartilhada: os ids vão no próprio link (?list=), em base64url, sem servidor nem conta
   const encList = ids => btoa(String.fromCharCode(...new TextEncoder().encode(ids.join('\n')))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const decList = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))).split('\n').filter(id => BY_ID.has(id)); } catch { return null; } };
+  const decList = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))).split('\n').map(id => BY_ID.get(id)?.id).filter(Boolean); } catch { return null; } };
   let LIST = new Set();
   function readURL() {
     const p = new URLSearchParams(location.search);
@@ -278,7 +282,7 @@
     S.list = p.get('list') ? decList(p.get('list')) : null; LIST = new Set(S.list || []);
     S.lang = p.get('lang') || ''; S.lic = p.get('lic') || ''; S.st = p.get('st') || p.get('status') || '';
     const open = p.get('open') || (p.get('tool') && 't:' + p.get('tool')) || (p.get('repo') && 'r:' + p.get('repo'));
-    S.open = BY_ID.has(open) ? open : null;
+    S.open = BY_ID.get(open)?.id || null;
     if (p.get('repo') && S.type === 'all') S.type = 'repos';
   }
   function writeURL(replace) {
@@ -294,6 +298,7 @@
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
+  const ENGINE = typeof $ === 'function' && !$('main');   // página sem a biblioteca: só a busca
   let words = [], HL = null, ALT_INTENT = false, QID = 0, LOOSE = false;
   // casa com a busca? guardado por consulta: a página pergunta isso três vezes por item (lista, índice e abas)
   function textMatch(x) {
@@ -353,6 +358,16 @@
     return list.sort(by);
   }
   const hl = s => { const e = esc(s); return HL ? e.replace(HL, m => `<mark>${m}</mark>`) : e; };
+  const getData = () => Promise.all([
+    fetch('tools.json?v=baf70e5e').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+  ]);
+  // ── modo motor: a home (home.js) carrega este arquivo só para buscar, quando não tem resposta escrita para a tarefa ──
+  if (ENGINE) {
+    const data = getData().then(([T, R]) => { initData(T, R); indexItems(); });
+    TB.find = q => data.then(() => { S.q = q; setQuery(); return { items: dedup(order(ITEMS.filter(x => matches(x)))), loose: LOOSE }; });
+    return;
+  }
 
   // ── cartões ────────────────────────────────────────────────────────────────
   const saveBtn = x => `<button class="save" data-save="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="${saved.has(x.id) ? t('card.unsave') : t('card.save')} ${esc(x.name)}">${saved.has(x.id) ? '★' : '☆'}</button>`;
@@ -363,7 +378,7 @@
       // a descrição só aparece quando acrescenta algo (não repete a subseção/seção já mostrada no topo).
       const showDesc = x.desc && norm(x.desc) !== norm(x.sub || '') && norm(x.desc) !== norm(secName(x.section));
       return `<article class="card t${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
-        <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${t('card.tool')} · ${esc(x.sub || secName(x.section))}</span>${saveBtn(x)}</div>
+        <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${esc(x.sub || secName(x.section))}</span>${saveBtn(x)}</div>
         ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
@@ -374,7 +389,7 @@
     }
     const [h, hlabel] = health(x), [owner, repo] = x.name.split('/');
     return `<article class="card r${x.archived ? ' dim' : ''}${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
-      <div class="c-top">${avatar(x.name, 28)}<span class="c-kind kind r">${t('card.repo')} · ${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)} · ${esc(secName(x.section))}</span>${saveBtn(x)}</div>
+      <div class="c-top">${avatar(x.name, 28)}<span class="c-kind kind r">${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)} · ${esc(secName(x.section))}</span>${saveBtn(x)}</div>
       <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener"><span style="color:var(--muted);font-weight:400">${hl(owner)}/</span>${hl(repo)}</a></h3>
       <p class="c-desc">${hl(x.desc || t('card.noDesc'))}</p>
       <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}<span>${tip('★ ' + fmtK(x.stars), 'tip.stars')}</span><span>${tip(t('card.days', { n: x.days }), 'tip.trending')}</span><span>${esc(x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license || t('card.noLic'))}</span><span><i class="dot ${h}"></i>${hlabel}</span></div>
@@ -384,7 +399,7 @@
   function repoRow(x, i) {
     const [owner, repo] = x.name.split('/');
     return `<li><div class="row" role="button" tabindex="0" data-open="${esc(x.id)}">
-      <span class="rk">${String(i + 1).padStart(2, '0')}</span>${avatar(x.name, 28)}
+      ${avatar(x.name, 28)}
       <span><span class="r-name"><small>${esc(owner)}/</small>${esc(repo)}</span>
       <span class="r-desc">${esc(x.desc || t('card.noDesc'))}</span>
       <span class="r-meta">★ ${fmtK(x.stars)} · ${t('card.days', { n: x.days })} · ${esc(x.lang === 'Javascript' ? 'JS' : x.lang)}</span></span></div></li>`;
@@ -412,9 +427,8 @@
     if (HOME) CATS.forEach(c => { const n = HOME.counts.cats[c]; if (n) total += counts[c] = n.t + n.live; });
     else ITEMS.forEach(x => { if (matchNoCat(x)) { counts[x.cat] = (counts[x.cat] || 0) + 1; total++; } });
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
-      <li><button data-cat="" aria-current="${!S.cat}"><span class="no">00</span><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
-      CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}">
-        <span class="no">${String(i + 1).padStart(2, '0')}</span><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
+      <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
+      CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
   }
 
   // ── respostas por tarefa (answers.js): "preciso de X → uso Y" ───────────────
@@ -473,29 +487,14 @@
       .sort((a, b) => (b.stars || 0) - (a.stars || 0)).slice(0, 5);
     if (!tools.length && !hot.length) return '';
     return `<section class="highlights" aria-labelledby="hlH">
-      <div class="tasks-head"><h2 id="hlH">${t('hi.title')}</h2><p>${t('hi.lede')}</p></div>
       <div class="${tools.length && hot.length ? 'ch-split' : ''}">
-        ${tools.length ? `<div><div class="block-h"><span class="kind">${t('hi.tools')}</span></div>
-          <div class="grid">${tools.map(o => card({ ...o.x, desc: tr(o.h.why) })).join('')}</div></div>` : ''}
-        ${hot.length ? `<div><div class="block-h"><span class="kind r">${t('hi.repos')}</span></div>
+        ${tools.length ? `<div><h2 class="h-sec" id="hlH">${t('hi.title')}</h2>
+          <ul class="finds">${tools.map(({ x, h }) => `<li><button data-open="${esc(x.id)}">${icon(x.url, x.name, 40)}<span><b>${esc(x.name)}</b><span class="f-why">${esc(tr(h.why))}</span></span></button></li>`).join('')}</ul></div>` : ''}
+        ${hot.length ? `<div><h2 class="h-sec sm">${t('hi.repos')}</h2>
           <ol class="replist">${hot.map(repoRow).join('')}</ol></div>` : ''}
       </div></section>`;
   }
 
-  // ── modo navegar: um capítulo por categoria ────────────────────────────────
-  // intervalo entre capítulos: os repos que ficaram mais tempo em alta, em lista tipográfica grande
-  function hallOfFame() {
-    const top = ITEMS.filter(x => x.kind === 'r').sort((a, b) => b.days - a.days).slice(0, 10);
-    return `<section class="interlude" aria-labelledby="hof">
-      <div class="il-head"><p class="mono">${t('hof.eyebrow')}</p>
-        <h2 id="hof">${t('hof.title')}</h2>
-        <p class="il-note">${t('hof.note', { n: top[0].days })}</p></div>
-      <ol class="il-list">${top.map((x, i) => `<li><button data-open="${esc(x.id)}">
-        <span class="il-rk">${String(i + 1).padStart(2, '0')}</span>
-        <span class="il-name">${esc(x.name.split('/')[1])}<small>${esc(x.name.split('/')[0])}</small></span>
-        <span class="il-days">${x.days}<small>${t('hof.days')}</small></span></button></li>`).join('')}</ol>
-    </section>`;
-  }
   // home leve (home.json): poucos itens mais os totais; os cartões saem dela enquanto a base inteira carrega
   let HOME = null;
   const setHome = h => { HOME = h; };
@@ -509,25 +508,7 @@
     return { cats, tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length };
   }
   function homeHtml() {
-    const N = HOME ? HOME.counts : homeCounts();
-    return kitsHome() + highlightsHome() + CATS.map((c, i) => {
-      const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
-      const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
-      if (!tools.length && !repos.length) return '';
-      const topT = order(tools.slice()).slice(0, 7);
-      const topR = repos.slice().sort((a, b) => b.days - a.days || (b.stars || 0) - (a.stars || 0)).slice(0, 6);
-      const { t: nTools, r: nRepoAll, secs } = N.cats[c];
-      return `<section class="chapter" id="ch-${i + 1}">
-        <div class="ch-head"><span class="ch-no">${String(i + 1).padStart(2, '0')}</span><h2>${esc(catName(c))}</h2>
-          <span class="count">${num(nTools)} ${t('ch.tools')}${nRepoAll ? ` · ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
-          ${secs.length ? `<div class="ch-secs">${secs.map(s => `<button data-cat="${esc(c)}" data-sec="${esc(s)}">${esc(secName(s))}</button>`).join('')}</div>` : ''}</div>
-        <div class="${topR.length && topT.length ? 'ch-split' + (i % 2 ? ' flip' : '') : ''}">
-          ${topT.length ? `<div><div class="block-h"><span class="kind">${t('blk.tools')}</span><button data-cat="${esc(c)}" data-type="tools">${t('blk.allTools', { n: num(nTools) })}</button></div>
-            <div class="grid">${topT.map(card).join('')}</div></div>` : ''}
-          ${topR.length ? `<div><div class="block-h"><span class="kind r">${t('blk.repos')}</span><button data-cat="${esc(c)}" data-type="repos">${t('blk.allRepos', { n: num(nRepoAll) })}</button></div>
-            <ol class="replist">${topR.map(repoRow).join('')}</ol></div>` : ''}
-        </div></section>` + (i === 1 ? hallOfFame() : '');
-    }).join('');
+    return kitsHome() + highlightsHome();
   }
   const renderChapters = () => { $('main').innerHTML = homeHtml(); };
 
@@ -656,6 +637,7 @@
     const on = [S.sort !== 'rec', S.pick, ...(S.type === 'repos' ? [S.lang, S.lic, S.st] : [])].filter(Boolean).length;
     $('filtersN').hidden = !on; $('filtersN').textContent = on;
     $('btnSaved').setAttribute('aria-pressed', S.fav);
+    document.body.classList.toggle('home', browsing());
     $('pickLabel').textContent = t(S.type === 'repos' ? 'pick.repos' : S.type === 'tools' ? 'pick.tools' : 'pick.all');
   }
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
@@ -668,12 +650,11 @@
   }
   // a barra é sticky: grudada no topo, a posição dela é a atual, não a do lugar dela. Usa o fim do hero, que vem logo antes
   const toLibrary = immediate => TB.scrollTo(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - TB.barHeight(), { immediate, offset: 0 });
-  function render(opts = {}) {
-    if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
+  function setQuery() {
     QID++;
     words = S.q.trim() ? parseQuery(S.q) : [];
     // a tarefa tem resposta, mas as palavras digitadas acham quase nada na base: usa os termos em inglês da resposta
-    const ans = answerFor();
+    const ans = ENGINE ? null : answerFor();
     if (ans && ITEMS.filter(x => x.kind === 't' && textMatch(x)).length < 3) { words = parseQuery(ans.more || ans.q[0]); QID++; }
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
     ALT_INTENT = !!S.q && words.length > 0 && ALT_Q.test(norm(S.q));
@@ -687,6 +668,10 @@
     }
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
+  }
+  function render(opts = {}) {
+    if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
+    setQuery();
     syncControls();
     if (!opts.keepHome) { renderIndex(); updateTypeCounts(); }   // mantida: refazer o índice zeraria a rolagem dele
     if (!browsing()) renderExplore();
@@ -876,54 +861,6 @@
     },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
   };
-  // ── abertura: "Eu preciso [tirar] [a voz de uma música]" ──
-  // Cada parte verde é um <select> transparente sobre o texto: funciona com teclado, leitor de tela e no seletor do celular.
-  // As respostas aparecem antes da base; o verbo "trocar" (app pago → open source) entra quando ela chega.
-  const phrase = (() => {
-    const P = window.PHRASE || [], vs = $('phVs'), os = $('phOs'), out = $('phOut'); if (!vs || !P.length || !ANS.length) return { apps() {} };
-    const byId = new Map(ANS.map(a => [a.id, a])), pt = I18N.lang === 'pt';
-    let G = P, spin = 0;
-    const opt = arr => arr.map((x, i) => `<option value="${i}">${esc(x)}</option>`).join('');
-    const fillO = () => { os.innerHTML = opt(G[vs.value].o.map(o => tr(o[0]))); };
-    const words = () => { const g = G[vs.value]; $('phV').textContent = tr(g.v); $('phO').textContent = tr(g.o[os.value][0]); $('phTail').textContent = g.apps ? ' ' + t('ph.tail') : ''; };
-    function answer() {
-      const g = G[vs.value], key = g.o[os.value][1];
-      if (g.apps) {
-        const by = new Map(); ITEMS.forEach(x => x.alt?.includes(key) && !by.has(normUrl(x.url)) && by.set(normUrl(x.url), x));
-        const rank = x => (x.mine ? 3e6 : 0) + (x.pick ? 2e6 : 0) + (x.starred ? 1e6 : 0) + (x.stars || 0);
-        out.innerHTML = `<p class="ph-k">${esc(t('ph.alts', { x: key }))}</p><ul class="ph-alts">${[...by.values()].sort((a, b) => rank(b) - rank(a)).slice(0, 4).map(x => `<li><button type="button" data-open="${esc(x.id)}">${icon(x.url, x.name, 22)}<span>${esc(x.name)}</span></button></li>`).join('')}</ul>
-          <button class="link" type="button" data-ask="${esc(key)}">${t('ph.more')}</button>`;
-      } else {
-        const a = byId.get(key), f = a.first;
-        out.innerHTML = `<p class="ph-k">${t('ph.go')}</p><p class="ph-first"><a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener">${icon(f.url, f.name, 36)}<span>${esc(f.name)}</span></a></p>
-          ${a.alts.length ? `<p class="ph-or">${t('ans.or')} ${a.alts.map(ansLink).join(' · ')}</p>` : ''}
-          <button class="link" type="button" data-ask="${esc(tr(a.q))}">${t('ph.more')}</button>`;
-      }
-    }
-    // guarda a maior altura já usada: a página não sobe e desce a cada troca
-    const grow = () => [$('phrase'), out].forEach(el => { el.style.minHeight = Math.max(parseFloat(el.style.minHeight) || 0, el.offsetHeight) + 'px'; });
-    let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; $('phrase').style.minHeight = out.style.minHeight = ''; } });
-    const set = (v, o = 0) => { vs.value = v; fillO(); os.value = o; words(); answer(); };
-    const talk = () => { clearInterval(spin); out.classList.remove('busy'); grow(); out.setAttribute('aria-live', 'polite'); document.dispatchEvent(new Event('toolbox:say')); };
-    vs.innerHTML = opt(G.map(g => tr(g.v))); set(0);
-    vs.addEventListener('change', () => { talk(); set(vs.value); });
-    os.addEventListener('change', () => { talk(); words(); answer(); });
-    // caça-níquel: gira algumas frases e para numa, nunca na mesma
-    $('phSpin').addEventListener('click', () => {
-      clearInterval(spin); grow();
-      const all = G.flatMap((g, v) => g.o.map((_, o) => [v, o])).filter(([v, o]) => v != vs.value || o != os.value);
-      const rnd = () => all[Math.floor(Math.random() * all.length)], end = rnd(); let n = TB.reduced ? 0 : 13;
-      if (!n) return set(...end);
-      out.classList.add('busy'); document.dispatchEvent(new Event('toolbox:think'));
-      spin = setInterval(() => { if (!n--) { talk(); return set(...end); } const [v, o] = rnd(); $('phV').textContent = tr(G[v].v); $('phO').textContent = tr(G[v].o[o][0]); $('phTail').textContent = ''; }, 70);
-    });
-    return { apps() {
-      const list = TB.lib.apps(); if (!list.length || G !== P) return;
-      const v = vs.value; G = [...P, { v: ['replace', 'trocar'], apps: true, o: list.map(a => [[a, 'o ' + a], a]) }];
-      vs.insertAdjacentHTML('beforeend', `<option value="${P.length}">${esc(tr(G.at(-1).v))}</option>`); vs.value = v;
-    } };
-  })();
-
   // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
   const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
   let shownOnce = false;
@@ -942,9 +879,9 @@
     const typing = document.activeElement === $('q'), open = DATA === 'home' && S.open;
     DATA = 'ready'; $('main').removeAttribute('aria-busy');
     readURL();
-    const keepHome = !!document.querySelector('#main .chapter') && browsing() && S.sort === 'rec';
+    const keepHome = !!document.querySelector('#main .kits') && browsing() && S.sort === 'rec';
     HOME = null;
-    render({ keepHome }); firstShow(); phrase.apps();
+    render({ keepHome }); firstShow();
     // painel: se já estava aberto, só completa as listas (mais como esta, parecidos), sem mexer no foco nem na rolagem
     if (keepHome && (!open || open !== S.open)) syncDrawer();
     else if (keepHome && S.open) { const b = $('dBody'), y = b.scrollTop, f = b.contains(document.activeElement); if (!f) { b.innerHTML = drawerHtml(BY_ID.get(S.open)); b.scrollTop = y; } if (S.open.startsWith('r:')) fillSimilar(BY_ID.get(S.open)); }
@@ -973,10 +910,7 @@
   };
   // a base inteira (~5 MB de JSON) é preparada em fatias, para não travar a rolagem e os toques
   const breathe = () => new Promise(r => setTimeout(r));
-  const loadAll = () => Promise.all([
-    fetch('tools.json?v=7ad8dbf7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-    fetch('repos.json?v=f773d56b').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-  ]).then(async ([TOOLS, REPOS]) => {
+  const loadAll = () => getData().then(async ([TOOLS, REPOS]) => {
     const old = ITEMS.splice(0);   // a home continua clicável: BY_ID só troca no fim
     try { initData(TOOLS, REPOS); } catch (e) { ITEMS.splice(0, Infinity, ...old); throw e; }
     if (HOME) { const small = I18N.lang === 'pt' ? HOME.pt : HOME.en; for (let i = 0; i < ITEMS.length; i += 1500) { await breathe(); indexItems(i, i + 1500); } applyPt(small); }
@@ -985,7 +919,7 @@
   }).catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=f2d6173e').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=8bc115a6').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();
