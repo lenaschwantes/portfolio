@@ -187,13 +187,14 @@
 .ch-split.flip>div:first-child{order:2}
 
 /* intervalo invertido (tinta como fundo): quebra o ritmo com um dado real */
-.interlude{background:var(--fg);color:var(--bg);padding:var(--s6) var(--s4);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s5);align-items:start}
+.interlude{--repo:#2ec4b6;background:var(--fg);color:var(--bg);padding:var(--s6) var(--s4);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--s5);align-items:start}
 .interlude .mono{color:color-mix(in srgb,var(--bg) 60%,transparent);text-transform:uppercase;letter-spacing:.06em}
 .interlude h2{font:800 clamp(36px,4.6vw,64px)/1 var(--serif);font-stretch:118%;letter-spacing:-.02em;margin:var(--s3) 0}
 .il-note{color:color-mix(in srgb,var(--bg) 70%,transparent);max-width:40ch}
 .il-list{list-style:none;border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
 .il-list li{border-bottom:1px solid color-mix(in srgb,var(--bg) 18%,transparent)}
 .il-list button{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s3);align-items:baseline;width:100%;text-align:left;padding:14px 0;color:var(--bg)}
+@media (prefers-color-scheme:dark){.interlude{--repo:#00806e}}   /* bloco de cores invertidas: usa o verde do tema oposto */
 .il-rk{font:10px var(--pixel);color:var(--repo)}
 .il-name{font:800 clamp(24px,2.6vw,34px)/1.1 var(--serif);font-stretch:118%;word-break:break-word}
 .il-name small{display:block;font:12px var(--mono);color:color-mix(in srgb,var(--bg) 55%,transparent);margin-top:2px}
@@ -276,7 +277,7 @@
 .rel button:hover .r-name{text-decoration:underline;text-decoration-color:var(--accent)}
 .rel .r-name{font-weight:600;font-size:15px}
 .rel .r-desc{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
-.rel button>span{min-width:0;flex:1}
+.rel button>span:not(.ico){min-width:0;flex:1}
 .hint-line{font-size:13px;color:var(--muted);margin-top:8px}
 
 /* ── tooltips ⓘ ── */

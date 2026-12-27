@@ -122,8 +122,12 @@
   card.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   launcher.addEventListener('click', () => open(true));
 
-  // quem chega por um link de item ou de lista compartilhada não ganha o tour por cima: só o botão
+  // quem chega por um link de busca, categoria, item ou lista compartilhada não ganha o tour por cima: só o botão
   const p = new URLSearchParams(location.search);
-  if (seen() || p.has('open') || p.has('list')) launcher.hidden = false;
-  else setTimeout(() => open(false), reduced ? 0 : 1200);
+  if (seen() || ['open', 'list', 'q', 'cat', 'type', 'fav', 'pick'].some(k => p.has(k))) launcher.hidden = false;
+  else if (matchMedia('(max-width:760px)').matches) {
+    // no celular o card cobre a busca: espera a pessoa rolar, e não abre se ela já estiver buscando
+    launcher.hidden = false;
+    addEventListener('scroll', () => { if (card.hidden && document.activeElement?.id !== 'q' && !new URLSearchParams(location.search).has('q')) open(false); }, { once: true, passive: true });
+  } else setTimeout(() => open(false), reduced ? 0 : 1200);
 })();

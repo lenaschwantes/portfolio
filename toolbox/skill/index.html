@@ -57,29 +57,29 @@
 
   <h2 data-i18n="skill.install">Install</h2>
   <div class="os-tabs" role="tablist" aria-label="OS">
-    <button class="os-tab" type="button" data-os="unix" aria-selected="true">macOS / Linux</button>
-    <button class="os-tab" type="button" data-os="win" aria-selected="false">Windows</button>
+    <button class="os-tab" type="button" role="tab" id="tab-unix" aria-controls="cmd-unix" data-os="unix" aria-selected="true">macOS / Linux</button>
+    <button class="os-tab" type="button" role="tab" id="tab-win" aria-controls="cmd-win" tabindex="-1" data-os="win" aria-selected="false">Windows</button>
   </div>
-  <div class="cmd" data-os="unix">
+  <div class="cmd" role="tabpanel" id="cmd-unix" aria-labelledby="tab-unix" data-os="unix">
     <div class="cmd-head"><span class="cmd-label">bash</span><button class="copy" type="button" data-cmd="mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
 curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
 curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
-    <pre><code>mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
+    <pre tabindex="0"><code>mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
 curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
 curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
   </div>
-  <div class="cmd" data-os="win" hidden>
+  <div class="cmd" role="tabpanel" id="cmd-win" aria-labelledby="tab-win" data-os="win" hidden>
     <div class="cmd-head"><span class="cmd-label">PowerShell</span><button class="copy" type="button" data-cmd="New-Item -ItemType Directory -Force &quot;$HOME\.claude\skills\repo-scout&quot; | Out-Null; cd &quot;$HOME\.claude\skills\repo-scout&quot;
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
-    <pre><code>New-Item -ItemType Directory -Force "$HOME\.claude\skills\repo-scout" | Out-Null; cd "$HOME\.claude\skills\repo-scout"
+    <pre tabindex="0"><code>New-Item -ItemType Directory -Force "$HOME\.claude\skills\repo-scout" | Out-Null; cd "$HOME\.claude\skills\repo-scout"
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
   </div>
   <p class="need" data-i18n-html="skill.needs">Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.</p>
 
   <h2 data-i18n="skill.try">Try it</h2>
-  <div class="cmd"><pre><code>python ~/.claude/skills/repo-scout/scout.py --tools "pdf|merge" --top 3</code></pre></div>
+  <div class="cmd"><pre tabindex="0"><code>python ~/.claude/skills/repo-scout/scout.py --tools "pdf|merge" --top 3</code></pre></div>
   <p class="need" data-i18n="skill.tryP">Or just ask Claude Code for a tool. The skill kicks in on its own.</p>
 
   <h2 data-i18n="skill.files">Files</h2>
@@ -91,7 +91,7 @@ curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
 
 <script src="../assets/i18n.js?v=22e97cc2" defer></script>
 <script src="../assets/site.js?v=cc90d30a" defer></script>
-<script src="../assets/skill.js?v=f7726a60" defer></script>
+<script src="../assets/skill.js?v=4cbd2a65" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
 <script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="../vendor/goatcounter.js?v=d3dfb7b0"></script>
 </body>

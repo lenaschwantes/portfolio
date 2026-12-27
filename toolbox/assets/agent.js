@@ -16,15 +16,15 @@
     const STREAMING_PROVIDERS = new Set(['anthropic', 'openrouter']);
 
     // ── state ─────────────────────────────────────────────────────────────
-    let extractor, reposData = [], isReady = false;
+    let extractorReq = null, reposData = [], isReady = false;
     let searchHistory = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
 
     // ── providers ─────────────────────────────────────────────────────────
     const PROVIDERS = {
         anthropic:  { endpoint: 'https://api.anthropic.com/v1/messages',                                                      model: 'claude-sonnet-5-5',                placeholder: 'sk-ant-...' },
-        groq:       { endpoint: 'https://api.groq.com/openai/v1/chat/completions',                                             model: 'llama-3.3-70b-versatile',          placeholder: 'gsk_...'    },
+        groq:       { endpoint: 'https://api.groq.com/openai/v1/chat/completions',                                             model: 'openai/gpt-oss-120b',              placeholder: 'gsk_...'    },
         // endpoint do Gemini é só a base; o modelo entra na URL em tempo de execução, então dá pra trocar sem mexer no código
-        gemini:     { endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/',                                    model: 'gemini-2.0-flash',                 placeholder: 'AIza...'    },
+        gemini:     { endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/',                                    model: 'gemini-3.8-flash',                 placeholder: 'AIza...'    },
         openrouter: { endpoint: 'https://openrouter.ai/api/v1/chat/completions',                                               model: 'google/gemma-4-31b-it:free',       placeholder: 'sk-or-...'  }
     };
     // modelo efetivo: override salvo pelo usuário, senão o padrão do provedor
@@ -217,6 +217,15 @@
         } catch { return null; }
     }
 
+    // modelo que transforma a pergunta em vetor (~25 MB, fica no cache do navegador): baixa na primeira vez que for
+    // preciso, seja para indexar repos novos ou para pesquisar. Se falhar, a próxima pesquisa tenta de novo
+    const getExtractor = () => (extractorReq ||= pipeline('feature-extraction', MODEL_NAME, {
+        progress_callback: p => {
+            if ((p.status === 'progress' || p.status === 'download') && p.progress != null) showProg(p.progress);
+            else if (p.status === 'done') showProg(100);
+        }
+    }).catch(err => { extractorReq = null; throw err; }));
+
     // ── init ──────────────────────────────────────────────────────────────
     async function init() {
         try {
@@ -258,14 +267,7 @@
                 setStatus(`Carregando modelo para ${toEmbed.length} repos novos...`, 'info');
                 showProg(0);
 
-                extractor = await pipeline('feature-extraction', MODEL_NAME, {
-                    progress_callback: p => {
-                        if ((p.status === 'progress' || p.status === 'download') && p.progress != null)
-                            showProg(p.progress);
-                        else if (p.status === 'done')
-                            showProg(100);
-                    }
-                });
+                const extractor = await getExtractor();
 
                 hideProg();
                 showProg(0);
@@ -312,6 +314,14 @@
         }
     }
 
+    // chave errada, modelo desligado ou limite atingido: mostra o que o provedor respondeu
+    async function okOrThrow(res) {
+        if (res.ok) return;
+        const body = await res.json().catch(() => null);
+        const e = Array.isArray(body) ? body[0]?.error : body?.error;
+        throw new Error(`${res.status} ${e?.message || res.statusText}`.trim().slice(0, 300));
+    }
+
     // ── llm (non-streaming) ───────────────────────────────────────────────
     async function callLLM(provider, apiKey, system, userContent) {
         const cfg = PROVIDERS[provider];
@@ -321,14 +331,17 @@
         if (provider === 'anthropic') {
             Object.assign(headers, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
             const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: 2000, system, messages: [{ role: 'user', content: userContent }] }) });
+            await okOrThrow(res);
             return (await res.json()).content?.[0]?.text ?? '';
         }
         if (provider === 'gemini') {
-            const res = await fetch(`${cfg.endpoint}${encodeURIComponent(model)}:generateContent?key=${apiKey}`, { method: 'POST', headers, body: JSON.stringify({ contents: [{ parts: [{ text: `${system}\n\n${userContent}` }] }] }) });
+            const res = await fetch(`${cfg.endpoint}${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { ...headers, 'x-goog-api-key': apiKey }, body: JSON.stringify({ contents: [{ parts: [{ text: `${system}\n\n${userContent}` }] }] }) });
+            await okOrThrow(res);
             return (await res.json()).candidates?.[0]?.content?.parts?.[0]?.text ?? '';
         }
         headers['Authorization'] = `Bearer ${apiKey}`;
         const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
+        await okOrThrow(res);
         return (await res.json()).choices?.[0]?.message?.content ?? '';
     }
 
@@ -361,11 +374,13 @@
         if (provider === 'anthropic') {
             Object.assign(headers, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
             const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: 2000, stream: true, system, messages: [{ role: 'user', content: userContent }] }) });
+            await okOrThrow(res);
             await streamSSE(res, ev => { if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') emit(ev.delta.text); });
             return full;
         }
         headers['Authorization'] = `Bearer ${apiKey}`;
         const res = await fetch(cfg.endpoint, { method: 'POST', headers, body: JSON.stringify({ model, stream: true, messages: [{ role: 'system', content: system }, { role: 'user', content: userContent }] }) });
+        await okOrThrow(res);
         await streamSSE(res, ev => { const t = ev.choices?.[0]?.delta?.content; if (t) emit(t); });
         return full;
     }
@@ -381,6 +396,10 @@
         addHistory(query);
 
         try {
+            ui.overlayTxt.innerText = I18N.t('agent.loadingModel');
+            const extractor = await getExtractor();
+            hideProg();
+
             ui.overlayTxt.innerText = I18N.t('st.finding');
             setStatus(I18N.t('st.finding'), 'info');
 
@@ -439,6 +458,7 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
         } catch (err) {
             setStatus(I18N.t('st.error') + err.message, 'error');
             ui.results.innerHTML = `<div class="empty-win"><div class="empty-titlebar"><span class="empty-title">ERROR</span><span class="result-close">&#x2715;</span></div><div class="empty-body"><div class="empty-ico">&#x26A0;</div><p class="empty-msg">${esc(err.message)}</p></div></div>`;
+            hideProg();
             console.error(err);
         } finally {
             ui.overlay.classList.add('hidden');

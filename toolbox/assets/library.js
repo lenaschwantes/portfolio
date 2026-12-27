@@ -791,9 +791,20 @@
     }
   };
   // descrições PT/EN percorrem ITEMS, então rodam depois de initData/indexItems
+  // o arquivo PT é grande (~380 KB): os cartões aparecem antes e as descrições entram quando ele chega
   const bootWithDesc = () => {
-    if (I18N.lang === 'pt') fetch('desc_pt.json?v=da493b82').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);
-    else fetch('desc_en.json?v=268dd540').then(r => r.ok ? r.json() : {}).then(applyPt).catch(() => {}).finally(boot);   // EN: só as descrições que vieram em chinês/coreano/japonês
+    boot();
+    const get = I18N.lang === 'pt' ? fetch('desc_pt.json?v=da493b82') : fetch('desc_en.json?v=268dd540');   // EN: só as descrições que vieram em chinês/coreano/japonês
+    get.then(r => r.ok ? r.json() : {}).then(map => {
+      applyPt(map);
+      if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
+      document.querySelectorAll('#main [data-open^="r:"]').forEach(el => {
+        const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
+        if (d && x?.desc) d.innerHTML = hl(x.desc);
+      });
+      const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
+      if (o?.kind === 'r' && dd && o.desc) dd.textContent = o.desc;
+    }).catch(() => {});
   };
   // dados grandes por fetch (JSON): tira ~2,9 MB de parse do caminho de render; shell e hero ficam de pé enquanto carregam
   Promise.all([
