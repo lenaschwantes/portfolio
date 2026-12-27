@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' https://toolbox-chaoticravena.goatcounter.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://api.anthropic.com https://api.groq.com https://generativelanguage.googleapis.com https://openrouter.ai; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI search | ravena's toolbox</title>
+<title data-pt="Busca IA | ravena's toolbox">AI search | ravena's toolbox</title>
 <meta name="description" content="Describe your project and see which open-source projects already do it. Uses the AI service you choose, with your own key.">
 <link rel="canonical" href="https://helena.schwantes.com.br/toolbox/agent.html">
 <meta property="og:type" content="website">
@@ -119,9 +119,9 @@
 @media (max-width:480px){.ask{flex-wrap:wrap}.ask>:not(.sr){min-width:0;width:100%}.ask button{min-height:44px}}
 </style>
 <script src="vendor/gsap.min.js?v=ff86cb55" defer></script>
-<script src="assets/i18n.js?v=e98803bc" defer></script>
+<script src="assets/i18n.js?v=bd236048" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
-<script type="module" src="assets/agent.js?v=04dc2b04"></script>
+<script type="module" src="assets/agent.js?v=a9787652"></script>
 </head>
 <body>
 <header class="topbar">
@@ -140,7 +140,7 @@
 <main class="agent">
   <div>
     <h1 data-split data-i18n-html="agent.title">Describe a project, <em>get the repos that fit.</em></h1>
-    <p class="lede" data-rise data-i18n="agent.lede">It looks through the 5,000+ open-source projects in the library and asks the AI you choose to pick the ones that fit and explain why. It answers in the language you write in.</p>
+    <p class="lede" data-rise data-i18n="agent.lede">The AI search looks through more than 5,000 open-source projects in the library. Then the AI service you choose picks the ones that fit and explains why, in the language you write in. You need an access key (API key) from that service.</p>
     <ol class="steps" data-rise>
       <li data-i18n="agent.s1">Choose the AI service and paste your access key. It stays in this browser and only goes to that service.</li>
       <li data-i18n="agent.s2">Say what you want to build, in a sentence or two.</li>
@@ -166,7 +166,7 @@
       <div class="row2">
         <label><span class="lbl" data-i18n="agent.provider">AI service</span>
           <select class="field" id="provider-select">
-            <option value="openrouter" selected>OpenRouter (free model)</option>
+            <option value="openrouter" selected data-i18n="agent.free">OpenRouter (free model)</option>
             <option value="anthropic">Claude (Anthropic)</option>
             <option value="groq">Groq (GPT-OSS 120B)</option>
             <option value="gemini">Google Gemini</option>
@@ -174,12 +174,12 @@
         <label><span class="lbl" data-i18n="agent.key">Access key (API key)</span>
           <input class="field" type="password" id="api-key" placeholder="sk-or-..." autocomplete="off">
           <p class="key-note" data-i18n="agent.keyNote">It stays in this browser and only goes to the service you choose. Prefer a key with a spending limit.</p>
-          <p id="api-key-warning" class="key-warn hidden"><span data-i18n="agent.keySaved">Key saved only in this browser.</span> <button type="button" class="key-forget" id="key-forget" data-i18n="agent.keyForget">Forget key</button></p></label>
+          <p id="api-key-warning" class="key-warn hidden"><span data-i18n="agent.keySaved">Key saved only in this browser.</span> <button type="button" class="key-forget" id="key-forget" data-i18n="agent.keyForget">Delete key</button></p></label>
       </div>
       <details class="ai-adv"><summary data-i18n="agent.advanced">Advanced</summary>
         <label class="model-row"><span class="lbl" data-i18n="agent.model">Model (optional)</span>
           <input class="field" id="model-input" autocomplete="off" spellcheck="false">
-          <p class="key-note" data-i18n="agent.modelNote">Leave it blank to use the usual one. If that model is discontinued, type the name of a current one here.</p></label>
+          <p class="key-note" data-i18n="agent.modelNote">Leave it blank to use the default model. If it is discontinued, type the name of a current one here.</p></label>
       </details>
     </details>
     <div id="progress-bar" class="progress-box hidden">

@@ -216,7 +216,7 @@
 .d-facts dd{min-width:0;overflow-wrap:anywhere}
 .d-facts dd.mine{color:var(--me-ink);font-weight:600}
 .card .stamp{position:absolute;right:14px;bottom:14px}
-.card:has(.stamp) .c-meta{padding-right:76px}
+.card:has(.stamp) .c-meta{padding-right:116px}
 /* botão invisível que cobre o cartão: Tab para em cada cartão e Enter abre o painel */
 .c-hit{position:absolute;inset:0;z-index:1;width:100%;background:none;border:0;cursor:pointer}
 .c-hit:focus-visible{outline:2px solid var(--fg);outline-offset:-5px}

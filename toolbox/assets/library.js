@@ -22,7 +22,8 @@
   const DAY = 864e5, NOW = Date.now(), CHUNK = 48;
   const ageDays = d => d ? Math.floor((NOW - Date.parse(d)) / DAY) : Infinity;
   const fmtK = n => n == null ? '—' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
-  const ago = d => { const n = ageDays(d); return n === Infinity ? '—' : n < 1 ? t('ago.today') : n < 30 ? t('ago.d', { n }) : n < 365 ? t('ago.mo', { n: Math.floor(n / 30) }) : t('ago.y', { n: (n / 365).toFixed(1) }); };
+  const ago = d => { const n = ageDays(d); return n === Infinity ? '—' : n < 1 ? t('ago.today') : n < 30 ? t('ago.d', { n }) : n < 365 ? t('ago.mo', { n: Math.floor(n / 30) }) : t('ago.y', { n: Math.floor(n / 365) }); };
+  const day = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString(I18N.lang === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' }); };
   const health = r => r.archived ? ['', t('h.archived')] : ageDays(r.pushed) <= 90 ? ['ok', t('h.active')] : ageDays(r.pushed) <= 365 ? ['warn', t('h.slowing')] : ['', t('h.inactive')];
   let tipId = 0;
   const tip = (text, key) => { const id = 'tip-' + (++tipId); return `<span class="tip-wrap">${text}<i class="tip-i" tabindex="0" role="img" aria-label="${esc(t(key))}" data-tip="${esc(t(key))}">ⓘ</i></span>`; };
@@ -383,7 +384,7 @@
       // a descrição só aparece quando acrescenta algo (não repete a subseção/seção já mostrada no topo).
       const showDesc = x.desc && norm(x.desc) !== norm(x.sub || '') && norm(x.desc) !== norm(secName(x.section));
       return `<article class="card t${x.id === S.open ? ' sel' : ''}" data-open="${esc(x.id)}">
-        <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${esc(x.sub || secName(x.section))}</span>${saveBtn(x)}</div>
+        <div class="c-top">${icon(x.url, x.name, 28)}<span class="c-kind kind">${esc(x.sub ? I18N.topic(x.sub) : secName(x.section))}</span>${saveBtn(x)}</div>
         ${x.pick ? `<span class="stamp" data-tip="${esc(t('tip.picked'))}">${pickT()}</span>` : ''}
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
@@ -507,7 +508,7 @@
     const top = ITEMS.filter(x => x.kind === 'r').sort((a, b) => b.days - a.days).slice(0, 5);
     return `<section class="interlude" aria-labelledby="hof">
       <div class="il-head"><h2 id="hof">${t('hof.title')}</h2>
-        <p class="il-note">${t('hof.note', { n: top[0].days })}</p></div>
+        <p class="il-note">${t('hof.note')}</p></div>
       <ol class="il-list">${top.map(x => `<li><button data-open="${esc(x.id)}">
         <span class="il-name">${esc(x.name.split('/')[1])}<small>${esc(x.name.split('/')[0])}</small></span>
         <span class="il-days">${x.days}<small>${t('hof.days')}</small></span></button></li>`).join('')}</ol>
@@ -555,7 +556,7 @@
     if (S.sec) {
       const subs = new Map(); pool.filter(x => x.section === S.sec && x.sub).forEach(x => subs.set(x.sub, (subs.get(x.sub) || 0) + 1));
       if (subs.size) html += `<div class="chips sub" role="group" aria-label="Subsection"><button class="chip" data-sub="" aria-pressed="${!S.sub}">${t('res.allSubs')}</button>` +
-        [...subs].map(([s, n]) => `<button class="chip" data-sub="${esc(s)}" aria-pressed="${S.sub === s}">${esc(s)}<span class="n">${n}</span></button>`).join('') + '</div>';
+        [...subs].map(([s, n]) => `<button class="chip" data-sub="${esc(s)}" aria-pressed="${S.sub === s}">${esc(I18N.topic(s))}<span class="n">${n}</span></button>`).join('') + '</div>';
     }
     return html;
   }
@@ -563,7 +564,7 @@
     if (S.list) return t('res.shared');
     if (S.fav) return t('res.saved');
     if (S.q) return t('res.for', { q: esc(S.q) });
-    if (S.cat) return esc(S.sub || (S.sec ? secName(S.sec) : catName(S.cat)));
+    if (S.cat) return esc(S.sub ? I18N.topic(S.sub) : (S.sec ? secName(S.sec) : catName(S.cat)));
     return S.type === 'tools' ? t('res.allTools') : S.type === 'repos' ? t('res.allRepos') : t('res.all');
   }
   function shareBar(list) {
@@ -741,14 +742,14 @@
         <div class="d-title">${icon(x.url, x.name, 44)}<h2>${esc(x.name)}</h2></div>
         <p class="d-desc">${esc(x.desc)}</p>
         <dl class="d-facts"><dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}">${esc(catName(x.cat))}</button></dd>
-          <dt>${t('d.sec')}</dt><dd><button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button>${x.sub ? ` › <button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}" data-sub="${esc(x.sub)}">${esc(x.sub)}</button>` : ''}</dd>
+          <dt>${t('d.sec')}</dt><dd><button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button>${x.sub ? ` › <button data-cat="${esc(x.cat)}" data-sec="${esc(x.section)}" data-sub="${esc(x.sub)}">${esc(I18N.topic(x.sub))}</button>` : ''}</dd>
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(', ')}</dd>` : ''}
           ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(', ')}</dd>` : ''}
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? `, ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
           ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(', ')}</dd>` : ''}</dl>
         ${actions}
         ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
-        ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub || secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
+        ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub ? I18N.topic(x.sub) : secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
     }
     const [h, hlabel] = health(x), clone = `git clone ${x.url}.git`;
     const licDisplay = x.license === 'NOASSERTION' ? (I18N.lang === 'pt' ? 'Desconhecida' : 'Unknown') : x.license;
@@ -759,7 +760,7 @@
       <p class="d-desc">${esc(x.desc || t('card.noDesc'))}</p>
       <dl class="d-facts">${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}<dt>${t('d.status')}</dt><dd><i class="dot ${h}"></i>${hlabel}${x.pushed ? `, ${t('d.lastCommit', { x: ago(x.pushed) })}` : ''}</dd>
         <dt>${t('d.stars')}</dt><dd>${tip(x.stars != null ? num(x.stars) : '—', 'tip.stars')}</dd>
-        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? `, ${t('d.lastOn', { x: esc(x.last_seen) })}` : ''), 'tip.trending')}</dd>
+        <dt>${t('d.trending')}</dt><dd>${tip(t('d.daysSince', { n: x.days }) + (x.last_seen ? `, ${t('d.lastOn', { x: esc(day(x.last_seen)) })}` : ''), 'tip.trending')}</dd>
         <dt>${t('d.lang')}</dt><dd>${esc(x.lang === 'Javascript' ? 'JavaScript' : x.lang)}</dd>
         <dt>${t('d.lic')}</dt><dd>${licDisplay ? (lKey ? tip(esc(licDisplay) + licExtra, lKey) : esc(licDisplay) + licExtra) : t('d.noLic')}</dd>
         <dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}" data-type="repos" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button></dd></dl>

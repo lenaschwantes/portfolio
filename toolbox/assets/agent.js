@@ -239,7 +239,7 @@
             for (const path of ['data/repos.json', 'data/repos_enriched.json']) {
                 try { const r = await fetch(path); if (r.ok) { response = r; break; } } catch {}
             }
-            if (!response) throw new Error('repos.json');
+            if (!response) throw new Error(I18N.t('st.loadErr'));
 
             const reposText  = await response.text();
             const currHash   = await hashStr(reposText);
@@ -268,7 +268,7 @@
 
             if (toEmbed.length > 0) {
                 // Só carrega o modelo se realmente precisar (repos novos não cobertos)
-                setStatus(`Carregando modelo para ${toEmbed.length} repos novos...`, 'info');
+                setStatus(I18N.t('st.model', { n: toEmbed.length }), 'info');
                 showProg(0);
 
                 const extractor = await getExtractor();
@@ -286,7 +286,7 @@
                     const pct = ((i + 1) / toEmbed.length) * 100;
                     if (i % 15 === 0 || i === toEmbed.length - 1) {
                         showProg(pct);
-                        setStatus(`Indexando novos: ${i + 1} / ${toEmbed.length}`, 'info');
+                        setStatus(I18N.t('st.index', { a: i + 1, b: toEmbed.length }), 'info');
                     }
                 }
                 await dbSave(batch);

@@ -56,7 +56,7 @@ window.SWAPS = [
   ['Adobe Lightroom', [
     ['darktable', 'https://www.darktable.org/', ['Organizes and develops RAW photos.', 'Organiza e revela fotos em RAW.']],
     ['RawTherapee', 'https://www.rawtherapee.com/', ['Fine control when developing RAW photos.', 'Ajuste fino na revelação de fotos em RAW.']],
-    ['RapidRAW', 'https://www.getrapidraw.com/', ['A RAW editor with a simpler screen.', 'Editor de RAW com uma tela mais simples.']]]],
+    ['RapidRAW', 'https://www.getrapidraw.com/', ['A RAW photo editor with a simpler screen.', 'Editor de fotos em RAW com uma tela mais simples.']]]],
   ['Loom', [
     ['OBS Studio', 'https://obsproject.com/', ['Records your screen and also streams live.', 'Grava a tela e também transmite ao vivo.']],
     ['ShareX', 'https://getsharex.com/', ['Screenshots and screen recording on Windows.', 'Captura e gravação de tela no Windows.']],
@@ -67,7 +67,7 @@ window.SWAPS = [
   ['Todoist', [
     ['Vikunja', 'https://vikunja.io/', ['Lists, boards and reminders.', 'Listas, quadros e lembretes.']],
     ['Super Productivity', 'https://super-productivity.com/', ['Tasks with a timer and breaks.', 'Tarefas com marcador de tempo e pausas.']],
-    ['Donetick', 'https://donetick.com', ['Recurring tasks shared at home.', 'Tarefas que se repetem, divididas em casa.']]]],
+    ['Donetick', 'https://donetick.com', ['Recurring chores, shared with the people at home.', 'Tarefas de casa que se repetem, divididas entre as pessoas.']]]],
   ['Obsidian', [
     ['Joplin', 'https://joplinapp.org/', ['Notes that sync between phone and computer.', 'Notas sincronizadas entre celular e computador.']],
     ['Siyuan', 'https://b3log.org/siyuan/en', ['Notes that link to each other and work offline.', 'Notas que se ligam umas às outras e funcionam sem internet.']],
@@ -78,8 +78,8 @@ window.SWAPS = [
     ['Windmill', 'https://windmill.dev', ['Automation for people who write scripts.', 'Automação para quem escreve scripts.']]]],
   ['Google Analytics', [
     ['Umami', 'https://umami.is/', ['Simple visit numbers for your site.', 'Visitas do seu site, em números simples.']],
-    ['Plausible', 'https://plausible.io', ['Visits on a single page, without cookies.', 'Visitas numa página só, sem cookies.']],
-    ['Matomo', 'https://matomo.org', ['Detailed reports, closer to Google’s.', 'Relatórios detalhados, mais perto do Google.']]]],
+    ['Plausible', 'https://plausible.io', ['All your visits on one screen, without cookies.', 'Todas as visitas numa tela só, sem cookies.']],
+    ['Matomo', 'https://matomo.org', ['Detailed reports, closer to Google’s.', 'Relatórios detalhados, mais parecidos com os do Google.']]]],
   ['Postman', [
     ['hoppscotch', 'https://hoppscotch.io/', ['Tests APIs in the browser.', 'Testa APIs no navegador.']],
     ['Yaak', 'https://yaak.app/', ['Tests APIs in a desktop app.', 'Testa APIs num app de computador.']],
