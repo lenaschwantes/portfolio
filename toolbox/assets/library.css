@@ -508,12 +508,13 @@
 .px-me{display:block;width:400%;height:100%;background:url(ravena-sprite.webp) no-repeat 0 0/100% 100%;image-rendering:pixelated;will-change:transform}
 .px-me[data-pose="think"]{background-image:url(helena-pensa.webp)}
 .px-me[data-pose="party"]{background-image:url(helena-comemora.webp)}
-.px-me[data-pose="wave"]{background-image:url(helena-acena.webp)}
+.px-me[data-pose="wave"]{background-image:url(helena-acena.webp?v=4)}
 .px-me[data-pose="laptop"]{background-image:url(helena-notebook.webp)}
 .px-me[data-pose="heart"]{background-image:url(helena-coracao.webp)}
 .px-me[data-pose="point"]{background-image:url(helena-aponta.webp)}
-.px-me[data-f="wave"]{animation:wave .5s step-end infinite}
-@keyframes wave{50%{transform:translateX(-75%)}}
+.px-me[data-f="wave"]{animation:wave 2.6s step-end infinite}
+/* quadros: 0 mão reta, 1 piscando, 2 para fora, 3 para dentro. Dois acenos, uma piscada e uma pausa */
+@keyframes wave{0%,14%,28%,42%,56%,72%{transform:none}7%,35%{transform:translateX(-50%)}21%,49%{transform:translateX(-75%)}66%{transform:translateX(-25%)}}
 @media (prefers-reduced-motion:reduce){.px-me[data-f="wave"]{animation:none}}
 .px-me[data-f="blink"]{transform:translateX(-25%)}
 .px-me[data-f="talk"]{animation:mouth .28s step-end infinite}
