@@ -508,7 +508,7 @@
 .px-me{display:block;width:400%;height:100%;background:url(ravena-sprite.webp) no-repeat 0 0/100% 100%;image-rendering:pixelated;will-change:transform}
 .px-me[data-pose="think"]{background-image:url(helena-pensa.webp)}
 .px-me[data-pose="party"]{background-image:url(helena-comemora.webp)}
-.px-me[data-pose="wave"]{background-image:url(helena-acena.webp?v=4)}
+.px-me[data-pose="wave"]{background-image:url(helena-acena.webp?v=5)}
 .px-me[data-pose="laptop"]{background-image:url(helena-notebook.webp)}
 .px-me[data-pose="heart"]{background-image:url(helena-coracao.webp)}
 .px-me[data-pose="point"]{background-image:url(helena-aponta.webp)}
