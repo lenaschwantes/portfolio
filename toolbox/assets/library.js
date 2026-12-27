@@ -1053,7 +1053,6 @@
       gsap.to(o, { v: n, duration: 1.4, ease: 'power2.out', onUpdate: () => { el.textContent = num(Math.round(o.v)); } });
     }
   });
-  $('updated').textContent = TOOLS_META.generated;
   }
   const FAMOUS = ['Notion', 'Adobe Photoshop', 'Slack', 'Google Analytics', 'Figma', 'Trello', 'ChatGPT', 'Zapier', 'Vercel',
     'Canva', 'Dropbox', 'Zoom', 'Claude Code', 'Postman', 'Jira', 'Google Docs', '1Password', 'Airtable', 'Miro', 'Obsidian'];

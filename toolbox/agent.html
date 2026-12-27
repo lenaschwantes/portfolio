@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=588e2211">
+<link rel="stylesheet" href="assets/site.css?v=6f275a01">
 <style>
 .hidden{display:none!important}
 .agent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:var(--s5);padding:var(--s6) var(--s4) var(--s5);align-items:start}
@@ -119,7 +119,7 @@
 @media (max-width:480px){.ask{flex-wrap:wrap}.ask>:not(.sr){min-width:0;width:100%}.ask button{min-height:44px}}
 </style>
 <script src="vendor/gsap.min.js?v=ff86cb55" defer></script>
-<script src="assets/i18n.js?v=9acb4497" defer></script>
+<script src="assets/i18n.js?v=e79bfd04" defer></script>
 <script src="assets/site.js?v=78f18d6b" defer></script>
 <script type="module" src="assets/agent.js?v=04dc2b04"></script>
 </head>
@@ -131,6 +131,7 @@
     <a href="agent.html" aria-current="page" data-i18n="nav.agent">AI search</a>
     <a href="lists.html" data-i18n="nav.lists">Lists</a>
     <a href="skill/" data-i18n-title="nav.skillTitle"><span class="long" data-i18n="nav.skillLong">Claude </span><span data-i18n="nav.skill">skill</span></a>
+    <a class="nav-about" href="about.html" data-i18n="nav.about">About</a>
   </nav>
   <span class="spacer"></span>
   <button class="lang-btn" data-setlang data-i18n-aria="lang.label"><span class="flag flag-br" aria-hidden="true"></span><span class="flag flag-us" aria-hidden="true"></span><span data-i18n="lang.other">PT</span></button>
@@ -189,6 +190,11 @@
     <div id="results-container"></div>
   </div>
 </main>
+
+<footer class="foot">
+  <a href="about.html" data-i18n="nav.about">About</a>
+  <a href="skill/" data-i18n="foot.skill">Claude skill</a>
+</footer>
 
 <div id="loading-overlay" class="hidden">
   <div class="overlay-box">

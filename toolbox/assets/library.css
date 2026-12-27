@@ -209,8 +209,6 @@
 .c-alt b{color:var(--fg);font-weight:600}
 /* "Esc para fechar" não existe no celular → esconde o trecho abaixo de 760px (#15) */
 @media (max-width:760px){.d-esc{display:none}}
-/* Ravena/Helena: liga a persona à pessoa sem mexer na marca (#15) */
-.foot-who{color:var(--muted);font-size:13px}
 .c-meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .c-meta .picked{color:var(--me)}
 /* selo "eu uso": o que está nos meus projetos */
