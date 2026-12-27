@@ -127,8 +127,22 @@
       [t('g.picks'), () => go({ pick: true })], [t('g.lucky'), lucky],
       s.saved && [t('g.saved', { n: s.saved }), () => go({ fav: true })],
       [t('g.quiz'), () => { close(); document.dispatchEvent(new Event('toolbox:quiz')); }],
-      [t('g.how'), () => say(0)],
+      [t('g.how'), () => say(0)], TB.report && [t('rep.menu'), wrong],
     ], { root: true, focus });
+  }
+  // avisar de um problema: com o quê, qual, e pronto. O envio fica em report.js
+  function wrong() {
+    const on = lib().shown();
+    if (!on.length) return why('site');
+    ask(t('rep.where'), [...on.map(([id, n]) => [n, () => why(id, n)]), [t('rep.site'), () => why('site')]]);
+  }
+  function why(id, name) {
+    ask(t(name ? 'rep.what' : 'rep.whatSite', { x: name }), TB.report.reasons(!name).map(([k, l]) => [l, async () => {
+      ask(t('rep.wait'), []);
+      const r = await TB.report.send(k, id, name || 'site');
+      if (card.hidden || line !== t('rep.wait')) return;   // a pessoa já fechou ou saiu daqui
+      ask(t(r === 'ok' ? 'rep.ok' : 'rep.fail'), [[t(r === 'ok' ? 'g.new' : 'rep.again'), () => r === 'ok' ? home() : why(id, name)]]);
+    }]));
   }
   const tasks = () => ask(t('g.taskQ'), [...lib().groups().map(([g, n]) => [n, () => tasksOf(g)]), [t('g.taskOther'), typeIt]]);
   const tasksOf = g => ask(t('g.taskQ'), [...lib().tasks(g).map(a => [a, () => go({ q: a })]), [t('g.taskOther'), typeIt]]);
@@ -149,7 +163,7 @@
     if (!s.n) return ask(t('g.none', { q: s.q }), [[t('g.task'), tasks], [t('g.app'), apps], s.q && [t('g.ai'), () => { location.href = 'agent.html?q=' + encodeURIComponent(s.q); }], [t('g.taskOther'), typeIt]], { root: true, focus });
     ask(t(s.n > 12 ? 'g.some' : 'g.few', { n: num(s.n) }), [[t('g.one'), () => choose()],
       s.mine && s.mine < s.n && !s.pick && [t('g.onlyMine', { n: s.mine }), () => { close(); lib().only({ pick: true }); }],
-      [t('g.new'), () => home()]], { root: true, focus });
+      [t('g.new'), () => home()], TB.report && [t('rep.menu'), wrong]], { root: true, focus });
   }
 
   // ── balão: aparece por 7 s depois que ela leva a algum lugar, ou uma vez por busca que não achou nada ──

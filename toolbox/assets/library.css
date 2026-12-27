@@ -336,6 +336,17 @@
 .card [data-tip].stamp::after{left:auto;right:0;transform:none}   /* selo fica no canto direito: o balão centrado passava da tela e a página rolava de lado */
 
 /* ── clone details ── */
+.rep{margin-top:12px;font-size:15px}
+.rep summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--muted);text-decoration:underline;text-underline-offset:3px;list-style:none}
+.rep summary::-webkit-details-marker{display:none}
+.rep summary:hover{color:var(--fg)}
+.rep-in>p:first-child{font-weight:700}
+.rep-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rep-opts .btn{min-height:44px;font-size:15px;white-space:normal;text-align:left}
+.rep-opts [aria-disabled]{opacity:.55;cursor:default}
+.rep-opts .btn.on{opacity:1;background:var(--field);color:var(--field-ink)}
+.rep-say{min-height:1.5em;margin-top:8px}
+.hero .rep summary,.hero .rep-in{color:inherit}
 .clone-details{margin-top:12px}
 .clone-details summary{cursor:pointer;font:13px/1.4 var(--mono);color:var(--muted);padding:8px 0;list-style:none}
 .clone-details summary::-webkit-details-marker{display:none}

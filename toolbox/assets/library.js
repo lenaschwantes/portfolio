@@ -952,6 +952,7 @@
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? `, ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
           ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd class="d-tags">${x.tags.map(tg => esc(note(x, tg, true))).join(', ')}</dd>` : ''}</dl>
         ${actions}
+        ${TB.report?.html(x.id, x.name) || ''}
         ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub ? I18N.topic(x.sub) : secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
     }
@@ -969,6 +970,7 @@
         <dt>${t('d.lic')}</dt><dd>${licDisplay ? (lKey ? tip(esc(licDisplay) + licExtra, lKey) : esc(licDisplay) + licExtra) : t('d.noLic')}</dd>
         <dt>${t('d.cat')}</dt><dd><button data-cat="${esc(x.cat)}" data-type="repos" data-sec="${esc(x.section)}">${esc(secName(x.section))}</button></dd></dl>
       ${actions}
+      ${TB.report?.html(x.id, x.name) || ''}
       <details class="clone-details"><summary>${t('d.clone')}</summary><div class="code"><code>${esc(clone)}</code><button data-copy="${esc(clone)}">${t('d.copyCmd')}</button></div></details>
       ${x.section === 'Claude Skills' ? `<p class="hint-line">${t('d.skill')}</p>` : ''}
       <div class="d-h">${t('d.similar')}</div><ul class="rel" id="similar"><li class="hint-line">${t('d.loading')}</li></ul>`;
@@ -1003,7 +1005,7 @@
     d.setAttribute('aria-hidden', 'false'); d.setAttribute('aria-modal', 'true'); drawerBg(true);
     $('dClose').focus({ preventScroll: true });
     if (x.kind === 'r') fillSimilar(x);
-    else if (x.kind === 't' && !TOOL_LINKS) loadToolLinks().then(() => { if (S.open === x.id && toolLinks(x).length) $('dBody').innerHTML = drawerHtml(x); });
+    else if (x.kind === 't' && !TOOL_LINKS) loadToolLinks().then(() => { if (S.open === x.id && toolLinks(x).length && !document.querySelector('#dBody .rep[open]')) $('dBody').innerHTML = drawerHtml(x); });
   }
   // abrir cria um passo no histórico; fechar desfaz esse passo, então "voltar" nunca reabre o painel. Ir de um item a outro lá dentro não cria outro
   const openItem = id => { const was = !!S.open; S.open = id; writeURL(was); syncDrawer(); };
@@ -1169,7 +1171,7 @@
           ${rest.length && !f.app ? `<span class="ph-or">${t('ans.or')} ${rest.map(x => `<button type="button" class="link" data-opt="${f.o.indexOf(x)}">${esc(x[0])}</button>`).join(', ')}</span>` : ''}</div>
         ${rated ? `<details class="ph-cmp"${wasOpen ? ' open' : ''}><summary>${t('ph.cmp', { n: f.o.length })}</summary><table><thead><tr><td></td>${f.o.map((x, n) => `<th scope="col"${x === o ? ' class="on"' : ''}><button type="button" class="link" data-opt="${n}">${esc(x[0])}</button></th>`).join('')}</tr></thead>
           <tbody>${COLS.map(i => `<tr><th scope="row">${esc(FACTS[i][0])}</th>${f.o.map(x => `<td data-v="${esc(has(x, i))}">${fact(x, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : ''}
-        ${!browsing() || asked ? `<div class="ph-fb" role="group" aria-label="${esc(t('fb.q'))}">${feedback()}</div>` : ''}
+        ${!browsing() || asked ? `<div class="ph-fb" role="group" aria-label="${esc(t('fb.q'))}">${feedback()}</div>${TB.report?.html(o[1].replace(/^https?:\/\//, ''), o[0]) || ''}` : ''}
         ${browsing() ? `<button class="link ph-more" type="button" data-ask="${esc(f.app || tr(f.t))}">${t(f.app ? 'ph.moreApp' : 'ph.more', { x: esc(f.app || '') })}</button>` : ''}`;
       if (!first && !quiet) $('phLive').textContent = t('ph.say', { x: tr(f.t), y: o[0] });
       perch(from); pose('point');
@@ -1260,7 +1262,7 @@
       const v = e.target.closest('[data-fb]'); if (v && now) vote(v.dataset.fb);
       if (e.target.closest('.btn.primary')) document.dispatchEvent(new Event('toolbox:open'));
     });
-    return { sync, groups, again: () => { now = null; sync(); }, enter: () => { enter = true; } };
+    return { sync, groups, options: () => now ? [chosen, ...now.task.o.filter(x => x !== chosen)] : [], again: () => { now = null; sync(); }, enter: () => { enter = true; } };
   })();
 
   // ── início ─────────────────────────────────────────────────────────────────
@@ -1293,6 +1295,8 @@
       const a = answerFor(), u = a && normUrl((a.option || pickFor(a)[0])[1]), first = u && ITEMS.find(x => x.kind === 't' && normUrl(x.url) === u);
       return [...new Set([first, ...list.filter(isMine), ...list.slice(0, 5)].filter(Boolean))].slice(0, 6).map(x => ({ id: x.id, name: x.name, mine: x === first || !!isMine(x) }));
     },
+    // do que dá para reclamar na tela atual: as ferramentas da lista aberta ou da resposta. [endereço, nome]
+    shown: () => (S.why && cause() ? cause().o : phrase.options()).map(o => [o[1].replace(/^https?:\/\//, ''), o[0]]),
     profile: () => PRO,
     setProfile: p => { savePro(p); kitOpen = undefined; renderIndex(); if (browsing() && document.querySelector('#main .chapter')) renderChapters(); phrase.again(); },
     lucky: () => { const p = ITEMS.filter(x => isMine(x) && !x.archived), x = p[Math.floor(Math.random() * p.length)]; return x && { id: x.id, name: x.name, mine: true }; },
