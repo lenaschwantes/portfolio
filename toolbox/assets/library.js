@@ -76,7 +76,7 @@
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
   const STOP = new Set(('de do da dos das no na nos nas ao aos a o os as e em para pra por com sem um uma uns umas que meu minha meus minhas seu sua ' +
     'gratis gratuito gratuita gratuitos melhor melhores app aplicativo aplicativos programa programas ferramenta ferramentas site sites online ' +
-    'the a an to of for free best app apps tool tools software online alternative alternatives alternativa alternativas').split(' '));
+    'como quero preciso onde the a an to of for free best app apps tool tools software online alternative alternatives alternativa alternativas').split(' '));
   // dicionário PT → EN: cada entrada vira um grupo de sinônimos; o item casa se contiver QUALQUER um
   const PTEN = {
     imagem: ['image', 'picture', 'photo'], imagens: ['image', 'picture', 'photo'], foto: ['photo', 'image', 'picture'], fotos: ['photo', 'image'],
@@ -105,6 +105,22 @@
     livro: ['book', 'ebook'], livros: ['book', 'ebook'], noticias: ['news'], clima: ['weather'], financas: ['finance', 'budget'], idioma: ['language'], idiomas: ['language'],
     sincronizar: ['sync'], compartilhar: ['share', 'sharing'], remoto: ['remote'], rede: ['network'], diagrama: ['diagram'], diagramas: ['diagram'], fluxograma: ['flowchart', 'diagram'],
     celular: ['mobile', 'android', 'ios'],
+    cortar: ['cut', 'cutter', 'trim', 'crop'], ampliar: ['upscale', 'enlarge'], redimensionar: ['resize', 'resizer', 'resizing'], girar: ['rotate'], gerar: ['generate', 'generator', 'create'], gerador: ['generator', 'generate', 'maker'],
+    criar: ['create', 'creator', 'maker', 'make', 'builder', 'generator'], fazer: ['make', 'maker', 'create', 'creator'], criador: ['creator', 'maker', 'builder'], montar: ['build', 'builder', 'create'],
+    transferir: ['transfer', 'send', 'share'], transferencia: ['transfer'], reproduzir: ['player', 'play'], tocar: ['player', 'play'], tocador: ['player'], ouvir: ['listen', 'listening', 'player'], assistir: ['watch', 'streaming'],
+    buscar: ['search'], busca: ['search'], buscador: ['search engine', 'search engines'], pesquisar: ['search', 'research'], pesquisa: ['search', 'research', 'survey'], procurar: ['search', 'find', 'finder'], comparar: ['compare', 'comparison'],
+    automacao: ['automation', 'automate', 'workflow'], automatizar: ['automation', 'automate', 'workflow'], automatico: ['automatic', 'auto'], automatica: ['automatic', 'auto'], agendar: ['schedule', 'scheduling', 'scheduler'], agendamento: ['scheduling', 'booking', 'scheduler'],
+    ingles: ['english'], espanhol: ['spanish'], frances: ['french'], japones: ['japanese'], alemao: ['german'], italiano: ['italian'], coreano: ['korean'], chines: ['chinese'],
+    curso: ['course', 'courses', 'learning'], cursos: ['course', 'courses', 'learning'], estudar: ['study', 'learning'], estudo: ['study', 'learning'], estudos: ['study', 'learning'], matematica: ['math'], ciencia: ['science'], historia: ['history'], dicionario: ['dictionary', 'dictionaries'], calculadora: ['calculator', 'calculators'],
+    dinheiro: ['money', 'finance', 'budget'], financeiro: ['finance', 'budget'], orcamento: ['budget', 'budgeting'], gastos: ['budget', 'expense', 'expenses'], despesas: ['expense', 'expenses', 'budget'], preco: ['price'], precos: ['price', 'prices'], fatura: ['invoice', 'invoicing'], faturas: ['invoice', 'invoicing'],
+    emprego: ['job', 'jobs', 'career'], empregos: ['job', 'jobs', 'career'], vaga: ['job', 'jobs'], vagas: ['job', 'jobs'], trabalho: ['work', 'job', 'jobs'], projeto: ['project'], projetos: ['project', 'projects'], cliente: ['client', 'crm', 'customer'], clientes: ['crm', 'customer', 'clients'], loja: ['store', 'shop', 'e-commerce'],
+    social: ['social'], sociais: ['social'], redes: ['network', 'networks', 'social media'], grafico: ['chart', 'graph'], graficos: ['chart', 'charts', 'graph'], dados: ['data'], banco: ['database'], tabela: ['table', 'spreadsheet'], modelo: ['model', 'template'], modelos: ['model', 'models', 'templates'],
+    animacao: ['animation', 'animate'], animar: ['animation', 'animate'], ilustracao: ['illustration', 'illustrations'], ilustracoes: ['illustration', 'illustrations'], colorir: ['colorize', 'coloring'], pintura: ['painting', 'paint'], pintar: ['paint', 'painting'], papel: ['wallpaper', 'paper'],
+    computador: ['computer', 'pc', 'desktop'], janela: ['window'], janelas: ['window', 'windows'], transferencias: ['transfer'], roteador: ['router'], velocidade: ['speed'], teste: ['test', 'testing'], testar: ['test', 'testing'], wifi: ['wifi', 'wi-fi'], links: ['link', 'links', 'url'],
+    apagar: ['delete', 'erase', 'remove'], excluir: ['delete', 'remove'], apagados: ['deleted'], duplicados: ['duplicate', 'duplicates', 'dedupe'], duplicadas: ['duplicate', 'duplicates'], renomear: ['rename', 'renamer'], organizar: ['organize', 'organizer', 'manager'], organizador: ['organizer', 'manager'], visualizador: ['viewer'], visualizar: ['viewer', 'view'], leitor: ['reader', 'viewer'], ler: ['read', 'reader'],
+    escrever: ['writing', 'write', 'writer'], escrita: ['writing'], corretor: ['grammar', 'spell'], corrigir: ['grammar', 'spell', 'fix', 'repair'], gramatica: ['grammar'], resumir: ['summarize', 'summary', 'summarizer'], resumo: ['summary', 'summarize'], reparar: ['repair', 'fix'], consertar: ['repair', 'fix'],
+    receita: ['recipe', 'recipes'], receitas: ['recipe', 'recipes'], viagem: ['travel', 'trip'], habitos: ['habit', 'habits'], habito: ['habit', 'habits'], saude: ['health', 'fitness'], treino: ['workout', 'fitness'], casa: ['home', 'house'], letra: ['lyrics'], letras: ['lyrics', 'letters'], partitura: ['sheet music'], partituras: ['sheet music'], podcast: ['podcast', 'podcasts'],
+    chatbot: ['chatbot', 'chatbots', 'chat'], robo: ['bot', 'robot'], conversar: ['chat'], ligacao: ['call', 'voip'], produtividade: ['productivity'], foco: ['focus', 'pomodoro', 'app blockers'], tempo: ['time', 'time tracking'], extensao: ['extension'], extensoes: ['extension', 'extensions'], atalhos: ['shortcuts', 'hotkey', 'launcher'], servidor: ['server'], anonimo: ['anonymous'], rastreamento: ['tracking'], rastreador: ['tracker'], vazamento: ['breach', 'leak'], vazamentos: ['breach', 'leak'],
     ia: ['ai'], inteligencia: ['ai', 'intelligence'], aprendizado: ['learning', 'learn'], aprender: ['learn', 'learning'],
   };
   // sinônimos em inglês: valem para quem digita em inglês e para o que o dicionário acima traduziu.
@@ -117,6 +133,43 @@
   ENSYN.forEach(g => g.forEach(w => { if (!w.includes(' ')) EN[w] = g; }));
   EN.adblock = ['adblock', 'ad block', 'ad-block', 'block ads', 'ublock'];
   EN.sign = ['signature', 'signing', 'docusign'];
+  // assuntos de mais de uma palavra, em que traduzir palavra por palavra erra ou não acha nada: a expressão vira um termo só.
+  // Os sinônimos trazem os nomes das seções da base, que é onde está a melhor resposta. Testes: scripts/test_search.js
+  const TOPICS = [
+    [/\b(cort(ar|e|ador)|aparar) (de )?videos?\b/, ['video cutter', 'cut video', 'trim video', 'video trimmer', 'video editors']],
+    [/\b(editor(es)? (de )?videos?|edi(tar|cao) (de )?videos?|video edit(or|ors|ing))\b/, ['video editor', 'video editors', 'editor de video']],
+    [/\b(edit(ar|or|ores)|edicao) (de )?(fotos?|imagens|imagem)\b|\b(photo|image) edit(or|ors|ing)\b/, ['photo editor', 'image editor', 'photo editors', 'editing software', 'photo editing', 'image editing']],
+    [/\b(aumentar|melhorar) (a )?(resolucao|qualidade)( (de|da|das) )?(imagens|imagem|fotos?)?\b|\b(enhance|upscale) (photo|image)s?\b|\b(photo|image) (enhance|upscale)r?\b/, ['upscale', 'upscaler', 'upscaling']],
+    [/\be-?mails? (temporarios?|descartave(l|is))\b|\b(temp(orary)?|disposable) e?-?mails?\b/, ['temp mail', 'temporary mail', 'temp-mail', 'disposable email']],
+    [/\bpdf (para|em|to) (word|docx?|excel|imagem|jpg|epub)\b|\bconver(ter|sor|t) (de )?pdf\b|\bpdf converter\b/, ['pdf conversion tools', 'pdf converter', 'convert pdf', 'online pdf toolkits', 'offline pdf toolkits']],
+    [/\bassin(ar|atura) (de |digital (de )?)?(documentos?|contratos?|digital|eletronica)\b|\b(sign (documents?|contracts?)|e-?signature)\b/, ['e-signature', 'docusign', 'sign document', 'signature']],
+    [/\bextrair (o )?textos? (de|da|das) (imagem|imagens|fotos?)\b|\bimagem (para|em) texto\b|\bextract text from (an )?images?\b/, ['ocr', 'image to text']],
+    [/\blistas? de (tarefas?|afazeres)\b|\bto-?do( lists?)?\b/, ['to do lists', 'to-do lists', 'to-do apps', 'todo manager', 'todo', 'to-do']],
+    [/\b(quadros? )?kanban( boards?)?\b/, ['kanban']],
+    [/\bmapas? menta(l|is)\b|\bmind ?maps?\b/, ['mind map', 'mind mapping', 'mindmap', 'mind maps']],
+    [/\b(fazer|criar|editor de) (uma )?(apresentac(ao|oes)|slides)\b/, ['presentation', 'presentations', 'slides', 'powerpoint']],
+    [/\b(criar|fazer|gerar|criador de|gerador de) (uma? )?logo(tipo|marca)?s?\b|\blogo (maker|creator|generator)\b/, ['logo maker', 'logomaker', 'logo creator', 'logo generator', 'create logos', 'design apps']],
+    [/\bbancos? de (imagens|fotos)\b|\b(imagens|fotos) (gratis|gratuitas|livres)\b|\bstock (photo|image)s?\b/, ['stock images', 'stock photos', 'stock photo']],
+    [/\bbancos? de videos?\b|\bstock videos?\b/, ['stock videos', 'stock video', 'stock footage']],
+    [/\bpalet(a|as) (de )?cor(es)?\b/, ['color palette', 'palette generators', 'color schemes']],
+    [/\b(criar|fazer|montar|criador de|construtor de) (um )?sites?\b|\b(web)?site (builder|maker)s?\b/, ['website builder', 'website builders', 'static site generator', 'site builder']],
+    [/\b(hospedar|hospedagem)( (de |um |meu )?sites?)?\b/, ['hosting tools', 'web hosting', 'static page hosting', 'dynamic page hosting', 'website hosting']],
+    [/\bformularios?\b/, ['form builder', 'form builders', 'forms', 'survey', 'google forms', 'typeform']],
+    [/\b(encurtar|encurtador(es)?)( (de |o |um )?(links?|urls?))?\b|\b(link|url) shorteners?\b/, ['url shorteners', 'url shortener', 'link shortener', 'shorteners', 'shorten']],
+    [/\b(rodar|usar|instalar) (uma )?(ia|llm|modelos?)( de ia)? (local(mente)?|no (pc|computador)|offline)\b|\bia local\b|\brun ai locally\b|\blocal (ai|llms?)\b/, ['local ai', 'local llm', 'local llms', 'local ai frontends', 'run ai locally', 'llms locally', 'local model runner', 'local model runners']],
+    [/\b(programar|codar) com ia\b|\bia (para|pra) (programar|codigo)\b|\bai coding( tools?)?\b/, ['ai coding', 'ai web coding', 'ai coding agents', 'coding agent', 'coding harnesses', 'copilot']],
+    [/\bagentes? (de )?ia\b|\bai agents?\b/, ['ai agent', 'ai agents', 'ai agent platforms', 'agentic ai']],
+    [/\b(gerar |criar |fazer |colocar )?legendas? automaticas?\b|\bauto(matic)? (subtitles?|captions?)\b/, ['subtitles', 'subtitle', 'captions', 'auto-subs']],
+    [/\befeitos? (sonoros?|de som)\b|\bsound effects?\b|\bsfx\b/, ['sound effects', 'sound effect', 'sfx']],
+    [/\bcursos? de (programacao|codigo)\b|\baprender (a )?programa(r|cao)\b|\blearn (to code|programming)\b|\bprogramming courses?\b/, ['developer learning', 'learn to code', 'learn programming', 'programming courses', 'coding courses']],
+    [/\brecupera(r|cao) (de )?(arquivos?|dados|fotos?)( apagad[oa]s?| deletad[oa]s?| perdid[oa]s?)?\b|\b(file|data) recovery\b/, ['file recovery', 'data recovery', 'recover deleted', 'undelete']],
+    [/\blimp(ar|eza|ador) (de |do |o |meu )?(pc|computador|windows|disco)\b|\b(pc|disk) clean(er|up)\b/, ['disk cleaner', 'disk cleanup', 'system cleaner', 'cleaner', 'cleanup', 'debloat', 'bleachbit']],
+    [/\b(acesso|area de trabalho|desktop|controle) remot[oa]\b|\bacessar (o )?(pc|computador) (de longe|remot\w+)\b|\bremote (desktop|access)\b/, ['remote desktop', 'remote access', 'remote control', 'teamviewer']],
+    [/\b(transferir|transferencia|enviar|mandar|compartilhar) (de )?arquivos?( grandes?)?\b|\bfile (transfer|sharing)\b/, ['file transfer', 'file sharing', 'share files', 'send files', 'wetransfer']],
+    [/\b(agendar|agendador de|programar) (posts?|postagens|publicac(ao|oes)|redes sociais)\b|\b(schedule posts|social media (scheduler|manager|management))\b/, ['schedule posts', 'social media management', 'social media scheduling', 'social media scheduler', 'scheduling posts', 'buffer', 'hootsuite']],
+    [/\b(monitor(ar)?|acompanhar|comparar|comparador|historico) (de )?precos?\b|\bprice (track(er|ing)|histor(y|ies)|comparison)\b/, ['price tracker', 'price tracking', 'price tracker', 'price history', 'price comparison', 'price monitoring', 'camelcamelcamel']],
+    [/\b(tirar |captura de |capturar )?(print|tela)s? (da|de|do) (tela|site|pagina)\b|\b(captura|capturar|print) (de |da |a )?tela\b|\bscreenshots?\b/, ['screenshot', 'screenshot tools', 'screen capture']],
+  ];
   const PDF_KIT = new Set(['merge', 'combine', 'join', 'split', 'compress', 'compressor', 'sign', 'signature', 'edit', 'editor']);
   // onde o termo aparece: 1 = palavra inteira · .8 = começo de palavra ("record" em "recorder") · .4 = no meio ("pdf" em "ihatepdf")
   const AN = /[a-z0-9]/;
@@ -137,19 +190,24 @@
     for (const m of g) {
       if (!h.includes(m.w)) continue;
       const l = level(h, m.w);
-      if (l >= (m.lit ? (m.w.length > 2 ? .4 : .8) : m.w.length > 3 ? .8 : 1)) best = Math.max(best, m.lit ? l : l * .85);
+      if (l >= (m.lit && ALT_INTENT ? 1 : m.lit ? (m.w.length > 2 ? .4 : .8) : m.w.length > 3 ? .8 : 1)) best = Math.max(best, m.lit ? l : l * .85);
       if (best === 1) break;
     }
     return best;
   };
+  const ALT_Q = /(^|\s)(alternativa|alternativas|substituto|substitutos|parecido|semelhante|concorrente|alternative|alternatives|replacement|instead|versus)(\s|$)/;
   // consulta → grupos de termos; o item casa quando cada grupo casa com pelo menos um termo
   function parseQuery(q) {
     // "bloqueador de anúncios" / "ad blocker" é um assunto só; palavra por palavra vinham bloqueadores de chamada
-    const raw = norm(q).replace(/\b(bloque\w+ (de )?(anuncio|propaganda)s?|ads?[ -]?block\w*)\b/g, 'adblock').split(/\s+/).filter(Boolean);
+    const q0 = norm(q).replace(/\b(bloque\w+ (de )?(anuncio|propaganda)s?|ads?[ -]?block\w*)\b/g, 'adblock');
+    // assunto conhecido vira o marcador §n; o que sobrar da frase continua valendo como filtro. "alternativa a X" fala de um app, não de um assunto
+    const phr = ALT_Q.test(q0) ? q0 : TOPICS.reduce((s, [re], i) => s.replace(re, ` §${i} `), q0);
+    const raw = phr.split(/\s+/).filter(Boolean);
     let toks = raw.filter(w => !STOP.has(w));
     if (!toks.length) toks = raw;
     const pdf = toks.includes('pdf');
     return toks.map(w => {
+      if (w[0] === '§' && TOPICS[w.slice(1)]) return TOPICS[w.slice(1)][1].map(s => ({ w: s, lit: false }));
       const pt = Object.hasOwn(PTEN, w) ? PTEN[w] : null;
       const lit = !pt || pt.includes(w);   // palavra só do português ("som") não casa no meio das inglesas ("awesome")
       const syn = new Set([w, ...(pt || [])]);
@@ -210,7 +268,7 @@
   }
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
-  let words = [], HL = null, ALT_INTENT = false, QID = 0;
+  let words = [], HL = null, ALT_INTENT = false, QID = 0, LOOSE = false;
   // casa com a busca? guardado por consulta: a página pergunta isso três vezes por item (lista, índice e abas)
   function textMatch(x) {
     if (!words.length) return true;
@@ -363,6 +421,30 @@
     </section>`;
   }
 
+  // ── destaques (highlights.js): seis ferramentas por semana + projetos em alta nas últimas duas semanas ──
+  function highlightsHome() {
+    const byUrl = new Map();
+    ITEMS.forEach(x => { if (x.kind === 't' && !byUrl.has(normUrl(x.url))) byUrl.set(normUrl(x.url), x); });
+    const pool = (window.HIGHLIGHTS || []).map(h => ({ h, x: byUrl.get(normUrl(h.url)) })).filter(o => o.x);
+    const pins = pool.filter(o => o.h.pin).slice(0, 6), rest = pool.filter(o => !o.h.pin);
+    const free = Math.min(6 - pins.length, rest.length), week = Math.floor((NOW / DAY + 3) / 7);   // vira na segunda-feira (UTC)
+    const tools = pins.concat(Array.from({ length: free }, (_, i) => rest[(week * free + i) % rest.length]));
+    // em alta: visto no Trending nos 14 dias antes da última coleta; quem mora lá (mais de 30 dias) já está no hall da fama
+    const repos = ITEMS.filter(x => x.kind === 'r' && !x.archived && x.desc && x.last_seen);
+    const last = repos.reduce((m, x) => x.last_seen > m ? x.last_seen : m, '');
+    const hot = repos.filter(x => Date.parse(last) - Date.parse(x.last_seen) < 14 * DAY && x.days <= 30)
+      .sort((a, b) => (b.stars || 0) - (a.stars || 0)).slice(0, 5);
+    if (!tools.length && !hot.length) return '';
+    return `<section class="highlights" aria-labelledby="hlH">
+      <div class="tasks-head"><h2 id="hlH">${t('hi.title')}</h2><p>${t('hi.lede')}</p></div>
+      <div class="${tools.length && hot.length ? 'ch-split' : ''}">
+        ${tools.length ? `<div><div class="block-h"><span class="kind">${t('hi.tools')}</span></div>
+          <div class="grid">${tools.map(o => card({ ...o.x, desc: tr(o.h.why) })).join('')}</div></div>` : ''}
+        ${hot.length ? `<div><div class="block-h"><span class="kind r">${t('hi.repos')}</span></div>
+          <ol class="replist">${hot.map(repoRow).join('')}</ol></div>` : ''}
+      </div></section>`;
+  }
+
   // ── modo navegar: um capítulo por categoria ────────────────────────────────
   // intervalo entre capítulos: os repos que ficaram mais tempo em alta, em lista tipográfica grande
   function hallOfFame() {
@@ -378,7 +460,7 @@
     </section>`;
   }
   function renderChapters() {
-    $('main').innerHTML = answersHome() + CATS.map((c, i) => {
+    $('main').innerHTML = answersHome() + highlightsHome() + CATS.map((c, i) => {
       const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
       const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
       if (!tools.length && !repos.length) return '';
@@ -465,6 +547,7 @@
     let html = `<div class="results-head"><h2>${title()}</h2>
       <span class="count">${S.type === 'all' ? t('res.count', { t: num(nt), r: num(nr) }) : num(list.length)}</span>
       <button class="link clear" data-clear>${t('res.clear')}</button></div>` + shareBar(list) + sectionChips() + (answer ? answerBlock(answer) : '') +
+      (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (osint ? `<p class="note">${t('res.osint')}</p>` : '');
     if (!list.length) {
       html += `<div class="empty"><h3>${S.fav ? t('empty.saved') : t('empty.none')}</h3>
@@ -536,7 +619,13 @@
     const ans = answerFor();
     if (ans && ITEMS.filter(x => x.kind === 't' && textMatch(x)).length < 3) { words = parseQuery(ans.more || ans.q[0]); QID++; }
     // "alternativa a / substituto de X": muda o ranqueamento e tira o próprio X (ver matches/order)
-    ALT_INTENT = !!S.q && words.length > 0 && /(^|\s)(alternativa|alternativas|substituto|substitutos|parecido|semelhante|concorrente|alternative|alternatives|replacement|instead|versus)(\s|$)/.test(norm(S.q));
+    ALT_INTENT = !!S.q && words.length > 0 && ALT_Q.test(norm(S.q));
+    // nenhum item tem tudo o que foi digitado: tira o termo que menos aparece até achar algo (e a página avisa)
+    LOOSE = false; QID++;
+    while (words.length > 1 && !ALT_INTENT && !ITEMS.some(x => textMatch(x))) {
+      const freq = words.map(g => ITEMS.reduce((n, x) => n + (hit(x.hay, g) ? 1 : 0), 0));
+      words.splice(freq.indexOf(Math.min(...freq)), 1); LOOSE = true; QID++;
+    }
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
     syncControls(); renderIndex(); updateTypeCounts();
