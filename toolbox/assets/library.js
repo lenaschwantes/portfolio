@@ -400,7 +400,7 @@
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
         ${showDesc(x) ? `<p class="c-desc">${hl(x.desc)}</p>` : ''}
-        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.tags.slice(0, 2).map(tg => `<span>${hl(tagName(tg))}</span>`).join('')}</div>
+        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.tags.slice(0, 2).map(tg => `<span class="tg">${hl(tagName(tg))}</span>`).join('')}</div>
         <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
       </article>`;
     }
@@ -759,7 +759,7 @@
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(', ')}</dd>` : ''}
           ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(', ')}</dd>` : ''}
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? `, ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
-          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd>${x.tags.map(tg => esc(tagName(tg))).join(', ')}</dd>` : ''}</dl>
+          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd class="d-tags">${x.tags.map(tg => esc(tagName(tg))).join(', ')}</dd>` : ''}</dl>
         ${actions}
         ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
         ${near.length ? `<div class="d-h">${t('d.more', { x: esc(x.sub ? I18N.topic(x.sub) : secName(x.section)) })}</div><ul class="rel">${near.map(relRow).join('')}</ul>` : ''}`;
@@ -1113,7 +1113,7 @@
   };
   // primeira etapa: a home aparece com o home.json, sem esperar a base
   function bootHome(h) {
-    setHome(h); initData(h.tools, h.repos); indexItems(); applyPt(I18N.lang === 'pt' ? h.pt : h.en);
+    setHome(h); I18N.addTags(h.tags); initData(h.tools, h.repos); indexItems(); applyPt(I18N.lang === 'pt' ? h.pt : h.en);
     DATA = 'home'; readURL(); syncControls(); renderWaiting(); firstShow();
   }
   // segunda etapa: a base inteira chegou. A home já desenhada fica como está (os cartões são os mesmos)
@@ -1134,18 +1134,24 @@
   const bootWithDesc = () => {
     boot();
     const get = f => f.then(r => r.ok ? r.json() : {}).catch(() => ({}));   // se um arquivo falhar, o outro ainda entra
+    // as notas em português entram junto com as descrições
+    const tagsPt = I18N.lang === 'pt' ? get(fetch('tags_pt.json?v=e3def809')).then(I18N.addTags) : null;
     Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=e8d18cb3')), get(fetch('desc_pt_tools.json?v=8ab55f30'))]
-      : [get(fetch('desc_en.json?v=268dd540'))]).then(maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
+      : [get(fetch('desc_en.json?v=268dd540'))]).then(async maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
       const map = Object.assign({}, ...maps);
+      await tagsPt;
       applyPt(map);
       if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
       document.querySelectorAll('#main [data-open]').forEach(el => {
         const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
+        if (x && tagsPt) { const sp = el.querySelectorAll('.c-meta .tg'); x.tags.slice(0, 2).forEach((tg, i) => { if (sp[i]) sp[i].innerHTML = hl(tagName(tg)); }); }
         if (!d || !x?.en) return;
         if (x.kind === 't' && !showDesc(x)) d.remove(); else d.innerHTML = hl(x.desc);
       });
       const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
       if (o?.en && dd) dd.textContent = tidy(o.desc);
+      const dt = document.querySelector('#dBody .d-tags');
+      if (o && dt && tagsPt) dt.textContent = o.tags.map(tagName).join(', ');
       // "mais como esta" no painel
       if (o) document.querySelectorAll('#dBody [data-open]').forEach(el => { const d = el.querySelector('.r-desc'), x = BY_ID.get(el.dataset.open); if (d && x?.en) d.textContent = tidy(x.desc); });
     }).catch(() => {});
@@ -1169,7 +1175,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=67a6a331').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=489c1ab6').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();

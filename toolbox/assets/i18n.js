@@ -555,6 +555,7 @@
   const sec = s => lang === 'pt' ? (SEC_PT[s] || s) : s;
   const topic = s => lang === 'pt' ? (SUB_PT[s] || SEC_PT[s] || s) : s;
   const tag = tg => lang === 'pt' ? (TAG_PT[tg] || tg) : tg;
+  const addTags = m => { for (const k in m) TAG_PT[k] ??= m[k]; };   // notas menos comuns: vêm do home.json e do tags_pt.json
   const num = n => Number(n).toLocaleString(lang === 'pt' ? 'pt-BR' : 'en-US');
 
   function apply(root = document) {
@@ -577,5 +578,5 @@
   const ti = document.querySelector('title');
   if (lang === 'pt' && ti?.dataset.pt) document.title = ti.dataset.pt;
 
-  window.I18N = { lang, t, cat, sec, topic, tag, num, apply, set };
+  window.I18N = { lang, t, cat, sec, topic, tag, addTags, num, apply, set };
 })();
