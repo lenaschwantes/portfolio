@@ -64,9 +64,9 @@
   }
   // busca bilíngue: minúsculas + sem acento, para o texto do item e para a consulta
   const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  function indexItems() {
-    ITEMS.forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nn = norm(x.name); x.ahay = norm((x.alt || []).join(' ')); x.shay = norm(x.section + ' ' + x.sub); x.khay = norm((x.kw || []).join(' ')); });
-    BY_ID = new Map(ITEMS.map(x => [x.id, x]));
+  function indexItems(from = 0, to = ITEMS.length) {
+    ITEMS.slice(from, to).forEach(x => { x.hay = norm(x.name + ' ' + x.desc + ' ' + x.tags.join(' ') + ' ' + x.section + ' ' + x.sub + ' ' + (x.lang || '') + ' ' + (x.alt || []).join(' ') + ' ' + (x.kw || []).join(' ')); x.nn = norm(x.name); x.ahay = norm((x.alt || []).join(' ')); x.shay = norm(x.section + ' ' + x.sub); x.khay = norm((x.kw || []).join(' ')); });
+    if (to >= ITEMS.length) BY_ID = new Map(ITEMS.map(x => [x.id, x]));
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
@@ -408,10 +408,11 @@
     return textMatch(x);
   }
   function renderIndex() {
-    const pool = ITEMS.filter(matchNoCat);
-    const counts = {}; pool.forEach(x => counts[x.cat] = (counts[x.cat] || 0) + 1);
+    const counts = {}; let total = 0;
+    if (HOME) CATS.forEach(c => { const n = HOME.counts.cats[c]; if (n) total += counts[c] = n.t + n.live; });
+    else ITEMS.forEach(x => { if (matchNoCat(x)) { counts[x.cat] = (counts[x.cat] || 0) + 1; total++; } });
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
-      <li><button data-cat="" aria-current="${!S.cat}"><span class="no">00</span><span>${t('idx.all')}</span><span class="ct">${num(pool.length)}</span></button></li>` +
+      <li><button data-cat="" aria-current="${!S.cat}"><span class="no">00</span><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
       CATS.filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}">
         <span class="no">${String(i + 1).padStart(2, '0')}</span><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
   }
@@ -450,7 +451,7 @@
   document.addEventListener('toggle', e => { if (e.target.matches?.('.kit') && e.target.open) kitOpen = e.target.dataset.kit; }, true);
   const kitIds = id => KITS.find(k => k.id === id).steps.map(st => ITEMS.filter(x => x.kind === 't' && normUrl(x.url) === normUrl(st[2])).sort((a, b) => b.pick - a.pick)[0]?.id).filter(Boolean);
   function kitDo(d) {
-    if (DATA !== 'ready') return toast(t('load.wait'));
+    if (DATA !== 'ready' && !HOME) return toast(t('load.wait'));
     const ids = kitIds(d.kitsave || d.kitlink);
     if (d.kitlink) return copy(location.origin + location.pathname + '?list=' + encList(ids) + (I18N.lang !== 'en' ? '&l=' + I18N.lang : ''), t('toast.copied'));
     ids.forEach(id => saved.add(id)); persist(); toast(t('kit.saved', { n: ids.length })); document.dispatchEvent(new Event('toolbox:party'));
@@ -495,27 +496,40 @@
         <span class="il-days">${x.days}<small>${t('hof.days')}</small></span></button></li>`).join('')}</ol>
     </section>`;
   }
-  function renderChapters() {
-    $('main').innerHTML = kitsHome() + highlightsHome() + CATS.map((c, i) => {
+  // home leve (home.json): poucos itens mais os totais; os cartões saem dela enquanto a base inteira carrega
+  let HOME = null;
+  const setHome = h => { HOME = h; };
+  function homeCounts() {
+    const cats = {};
+    for (const x of ITEMS) {
+      const c = cats[x.cat] ||= { t: 0, r: 0, live: 0, secs: [] };
+      if (x.kind === 'r') { c.r++; if (!x.archived) c.live++; }
+      else { c.t++; if (c.secs.length < 8 && !c.secs.includes(x.section)) c.secs.push(x.section); }
+    }
+    return { cats, tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length };
+  }
+  function homeHtml() {
+    const N = HOME ? HOME.counts : homeCounts();
+    return kitsHome() + highlightsHome() + CATS.map((c, i) => {
       const tools = ITEMS.filter(x => x.kind === 't' && x.cat === c);
       const repos = ITEMS.filter(x => x.kind === 'r' && x.cat === c && !x.archived);
       if (!tools.length && !repos.length) return '';
       const topT = order(tools.slice()).slice(0, 7);
       const topR = repos.slice().sort((a, b) => b.days - a.days || (b.stars || 0) - (a.stars || 0)).slice(0, 6);
-      const secs = [...new Set(tools.map(x => x.section))].slice(0, 8);
-      const nRepoAll = ITEMS.filter(x => x.kind === 'r' && x.cat === c).length;
+      const { t: nTools, r: nRepoAll, secs } = N.cats[c];
       return `<section class="chapter" id="ch-${i + 1}">
         <div class="ch-head"><span class="ch-no">${String(i + 1).padStart(2, '0')}</span><h2>${esc(catName(c))}</h2>
-          <span class="count">${num(tools.length)} ${t('ch.tools')}${nRepoAll ? ` · ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
+          <span class="count">${num(nTools)} ${t('ch.tools')}${nRepoAll ? ` · ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
           ${secs.length ? `<div class="ch-secs">${secs.map(s => `<button data-cat="${esc(c)}" data-sec="${esc(s)}">${esc(secName(s))}</button>`).join('')}</div>` : ''}</div>
         <div class="${topR.length && topT.length ? 'ch-split' + (i % 2 ? ' flip' : '') : ''}">
-          ${topT.length ? `<div><div class="block-h"><span class="kind">${t('blk.tools')}</span><button data-cat="${esc(c)}" data-type="tools">${t('blk.allTools', { n: num(tools.length) })}</button></div>
+          ${topT.length ? `<div><div class="block-h"><span class="kind">${t('blk.tools')}</span><button data-cat="${esc(c)}" data-type="tools">${t('blk.allTools', { n: num(nTools) })}</button></div>
             <div class="grid">${topT.map(card).join('')}</div></div>` : ''}
           ${topR.length ? `<div><div class="block-h"><span class="kind r">${t('blk.repos')}</span><button data-cat="${esc(c)}" data-type="repos">${t('blk.allRepos', { n: num(nRepoAll) })}</button></div>
             <ol class="replist">${topR.map(repoRow).join('')}</ol></div>` : ''}
         </div></section>` + (i === 1 ? hallOfFame() : '');
     }).join('');
   }
+  const renderChapters = () => { $('main').innerHTML = homeHtml(); };
 
   // ── modo explorar: filtros, seções e resultados ────────────────────────────
   let list = [], shown = 0;
@@ -615,9 +629,11 @@
   // ── controles ──────────────────────────────────────────────────────────────
   // antes de os dados chegarem: mostra que está carregando (nunca "nada encontrado") e guarda a busca na URL,
   // que o boot lê quando os dados chegam
-  let DATA = 'loading';
+  let DATA = 'loading';   // loading → home (só os itens da home) → ready (base inteira); ou error
+  const homeReady = () => HOME && browsing() && S.sort === 'rec';
   function renderWaiting() {
     const m = $('main'), err = DATA === 'error';
+    if (homeReady()) { renderIndex(); updateTypeCounts(); m.removeAttribute('aria-busy'); renderChapters(); if (err) m.insertAdjacentHTML('afterbegin', `<p class="more-line" role="status">${t('load.err')}</p>`); return syncDrawer(); }
     m.setAttribute('aria-busy', String(!err));
     const a = answerFor();   // a resposta já aparece enquanto o resto carrega
     m.innerHTML = (browsing() ? kitsHome() : `<div class="results-head"><h2>${err ? '' : title()}</h2></div>` + (a ? answerBlock(a) : '')) + `
@@ -644,8 +660,9 @@
   }
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
   function updateTypeCounts() {
-    const m = ITEMS.filter(x => matches(x, true));
-    const nt = m.filter(x => x.kind === 't').length, nr = m.length - nt;
+    let nt = 0, nr = 0;
+    if (HOME) Object.values(HOME.counts.cats).forEach(c => { nt += c.t; nr += c.live; });
+    else ITEMS.forEach(x => { if (matches(x, true)) x.kind === 't' ? nt++ : nr++; });
     const map = { all: nt + nr, tools: nt, repos: nr };
     document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
   }
@@ -670,11 +687,13 @@
     }
     const w = words.flat().map(m => (m.lit && m.w.length > 2 ? '' : '\\b') + m.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (m.w.length > (m.lit ? 2 : 3) ? '' : 's?\\b'));
     HL = w.length ? new RegExp(w.join('|'), 'gi') : null;
-    syncControls(); renderIndex(); updateTypeCounts();
-    browsing() ? (renderChapters(), $('more').textContent = '') : renderExplore();
+    syncControls();
+    if (!opts.keepHome) { renderIndex(); updateTypeCounts(); }   // mantida: refazer o índice zeraria a rolagem dele
+    if (!browsing()) renderExplore();
+    else { if (!opts.keepHome) renderChapters(); $('more').textContent = ''; }
     // o leitor de tela ouve só o total: com aria-live na lista, cada busca lia todos os cartões
     $('srCount').textContent = browsing() ? '' : (document.querySelector('#main .count')?.textContent || '') + (S.type === 'all' ? '' : ' ' + t(S.type === 'tools' ? 'type.tools' : 'type.repos'));
-    syncDrawer();
+    if (!opts.keepHome) syncDrawer();
     if (opts.top) toLibrary(TB.reduced);
     document.dispatchEvent(new Event('toolbox:render'));   // a Helena (hello.js) acompanha a busca
   }
@@ -829,7 +848,7 @@
   // ── início ─────────────────────────────────────────────────────────────────
   function initStats() {
   document.querySelectorAll('[data-count]').forEach(el => {
-    const n = { tools: nT, repos: nR, picks: ITEMS.filter(x => x.pick).length, cats: CATS.length }[el.dataset.count] ?? 0;
+    const n = { tools: HOME ? HOME.counts.tools : nT, repos: HOME ? HOME.counts.repos : nR, picks: HOME ? HOME.counts.picks : ITEMS.filter(x => x.pick).length, cats: CATS.length }[el.dataset.count] ?? 0;
     el.textContent = num(n);
     if (window.gsap && !TB.reduced) {
       const o = { v: 0 };
@@ -837,7 +856,6 @@
     }
   });
   $('updated').textContent = TOOLS_META.generated;
-  // colagem da abertura: uma escolha a dedo por seção, espalhadas na metade direita,
   }
   const FAMOUS = ['Notion', 'Adobe Photoshop', 'Slack', 'Google Analytics', 'Figma', 'Trello', 'ChatGPT', 'Zapier', 'Vercel',
     'Canva', 'Dropbox', 'Zoom', 'Claude Code', 'Postman', 'Jira', 'Google Docs', '1Password', 'Airtable', 'Miro', 'Obsidian'];
@@ -908,12 +926,28 @@
 
   // descrições em PT (repos): carregadas só no modo PT; cai no inglês se faltar ou falhar
   const applyPt = map => { for (const x of ITEMS) { if (x.kind !== 'r') continue; const pt = map[x.desc]; if (pt) { x.hay += ' ' + norm(pt); x.desc = pt; } } };
+  let shownOnce = false;
+  const firstShow = () => {
+    if (shownOnce) return; shownOnce = true; persist();
+    requestAnimationFrame(() => setTimeout(() => { initStats(); TB.smooth(); TB.intro(); }));   // depois de os cartões aparecerem: a animação obriga a medir a página
+  };
+  // primeira etapa: a home aparece com o home.json, sem esperar a base
+  function bootHome(h) {
+    setHome(h); initData(h.tools, h.repos); indexItems(); applyPt(I18N.lang === 'pt' ? h.pt : h.en);
+    DATA = 'home'; readURL(); syncControls(); renderWaiting(); firstShow();
+  }
+  // segunda etapa: a base inteira chegou. A home já desenhada fica como está (os cartões são os mesmos)
   const boot = () => {
     if (qt) typed();   // o que foi digitado há menos de 180 ms também conta
-    const typing = document.activeElement === $('q');
+    const typing = document.activeElement === $('q'), open = DATA === 'home' && S.open;
     DATA = 'ready'; $('main').removeAttribute('aria-busy');
-    persist(); readURL(); render(); phrase.apps(); initStats();
-    TB.smooth(); TB.intro();
+    readURL();
+    const keepHome = !!document.querySelector('#main .chapter') && browsing() && S.sort === 'rec';
+    HOME = null;
+    render({ keepHome }); firstShow(); phrase.apps();
+    // painel: se já estava aberto, só completa as listas (mais como esta, parecidos), sem mexer no foco nem na rolagem
+    if (keepHome && (!open || open !== S.open)) syncDrawer();
+    else if (keepHome && S.open) { const b = $('dBody'), y = b.scrollTop, f = b.contains(document.activeElement); if (!f) { b.innerHTML = drawerHtml(BY_ID.get(S.open)); b.scrollTop = y; } if (S.open.startsWith('r:')) fillSimilar(BY_ID.get(S.open)); }
     // link com busca, categoria, salvos ou lista (?q=, ?cat=…) abre já nos resultados, não no topo do hero
     if (!browsing() && !typing) {
       const toResults = () => toLibrary(true);
@@ -937,11 +971,21 @@
       if (o?.kind === 'r' && dd && o.desc) dd.textContent = o.desc;
     }).catch(() => {});
   };
-  // dados grandes por fetch (JSON): tira ~2,9 MB de parse do caminho de render; shell e hero ficam de pé enquanto carregam
-  Promise.all([
+  // a base inteira (~5 MB de JSON) é preparada em fatias, para não travar a rolagem e os toques
+  const breathe = () => new Promise(r => setTimeout(r));
+  const loadAll = () => Promise.all([
     fetch('tools.json?v=7ad8dbf7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=f773d56b').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-  ]).then(([TOOLS, REPOS]) => { initData(TOOLS, REPOS); indexItems(); bootWithDesc(); })
-    .catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
+  ]).then(async ([TOOLS, REPOS]) => {
+    const old = ITEMS.splice(0);   // a home continua clicável: BY_ID só troca no fim
+    try { initData(TOOLS, REPOS); } catch (e) { ITEMS.splice(0, Infinity, ...old); throw e; }
+    if (HOME) { const small = I18N.lang === 'pt' ? HOME.pt : HOME.en; for (let i = 0; i < ITEMS.length; i += 1500) { await breathe(); indexItems(i, i + 1500); } applyPt(small); }
+    else indexItems();
+    bootWithDesc();
+  }).catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
+  const early = browsing() && S.sort === 'rec';   // entrou pela home
+  if (early) fetch('home.json?v=f2d6173e').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+    .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
+  else loadAll();
 })();

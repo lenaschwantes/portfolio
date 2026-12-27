@@ -102,6 +102,7 @@ body.leaving{opacity:0}
 .topbar .hint{color:var(--muted);white-space:nowrap}
 .topbar>*,.topnav a{flex-shrink:0;white-space:nowrap}
 @media (max-width:1100px){.topbar .hint{display:none}}
+@media (max-width:900px){.topbar .long{display:none}}   /* tablet: os rótulos longos empurravam o topo para fora da tela */
 .lang-btn{display:inline-flex;align-items:center;gap:7px;font:600 13px var(--mono);letter-spacing:.04em;padding:6px 11px;border:1px solid var(--line);border-radius:var(--r);color:var(--fg)}
 .lang-btn:hover{border-color:var(--fg);color:var(--fg);background:var(--bg-2)}
 /* bandeira do idioma de destino: SVG (emoji de bandeira não renderiza no Windows) */

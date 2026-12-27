@@ -315,6 +315,10 @@
 .clone-details summary::before{content:'▸ ';font-size:11px}
 .clone-details[open] summary::before{content:'▾ '}
 
+/* capítulos fora da tela só são montados quando a pessoa chega perto (a home tem dezenas de telas no celular) */
+.chapter,.interlude{content-visibility:auto;contain-intrinsic-size:auto 1100px}
+@media (max-width:760px){.chapter{contain-intrinsic-size:auto 1900px}}
+
 /* ── responsivo ── */
 @media (max-width:1100px){
   /* minmax(0,1fr): conteúdo longo não pode alargar a coluna além da tela */

@@ -10,9 +10,11 @@
 <meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://helena.schwantes.com.br/toolbox/">
-<!-- dados (tools/repos): inicia o download ja na analise do HTML; prioridade baixa p/ nao competir com o CSS do 1o paint. o fetch no library.js reaproveita o preload (URL igual, com o mesmo ?v=). stamp_assets.py mantem o ?v= em sincronia. -->
-<link rel="preload" href="tools.json?v=7ad8dbf7" as="fetch" crossorigin fetchpriority="low">
-<link rel="preload" href="repos.json?v=f773d56b" as="fetch" crossorigin fetchpriority="low">
+<!-- dados: a home usa só o home.json (leve). tools/repos são a base inteira; early.js adianta o download quando o link já abre em resultados -->
+<link rel="preload" href="home.json?v=f2d6173e" as="fetch" crossorigin>
+<link rel="x-data" href="tools.json?v=7ad8dbf7">
+<link rel="x-data" href="repos.json?v=f773d56b">
+<script src="assets/early.js?v=ad6d45d5" async></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ravena's toolbox">
 <meta property="og:title" content="ravena's toolbox — useful tools and open-source projects">
@@ -35,8 +37,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=dc384f28">
-<link rel="stylesheet" href="assets/library.css?v=a1acc4fb">
+<link rel="stylesheet" href="assets/site.css?v=a74ecfa8">
+<link rel="stylesheet" href="assets/library.css?v=a4ea6247">
 </head>
 <body>
 
@@ -134,7 +136,7 @@
 <script src="assets/answers.js?v=93595fc9" defer></script>
 <script src="assets/kits.js?v=2a41e39a" defer></script>
 <script src="assets/highlights.js?v=1e4a210a" defer></script>
-<script src="assets/library.js?v=1785e596" defer></script>
+<script src="assets/library.js?v=68f45fd2" defer></script>
 <script src="assets/hello.js?v=4d69736b" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->
 <script data-goatcounter="https://toolbox-chaoticravena.goatcounter.com/count" async src="vendor/goatcounter.js?v=d3dfb7b0"></script>
