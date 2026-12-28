@@ -187,6 +187,7 @@
 .il-list button:focus-visible{outline-color:var(--repo)}
 
 
+.home-more{display:none}
 .chapter,.interlude{content-visibility:auto;contain-intrinsic-size:auto 560px}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -444,6 +445,10 @@
   .hero.on{padding:var(--s3)}
   .hero.on .phrase{font-size:24px}
   .chapter{padding:var(--s4) var(--s3)}
+  .main:not(.all) .rest{display:none}
+  .main:not(.all) .home-more{display:block;padding:var(--s4) var(--s3)}
+  .home-more .btn{width:100%;min-height:48px}
+  .chapter h2:focus{outline:0}
   .ch-head{grid-template-columns:minmax(0,1fr);gap:var(--s2);margin-bottom:var(--s3)}
   .ch-secs{display:none}
   .chapter .grid .card:first-child{grid-column:auto;grid-row:auto}

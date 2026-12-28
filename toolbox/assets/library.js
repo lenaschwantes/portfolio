@@ -648,7 +648,7 @@
     if (!KITS.length) return '';
     return `<section class="kits" aria-labelledby="kitsH">
       <div class="tasks-head"><h2 id="kitsH">${t('kit.title')}</h2><p>${t('kit.lede')}</p></div>
-      ${kitsForMe().map((k, i) => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${(kitOpen === undefined ? !i : k.id === kitOpen) ? ' open' : ''}>
+      ${kitsForMe().map((k, i) => `<details class="kit" name="kit" data-kit="${esc(k.id)}"${(kitOpen === undefined ? !i && !matchMedia('(max-width:760px)').matches : k.id === kitOpen) ? ' open' : ''}>
         <summary><span class="kit-name">${esc(tr(k.name))}</span><span class="kit-n">${t('kit.steps', { n: k.steps.length })}</span></summary>
         <ol class="kit-steps">${k.steps.map(([what, name, url], i) => `<li><span class="kit-no">${i + 1}</span><span class="kit-what">${esc(tr(what))}</span>
           <a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${icon(url, name, 28)}<span>${esc(name)}</span></a></li>`).join('')}</ol>
@@ -691,7 +691,7 @@
   // intervalo entre capítulos: os repos que ficaram mais tempo em alta, em lista tipográfica grande
   function hallOfFame() {
     const top = ITEMS.filter(x => x.kind === 'r').sort((a, b) => b.days - a.days).slice(0, 5);
-    return `<section class="interlude" aria-labelledby="hof">
+    return `<section class="interlude rest" aria-labelledby="hof">
       <div class="il-head"><h2 id="hof">${t('hof.title')}</h2>
         <p class="il-note">${t('hof.note')}</p></div>
       <ol class="il-list">${top.map(x => `<li><button data-open="${esc(x.id)}">
@@ -707,6 +707,8 @@
     for (const x of ITEMS) { if (x.kind !== 't') continue; const l = cats[x.cat].secs ||= []; if (l.length < 8 && !l.includes(x.section)) l.push(x.section); }
     return { cats, tools, repos, picks: ITEMS.filter(x => x.pick).length };
   }
+  // no celular a home mostra só as primeiras categorias (as dos assuntos da pessoa, se ela respondeu); as outras (.rest) abrem com um botão
+  const FIRST = 3;
   function homeHtml() {
     const N = HOME ? HOME.counts : homeCounts();
     return forYou() + causesHome() + (PRO.goal === 'browse' ? highlightsHome() + kitsHome() : kitsHome() + highlightsHome()) + catsForMe().map((c, i) => {
@@ -716,7 +718,7 @@
       const topT = order(tools.slice()).slice(0, 3);
       const topR = repos.slice().sort((a, b) => b.days - a.days || (b.stars || 0) - (a.stars || 0)).slice(0, 3);
       const { t: nTools, r: nRepoAll, secs = [] } = N.cats[c];
-      return `<section class="chapter" id="ch-${i + 1}">
+      return `<section class="chapter${i < FIRST ? '' : ' rest'}" id="ch-${i + 1}">
         <div class="ch-head"><h2>${esc(catName(c))}</h2>
           <span class="count">${num(nTools)} ${t('ch.tools')}${nRepoAll ? `, ${num(nRepoAll)} ${t('ch.repos')}` : ''}</span>
           ${secs.length ? `<div class="ch-secs">${secs.map(s => `<button data-cat="${esc(c)}" data-sec="${esc(s)}">${esc(secName(s))}</button>`).join('')}</div>` : ''}</div>
@@ -726,7 +728,7 @@
           ${topR.length ? `<div><div class="block-h"><span class="kind r">${t('blk.repos')}</span><button data-cat="${esc(c)}" data-type="repos">${t('blk.allRepos', { n: num(nRepoAll) })}</button></div>
             <ol class="replist">${topR.map(repoRow).join('')}</ol></div>` : ''}
         </div></section>` + (i === 1 ? hallOfFame() : '');
-    }).join('');
+    }).join('') + `<p class="home-more"><button class="btn" type="button" data-morecats>${t('home.more', { n: CATS.length - FIRST })}</button></p>`;
   }
   const renderChapters = () => { $('main').innerHTML = homeHtml(); };
 
@@ -1016,10 +1018,14 @@
   // ── eventos ────────────────────────────────────────────────────────────────
   document.addEventListener('click', e => {
     if (e.target.closest('a')) return;
-    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-why],[data-only],[data-ask],[data-kitsave],[data-kitlink]');
+    const el = e.target.closest('[data-save],[data-copy],[data-share],[data-cat],[data-type],[data-sec],[data-sub],[data-open],[data-clear],[data-why],[data-only],[data-ask],[data-kitsave],[data-kitlink],[data-morecats]');
     if (!el) return;
     const d = el.dataset;
     if (d.kitsave || d.kitlink) return kitDo(d);
+    if ('morecats' in d) {   // mostra o resto e leva o teclado para a primeira categoria nova
+      $('main').classList.add('all');
+      const h = document.querySelector('.chapter.rest h2'); h.tabIndex = -1; return h.focus({ preventScroll: true });
+    }
     if (d.ask) return update({ q: d.ask, type: 'all', cat: '', sec: '', sub: '', pick: false, only: '', fav: false, list: null, open: null }, { top: true });
     if (d.share) return share(d.share);
     if (d.save) {
