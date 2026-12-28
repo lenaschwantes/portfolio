@@ -51,7 +51,7 @@
 </header>
 
 <main class="skill">
-  <h1>repo-scout</h1>
+  <h1>toolbox</h1>
   <p class="lede" data-i18n="skill.lede">Ask Claude “is there a tool for X?” and it looks in this library and on GitHub before answering, instead of relying on memory.</p>
   <p class="need" data-i18n="skill.what">A skill is a set of instructions for Claude Code, Anthropic’s programming assistant. Once installed, it is used whenever your question calls for it.</p>
 
@@ -61,31 +61,33 @@
     <button class="os-tab" type="button" role="tab" id="tab-win" aria-controls="cmd-win" tabindex="-1" data-os="win" aria-selected="false">Windows</button>
   </div>
   <div class="cmd" role="tabpanel" id="cmd-unix" aria-labelledby="tab-unix" data-os="unix">
-    <div class="cmd-head"><span class="cmd-label">bash</span><button class="copy" type="button" data-cmd="mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
+    <div class="cmd-head"><span class="cmd-label">bash</span><button class="copy" type="button" data-cmd="mkdir -p ~/.claude/skills/toolbox &amp;&amp; cd ~/.claude/skills/toolbox
 curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
-curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
-    <pre tabindex="0"><code>mkdir -p ~/.claude/skills/repo-scout &amp;&amp; cd ~/.claude/skills/repo-scout
+curl -fO https://helena.schwantes.com.br/toolbox/skill/toolbox.py" data-i18n="skill.copy">Copy</button></div>
+    <pre tabindex="0"><code>mkdir -p ~/.claude/skills/toolbox &amp;&amp; cd ~/.claude/skills/toolbox
 curl -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
-curl -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
+curl -fO https://helena.schwantes.com.br/toolbox/skill/toolbox.py</code></pre>
   </div>
   <div class="cmd" role="tabpanel" id="cmd-win" aria-labelledby="tab-win" data-os="win" hidden>
-    <div class="cmd-head"><span class="cmd-label">PowerShell</span><button class="copy" type="button" data-cmd="New-Item -ItemType Directory -Force &quot;$HOME\.claude\skills\repo-scout&quot; | Out-Null; cd &quot;$HOME\.claude\skills\repo-scout&quot;
+    <div class="cmd-head"><span class="cmd-label">PowerShell</span><button class="copy" type="button" data-cmd="New-Item -ItemType Directory -Force &quot;$HOME\.claude\skills\toolbox&quot; | Out-Null; cd &quot;$HOME\.claude\skills\toolbox&quot;
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
-curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py" data-i18n="skill.copy">Copy</button></div>
-    <pre tabindex="0"><code>New-Item -ItemType Directory -Force "$HOME\.claude\skills\repo-scout" | Out-Null; cd "$HOME\.claude\skills\repo-scout"
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/toolbox.py" data-i18n="skill.copy">Copy</button></div>
+    <pre tabindex="0"><code>New-Item -ItemType Directory -Force "$HOME\.claude\skills\toolbox" | Out-Null; cd "$HOME\.claude\skills\toolbox"
 curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/SKILL.md
-curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
+curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/toolbox.py</code></pre>
   </div>
   <p class="need" data-i18n-html="skill.needs">Needs Python 3. Live GitHub search also needs the <a href="https://cli.github.com" target="_blank" rel="noopener">GitHub CLI</a>, logged in.</p>
 
+  <p class="need" data-i18n-html="skill.old">Had the old version, <code>repo-scout</code>? It no longer downloads the data. Delete the <code>repo-scout</code> folder in <code>~/.claude/skills</code> and install this one.</p>
+
   <h2 data-i18n="skill.try">Try it</h2>
-  <div class="cmd"><pre tabindex="0"><code>python ~/.claude/skills/repo-scout/scout.py --tools "pdf|merge" --top 3</code></pre></div>
-  <p class="need" data-i18n="skill.tryP">You can also just ask Claude Code for a tool: the skill starts by itself.</p>
+  <div class="cmd"><pre tabindex="0"><code>python ~/.claude/skills/toolbox/toolbox.py --check</code></pre></div>
+  <p class="need" data-i18n="skill.tryP">This checks that everything works. Then just ask Claude Code for a tool: the skill starts by itself.</p>
 
   <h2 data-i18n="skill.files">Files</h2>
   <ul class="files">
     <li><a href="SKILL.md">SKILL.md</a> <span data-i18n="skill.fSkill">instructions Claude reads</span></li>
-    <li><a href="scout.py">scout.py</a> <span data-i18n="skill.fScout">the search script</span></li>
+    <li><a href="toolbox.py">toolbox.py</a> <span data-i18n="skill.fScout">the search script</span></li>
   </ul>
 </main>
 
@@ -94,7 +96,7 @@ curl.exe -fO https://helena.schwantes.com.br/toolbox/skill/scout.py</code></pre>
   <a href="./" data-i18n="foot.skill">Claude skill</a>
 </footer>
 
-<script src="../assets/i18n.js?v=f61c7f92" defer></script>
+<script src="../assets/i18n.js?v=cba46f72" defer></script>
 <script src="../assets/site.js?v=78f18d6b" defer></script>
 <script src="../assets/skill.js?v=4cbd2a65" defer></script>
 <!-- visitas: GoatCounter, sem cookies; só a página, sem busca nem lista (ver vendor/goatcounter.js) -->

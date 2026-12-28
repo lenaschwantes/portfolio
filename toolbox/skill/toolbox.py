@@ -1,10 +1,13 @@
-"""Busca determinística da repo-scout: compilado curado + candidatos + GitHub ao vivo, já com sinal fresco.
+"""Busca da skill toolbox: ferramentas e repos de ravena's toolbox + GitHub ao vivo.
 
-Uso: scout.py --local "kw1|kw2|kw3" --gh "kw1 kw2" [--gh "kw3"] [--lang python] [--cat "Claude Skills"] [--top 12]
-     scout.py --similar owner/repo      (alternativas a um repo, pelos embeddings do compilado)
-     scout.py --selftest
-Saída (stdout, JSON): {"avisos": [...], "repos": [{name, fonte, rating, category, desc, stars, pushed, license, flags, url}]}
+Uso: toolbox.py --tools "remover fundo|background remov" [--tcat Image] [--sem-cadastro] [--gratis] [--top 12]
+     toolbox.py --local "kw1|kw2|kw3" --gh "kw1 kw2" [--gh "kw3"] [--lang python] [--cat "Claude Skills"]
+     toolbox.py --similar owner/repo      (alternativas a um repo, pelos embeddings do compilado)
+     toolbox.py --check                   (baixa os dados e testa o GitHub CLI: diz o que funciona)
+     toolbox.py --selftest                (testes do código, sem rede)
+Saída (stdout, JSON): {"avisos": [...], "repos": [...], "ferramentas": [...]}
 Arquivados e repos que não existem mais saem da lista. Nomes renomeados viram o nome canônico.
+Sem o GitHub CLI, os repos do compilado continuam na resposta, com os dados da última atualização do site.
 """
 import argparse
 import concurrent.futures as cf
@@ -18,6 +21,7 @@ import sys
 import tempfile
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,15 +30,15 @@ SITE = "https://helena.schwantes.com.br/toolbox/"  # os mesmos dados que o site 
 COMPILADO_URL = SITE + "data/repos.json"
 SIMILAR_URL = SITE + "data/similar.json"
 TOOLS_URL = SITE + "data/tools.json"
-TOOLS_CACHE = os.path.join(tempfile.gettempdir(), "repo-scout-tools.json")
-COMPILADO_CACHE = os.path.join(tempfile.gettempdir(), "repo-scout-compilado.json")
-SIMILAR_CACHE = os.path.join(tempfile.gettempdir(), "repo-scout-similar.json")
+PT_URLS = [SITE + "desc_pt_tools.json", SITE + "desc_pt.json"]  # {descrição em inglês: em português}
+TAGS_PT_URL = SITE + "tags_pt.json"
 CACHE_MAX_AGE = 7 * 86400  # ponytail: rebaixa o compilado 1x por semana; o pipeline roda a cada 15 dias
 CANDIDATOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "candidatos.json")  # opcional, pessoal
 RATING = {"High": 0, "Medium": 1, "Low": 2}
+SEM_LICENCA = {"NOASSERTION", "OTHER"}  # GraphQL diz NOASSERTION; a busca do gh diz other
 COPYLEFT = re.compile(r"gpl|-sa\b", re.I)  # GPL, AGPL, LGPL e Creative Commons share-alike (CC-BY-SA)
 GH_FIELDS = "fullName,description,stargazersCount,pushedAt,license,url,isArchived,language"
-UA = {"User-Agent": "repo-scout (+https://helena.schwantes.com.br/toolbox/)"}
+UA = {"User-Agent": "toolbox-skill (+https://helena.schwantes.com.br/toolbox/)"}
 GH_REPO = re.compile(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?=[/#?\s\"']|$)", re.I)
 
 
@@ -46,17 +50,46 @@ def gh(*args):
     return p.returncode, p.stdout, p.stderr.strip()
 
 
-def fetch_cached(url, path, avisos):
+def cache_de(url):
+    return os.path.join(tempfile.gettempdir(), "toolbox-" + url.rsplit("/", 1)[-1])
+
+
+def baixar(url, path):
+    # o servidor do site recusa (403) o User-Agent padrão do Python, então nada de urlretrieve
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+        data = r.read()
+    json.loads(data.decode("utf-8-sig"))  # página de erro não vira cache
+    tmp = f"{path}.{os.getpid()}"  # buscas em paralelo não leem arquivo pela metade
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
+
+
+def fetch_cached(url, avisos):
+    """JSON do site, com cache semanal. None = não baixou e não há cache."""
+    path = cache_de(url)
     try:
-        if not os.path.exists(path) or dt.datetime.now().timestamp() - os.path.getmtime(path) > CACHE_MAX_AGE:
-            urllib.request.urlretrieve(url, path)
-    except OSError as e:
-        avisos.append(f"não baixou {url.rsplit('/', 1)[-1]} ({e}); usando cache se houver")
-    return json.load(open(path, encoding="utf-8-sig")) if os.path.exists(path) else None
+        if not os.path.exists(path) or time.time() - os.path.getmtime(path) > CACHE_MAX_AGE:
+            baixar(url, path)
+    except (OSError, ValueError) as e:
+        tem = os.path.exists(path)
+        avisos.append(f"não baixou {url.rsplit('/', 1)[-1]} ({e}); " + ("usando o cache antigo" if tem else "SEM ESSES DADOS nesta busca"))
+        if not tem:
+            return None
+    with open(path, encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def load_pt(avisos):
+    """Traduções do site (descrições e tags), pra busca funcionar em português. Faltou? Segue só em inglês."""
+    pt = {}
+    for u in [*PT_URLS, TAGS_PT_URL]:
+        pt.update(fetch_cached(u, avisos) or {})
+    return pt
 
 
 def load_compilado(avisos):
-    d = fetch_cached(COMPILADO_URL, COMPILADO_CACHE, avisos) or []
+    d = fetch_cached(COMPILADO_URL, avisos) or []
     if os.path.exists(CANDIDATOS):
         d += json.load(open(CANDIDATOS, encoding="utf-8"))
     return d
@@ -64,7 +97,7 @@ def load_compilado(avisos):
 
 def similar_to(name, data, avisos):
     """Vizinhos pré-calculados pelo pipeline do site (embeddings MiniLM, só repos não arquivados)."""
-    s = fetch_cached(SIMILAR_URL, SIMILAR_CACHE, avisos)
+    s = fetch_cached(SIMILAR_URL, avisos)
     if not s:
         return []
     idx = {n.lower(): i for i, n in enumerate(s["names"])}
@@ -97,10 +130,53 @@ def split_top(pattern):
     return parts + [cur]
 
 
-def search_local(data, pattern, top, lang=None, cat=None):
-    """Rankeia por palavras-chave distintas que batem, depois rating da curadoria, depois estrelas.
+def sem_acento(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+
+REGEX = re.compile(r"[\\^$*?()\[\]{}]|\.\+")
+VAZIAS = set("a o as os e de do da dos das em no na para pra por com um uma the of to for and in".split())
+
+
+def inicio(txt):
+    return re.compile(r"(?<![a-z0-9])" + re.escape(txt), re.I)
+
+
+def compila(pattern):
+    """Cada termo vira (frase, palavras). Termo simples casa no início da palavra ("crm" não acha OCRmyPDF);
+    com mais de uma palavra, aceita também as palavras soltas. Termo com sinais de regex vale como regex."""
+    out = []
+    for k in split_top(pattern):
+        k = sem_acento(k.strip())
+        if not k:
+            continue
+        if REGEX.search(k):
+            out.append((re.compile(k, re.I), None))
+        else:
+            ws = [w for w in k.split() if w.lower() not in VAZIAS]
+            out.append((inicio(k), [inicio(w) for w in ws] if len(ws) > 1 else None))
+    return out
+
+
+def bate(kws, nome, *textos):
+    """(termos que bateram, quantos bateram como frase inteira, quantos bateram no nome)."""
+    nome = sem_acento(nome)
+    nome += " " + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", nome)  # BentoPDF -> Bento PDF
+    texto = nome + " " + sem_acento(" ".join(t for t in textos if t))
+    hits = frases = no_nome = 0
+    for frase, palavras in kws:
+        inteira = bool(frase.search(texto))
+        if inteira or (palavras and all(p.search(texto) for p in palavras)):
+            hits += 1
+            frases += inteira
+            no_nome += bool(frase.search(nome))
+    return hits, frases, no_nome
+
+
+def search_local(data, pattern, top, lang=None, cat=None, pt=None):
+    """Rankeia por termos que batem, frase inteira, termo no nome, rating da curadoria e estrelas.
     Arquivados (marcados pelo pipeline) nem entram, pra não gastar a query de sinal fresco."""
-    kws = [re.compile(k, re.I) for k in split_top(pattern) if k.strip()]
+    kws, pt = compila(pattern), pt or {}
     scored = []
     for r in data:
         if r.get("archived"):
@@ -109,33 +185,53 @@ def search_local(data, pattern, top, lang=None, cat=None):
             continue
         if cat and (r.get("category") or "").lower() != cat.lower():
             continue
-        text = f"{r['name']} {r.get('desc') or ''}"
-        hits = sum(1 for k in kws if k.search(text))
+        hits, frases, no_nome = bate(kws, r["name"], r.get("desc"), pt.get(r.get("desc")))
         if hits:
-            scored.append((-hits, RATING.get(r.get("rating"), 3), -(r.get("stars") or 0), {**r, "hits": hits}))
-    scored.sort(key=lambda t: t[:3])
+            scored.append((-hits, -frases, -no_nome, RATING.get(r.get("rating"), 3), -(r.get("stars") or 0), {**r, "hits": hits}))
+    scored.sort(key=lambda t: t[:5])
     return [r for *_, r in scored[:top]]
 
 
-def search_tools(tools, pattern, top, cat=None):
-    """Ferramentas do site (sites, apps, extensões; não só repos), importadas do FMHY.
-    Rankeia por palavras-chave que batem, depois "eu uso" (mine), depois ✔ pick (curadoria própria), depois ⭐ do FMHY."""
-    kws = [re.compile(k, re.I) for k in split_top(pattern) if k.strip()]
+# mesmas regras do site (docs/assets/library.js: PAID, NO_ACC, ACC): só o que está escrito na base
+PAGO = re.compile(r"^(free & )?paid$|^freemium$|\bfree plan\b|^~?\$[\d.]+( |$)(?!account)", re.I)
+SEM_CONTA = re.compile(r"\b(no|without)( an?| any)? (sign-?\s?up|signup|accounts?\b|registration|log-?in)", re.I)
+COM_CONTA = re.compile(r"^((google|meta|microsoft) )?(sign-?up|log-?in)( with phone #| or phone # required)?$|^requires? (sign-?up|email|phone)(?! for)"
+                       r"|^(signup|account|username|microsoft login) required$|^invite required|^x for signup$|^limited registration$|^requires library card$", re.I)
+
+
+def custo(t):
+    """(cadastro, preço). Sem informação na base = "não informado", nunca palpite."""
+    tags = [g.strip() for g in t.get("tags") or []]
+    txt = [*tags, t.get("desc") or ""]
+    cadastro = ("não precisa" if any(SEM_CONTA.search(g) for g in txt) else
+                "precisa" if any(COM_CONTA.search(g) for g in tags) else "não informado")
+    preco = ("pago ou com plano pago" if any(PAGO.search(g) for g in txt) else
+             "código aberto" if t.get("oss") or t.get("via") == "awesome-selfhosted" else "não informado")
+    return cadastro, preco
+
+
+def search_tools(tools, pattern, top, cat=None, pt=None, sem_cadastro=False, gratis=False):
+    """Ferramentas do site (sites, apps, extensões; não só repos).
+    Rankeia por termos que batem, "eu uso" (mine), ✔ pick (curadoria própria), ⭐ do FMHY, frase inteira e termo no nome."""
+    kws, pt = compila(pattern), pt or {}
     scored = []
     for i, t in enumerate(tools):
         if cat and cat.lower() not in (t.get("cat") or "").lower():
             continue
-        text = " ".join([t["name"], t.get("desc") or "", *(t.get("tags") or []), t.get("section") or "", t.get("sub") or "",
-                        *(t.get("alt") or []), *(t.get("kw") or [])])
-        hits = sum(1 for k in kws if k.search(text))
+        cadastro, preco = custo(t)
+        if (sem_cadastro and cadastro != "não precisa") or (gratis and preco.startswith("pago")):
+            continue
+        campos = [t.get("desc"), *(t.get("tags") or []), t.get("section"), t.get("sub")]
+        hits, frases, no_nome = bate(kws, t["name"], *campos, *(pt.get(c) for c in campos if c), *(t.get("alt") or []), *(t.get("kw") or []))
         if hits:
-            scored.append((-hits, not t.get("mine"), not t.get("pick"), not t.get("starred"), i, {
-                "name": t["name"], "url": t["url"], "desc": t.get("desc"), "tags": t.get("tags") or [],
+            scored.append((-hits, not t.get("mine"), not t.get("pick"), not t.get("starred"), -frases, -no_nome, i, {
+                "name": t["name"], "url": t["url"], "desc": t.get("desc"), "desc_pt": pt.get(t.get("desc")), "tags": t.get("tags") or [],
+                "cadastro": cadastro, "preco": preco,
                 "onde": " › ".join(x for x in (t.get("cat"), t.get("section"), t.get("sub")) if x),
                 "alt": t.get("alt") or [], "oss": t.get("via") or bool(t.get("oss")), "mine": bool(t.get("mine")), "pick": bool(t.get("pick")), "starred": bool(t.get("starred")), "hits": hits,
                 "links": [l["url"] for l in t.get("links") or [] if re.match(r"(?i)github|mirror", l["label"])],
             }))
-    scored.sort(key=lambda s: s[:5])
+    scored.sort(key=lambda s: s[:7])
     out, seen = [], set()
     for *_, t in scored:  # a mesma ferramenta aparece em mais de uma seção do FMHY
         k = re.sub(r"^https?://(www\.)?|/+$", "", t["url"].lower())
@@ -162,7 +258,8 @@ def search_gh(queries, lang, since, avisos):
 
 
 def fresh_signal(names, avisos):
-    """Uma query GraphQL pra todos: nome canônico, estrelas, push, arquivado, licença."""
+    """Uma query GraphQL pra todos: nome canônico, estrelas, push, arquivado, licença.
+    None = não deu pra consultar (sem gh, sem login, sem rede). Repo com valor None = não existe mais."""
     if not names:
         return {}
     parts = []
@@ -172,11 +269,19 @@ def fresh_signal(names, avisos):
                      '{ nameWithOwner stargazerCount pushedAt isArchived url licenseInfo { spdxId } }')
     code, stdout, err = gh("api", "graphql", "-f", "query={ " + " ".join(parts) + " }")
     try:
-        data = json.loads(stdout).get("data") or {}
-    except json.JSONDecodeError:
-        avisos.append(f"graphql falhou: {err}")
-        return {}
+        data = json.loads(stdout).get("data")
+    except (json.JSONDecodeError, AttributeError):
+        data = None
+    if not data:
+        avisos.append(f"sem consulta ao vivo no GitHub ({err or 'sem resposta'}); estrelas, licença e último push são da última atualização do site")
+        return None
     return {names[i]: data.get(f"r{i}") for i in range(len(names))}
+
+
+def do_compilado(r):
+    """Mesmo formato do sinal fresco, com o que o site já sabe."""
+    return {"nameWithOwner": r["name"], "url": r.get("url") or f"https://github.com/{r['name']}", "isArchived": bool(r.get("archived")),
+            "stargazerCount": r.get("stars") or 0, "pushedAt": r.get("pushed"), "licenseInfo": {"spdxId": r.get("license")}}
 
 
 def http_json(url):
@@ -262,7 +367,7 @@ def flags_for(r, since):
     if r["pushed"] and r["pushed"][:10] < since:
         f.append("pode estar abandonado")
     lic = r["license"]
-    if not lic or lic == "NOASSERTION":
+    if not lic or lic.upper() in SEM_LICENCA:
         f.append("sem licença clara")
     elif COPYLEFT.search(lic):
         f.append(f"copyleft ({lic})")
@@ -308,39 +413,55 @@ def main():
     ap.add_argument("--lang", help="filtra compilado e GitHub (python, javascript)")
     ap.add_argument("--cat", help='filtra o compilado por categoria, ex. "Claude Skills"')
     ap.add_argument("--similar", metavar="OWNER/REPO", help="alternativas a um repo do compilado")
-    ap.add_argument("--tools", default="", help='regex por palavra-chave nas ~15k ferramentas do site, ex. "tts|text to speech"')
+    ap.add_argument("--tools", default="", help='termos nas ferramentas do site, em português ou inglês, ex. "tts|texto em voz"')
     ap.add_argument("--tcat", help='filtra ferramentas por categoria do site, ex. "AI", "Video", "Privacy"')
+    ap.add_argument("--sem-cadastro", action="store_true", help="só ferramentas que dizem não exigir conta")
+    ap.add_argument("--gratis", action="store_true", help="tira as ferramentas marcadas como pagas ou com plano pago")
     ap.add_argument("--top", type=int, default=12)
     ap.add_argument("--downloads", type=int, default=12, metavar="N",
                     help="busca pacote PyPI/npm e downloads/mês dos N primeiros repos (0 desliga)")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--check", action="store_true", help="baixa os dados e testa o GitHub CLI")
     a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
     if a.selftest:
         return selftest()
+    if a.check:
+        return check()
     if not (a.local or a.gh or a.similar or a.tools):
-        ap.error("passe --local, --gh, --similar e/ou --tools")
+        ap.error("passe --tools, --local, --gh e/ou --similar (ou --check)")
 
     avisos = []
     ferramentas = []
+    pt = load_pt(avisos) if (a.tools or a.local) else {}
     if a.tools:
-        td = fetch_cached(TOOLS_URL, TOOLS_CACHE, avisos)
-        ferramentas = search_tools((td or {}).get("tools", []), a.tools, a.top, a.tcat)
-        if not ferramentas:
-            avisos.append("nenhuma ferramenta do site bateu com --tools")
+        td = fetch_cached(TOOLS_URL, avisos)
+        if td:
+            tools = td["tools"]
+            ferramentas = search_tools(tools, a.tools, a.top, a.tcat, pt, a.sem_cadastro, a.gratis)
+            cats = sorted({t["cat"] for t in tools})
+            if a.tcat and not any(a.tcat.lower() in c.lower() for c in cats):
+                avisos.append(f"--tcat {a.tcat!r} não existe; use uma destas: {', '.join(cats)}")
+            elif not ferramentas:
+                avisos.append("nenhuma ferramenta do site bateu com --tools" + (" e os filtros" if a.sem_cadastro or a.gratis or a.tcat else ""))
+            if a.sem_cadastro:
+                avisos.append("--sem-cadastro mostra só quem declara não exigir conta; ferramentas sem essa informação ficaram de fora")
     if not (a.local or a.gh or a.similar):
-        sys.stdout.reconfigure(encoding="utf-8")
         print(json.dumps({"avisos": avisos, "ferramentas": ferramentas}, ensure_ascii=False, indent=1))
         return
 
     since = (dt.date.today() - dt.timedelta(days=365)).isoformat()
     data = load_compilado(avisos) if (a.local or a.similar) else []
-    local = search_local(data, a.local, a.top, a.lang, a.cat) if a.local else []
+    cats = sorted({r["category"] for r in data if r.get("category")})
+    if a.cat and data and a.cat.lower() not in [c.lower() for c in cats]:
+        avisos.append(f"--cat {a.cat!r} não existe; use uma destas: {', '.join(cats)}")
+    local = search_local(data, a.local, a.top, a.lang, a.cat, pt) if a.local else []
     if a.similar:
         seen = {r["name"].lower() for r in local}
         local += [r for r in similar_to(a.similar, data, avisos) if r["name"].lower() not in seen]
     signal = fresh_signal([r["name"] for r in local], avisos)
     for r in local:
-        r["live"] = signal.get(r["name"])
+        r["live"] = do_compilado(r) if signal is None else signal.get(r["name"])
     remote = search_gh(a.gh, a.lang, since, avisos)
 
     repos = merge(local, remote)
@@ -348,16 +469,32 @@ def main():
         r["flags"] = flags_for(r, since)
     order = {"ambos": 0, "compilado": 1, "candidato": 2, "github": 3}
     repos.sort(key=lambda r: (order[r["fonte"]], -(r["hits"] or 0), bool(r["flags"]), -r["stars"]))
-    if not any(r["fonte"] != "github" for r in repos):
+    if data and not any(r["fonte"] != "github" for r in repos):
         avisos.append("nada no compilado, só GitHub ao vivo")
     if a.downloads:
         add_downloads(repos, a.downloads, avisos)
 
-    sys.stdout.reconfigure(encoding="utf-8")
-    out = {"avisos": avisos, "repos": repos}
+    out = {"avisos": list(dict.fromkeys(avisos)), "repos": repos}
     if a.tools:
         out["ferramentas"] = ferramentas
     print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def check():
+    """Teste de instalação: rede de verdade, sem usar o cache."""
+    ok = True
+    for url, essencial in [(TOOLS_URL, True), (COMPILADO_URL, True), (SIMILAR_URL, False), *((u, False) for u in PT_URLS), (TAGS_PT_URL, False)]:
+        nome = url.rsplit("/", 1)[-1]
+        try:
+            baixar(url, cache_de(url))
+            print(f"ok     {nome}")
+        except (OSError, ValueError) as e:
+            ok = ok and not essencial
+            print(f"FALHOU {nome}: {e}")
+    code, _, err = gh("api", "rate_limit")
+    print("ok     GitHub CLI" if not code else f"aviso  GitHub CLI: {err}. Sem ele não há busca ao vivo no GitHub; o resto funciona.")
+    print("pronto pra usar" if ok else "a busca não vai funcionar sem os dados acima")
+    sys.exit(0 if ok else 1)
 
 
 def selftest():
@@ -426,6 +563,33 @@ def selftest():
     assert find_package("openai/whisper", "Python", get) == {"eco": "pypi", "nome": "openai-whisper", "downloads_mes": 6000}
     assert find_package("vercel/next.js", "JavaScript", get) == {"eco": "npm", "nome": "next", "downloads_mes": 9000}  # mais baixado vence
     assert find_package("x/nada", None, get) is None
+
+    # termo simples casa no início da palavra, sem acento; regex continua valendo
+    crm = [{"name": "OCRmyPDF", "url": "https://o.io", "desc": "PDF", "starred": True}, {"name": "Twenty", "url": "https://t.io", "desc": "CRM"}]
+    assert [t["name"] for t in search_tools(crm, "crm", 5)] == ["Twenty"]
+    assert [t["name"] for t in search_tools(crm, "(c)rm", 5)] == ["OCRmyPDF", "Twenty"]
+    assert bate(compila("pdf"), "BentoPDF") == (1, 1, 1)
+    assert bate(compila("remover fundo"), "x", "Remover o fundo") == (1, 0, 0)  # palavras soltas contam, frase inteira vale mais
+    assert [t["name"] for t in search_tools(crm, "gestao de clientes", 5, pt={"CRM": "Gestão de clientes"})] == ["Twenty"]
+    # cadastro e preço
+    assert custo({"tags": ["No Sign-Up"]}) == ("não precisa", "não informado")
+    assert custo({"tags": ["Google Sign-Up", "Freemium"], "oss": True}) == ("precisa", "pago ou com plano pago")
+    assert custo({"tags": ["Unlimited"]}) == ("não informado", "não informado")
+    pagos = [{"name": "P", "url": "https://p.io", "desc": "ocr", "tags": ["Paid"]}, {"name": "L", "url": "https://l.io", "desc": "ocr", "tags": ["No Sign-Up"]}]
+    assert [t["name"] for t in search_tools(pagos, "ocr", 5, gratis=True)] == ["L"]
+    assert [t["name"] for t in search_tools(pagos, "ocr", 5, sem_cadastro=True)] == ["L"]
+    # licença "other" da busca do gh
+    assert flags_for({"pushed": "2026-09-01", "license": "OTHER"}, "2025-10-01") == ["sem licença clara"]
+    # sem gh: o compilado continua na resposta
+    global gh
+    real, gh = gh, lambda *a: (127, "", "sem gh")
+    try:
+        av = []
+        assert fresh_signal(["a/b"], av) is None and av
+    finally:
+        gh = real
+    m = merge([{"name": "a/b", "stars": 7, "license": "MIT", "pushed": "2026-09-01", "live": do_compilado({"name": "a/b", "stars": 7, "license": "MIT", "pushed": "2026-09-01"})}], [])
+    assert m[0]["stars"] == 7 and m[0]["license"] == "MIT"
     print("selftest ok")
 
 
