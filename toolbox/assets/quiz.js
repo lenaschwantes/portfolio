@@ -70,7 +70,8 @@
   document.addEventListener('toolbox:where', () => { if (open) show(); });
 
   let again = false; try { again = sessionStorage.getItem(GO) === '1'; sessionStorage.removeItem(GO); } catch {}
+  // link com ?l=: o idioma já foi escolhido, começa na segunda pergunta
   let first = false; try { first = !localStorage.getItem('toolbox.profile'); } catch {}
-  if (first) { const home = TB.lib.state().browsing; if (home || again) start(again ? 1 : 0, false); else root.classList.remove('quiz'); }
+  if (first) { const home = TB.lib.state().browsing; if (home || again) start(again || /[?&]l=(pt|en)\b/.test(location.search) ? 1 : 0, false); else root.classList.remove('quiz'); }
   else root.classList.remove('quiz');
 })();

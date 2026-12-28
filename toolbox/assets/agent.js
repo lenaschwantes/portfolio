@@ -1,11 +1,14 @@
 // página do agente: busca semântica local (transformers.js) + IA do provedor escolhido, com a chave do próprio visitante
-    import { pipeline, env } from '../vendor/transformers-2.17.2/transformers.min.js';   // cópia local do pacote do npm, sem mudanças
-
-    env.allowLocalModels = false;
-    env.useBrowserCache  = true;
-    // o motor também é local. Só a versão SIMD (navegadores de 2023 em diante) e sem threads, que o site não teria como usar
-    env.backends.onnx.wasm.wasmPaths = new URL('../vendor/transformers-2.17.2/', import.meta.url).href;
-    env.backends.onnx.wasm.numThreads = 1;
+    // transformers.js: cópia local do pacote do npm, sem mudanças. Só é baixado na primeira busca
+    async function loadTransformers() {
+        const { pipeline, env } = await import('../vendor/transformers-2.17.2/transformers.min.js');
+        env.allowLocalModels = false;
+        env.useBrowserCache  = true;
+        // o motor também é local. Só a versão SIMD (navegadores de 2023 em diante) e sem threads, que o site não teria como usar
+        env.backends.onnx.wasm.wasmPaths = new URL('../vendor/transformers-2.17.2/', import.meta.url).href;
+        env.backends.onnx.wasm.numThreads = 1;
+        return pipeline;
+    }
 
     // ── constants ─────────────────────────────────────────────────────────
     const DB_NAME    = 'RepoEmbeddingsDB';
@@ -19,7 +22,7 @@
     const STREAMING_PROVIDERS = new Set(['anthropic', 'openrouter']);
 
     // ── state ─────────────────────────────────────────────────────────────
-    let extractorReq = null, reposData = [], isReady = false;
+    let extractorReq = null, reposData = [], isReady = false, initReq = null, busy = false;
     let searchHistory = [];
     try { const h = JSON.parse(localStorage.getItem(HIST_KEY)); if (Array.isArray(h)) searchHistory = h.filter(q => typeof q === 'string'); } catch {}   // histórico corrompido não derruba a página
 
@@ -41,6 +44,8 @@
         apiKey:       $('api-key'),
         model:        $('model-input'),
         keyWarn:      $('api-key-warning'),
+        keyWhere:     $('key-where'),
+        remember:     $('key-remember'),
         query:        $('query-input'),
         searchBtn:    $('search-btn'),
         status:       $('status-msg'),
@@ -54,34 +59,45 @@
     };
 
     // ── api key persistence ────────────────────────────────────────────────
+    // "Lembrar" marcado: localStorage. Desmarcado: sessionStorage, que some ao fechar a aba
+    const keyId = p => `api_key_${p}`;
+    const readKey = p => sessionStorage.getItem(keyId(p)) || localStorage.getItem(keyId(p)) || '';
+    function storeKey(p, key) {
+        sessionStorage.removeItem(keyId(p)); localStorage.removeItem(keyId(p));
+        if (key) (ui.remember.checked ? localStorage : sessionStorage).setItem(keyId(p), key);
+        showKeyState(key);
+    }
+    function showKeyState(key) {
+        ui.keyWarn.classList.toggle('hidden', !key);
+        ui.keyWhere.textContent = I18N.t(ui.remember.checked ? 'agent.keySaved' : 'agent.keyTab');
+    }
+    function syncKeyField(p) {
+        const key = readKey(p);
+        ui.apiKey.placeholder = PROVIDERS[p].placeholder;
+        ui.apiKey.value = key;
+        ui.remember.checked = !!localStorage.getItem(keyId(p));   // quem já tinha chave salva continua com ela
+        showKeyState(key);
+        return key;
+    }
     const syncModelField = p => { ui.model.placeholder = PROVIDERS[p].model; ui.model.value = localStorage.getItem(`model_${p}`) || ''; };
     ui.provider.addEventListener('change', () => {
         const p = ui.provider.value;
-        ui.apiKey.placeholder = PROVIDERS[p].placeholder;
-        const saved = localStorage.getItem(`api_key_${p}`) || '';
-        ui.apiKey.value = saved;
-        ui.keyWarn.classList.toggle('hidden', !saved);
+        syncKeyField(p);
         syncModelField(p);
     });
-    ui.apiKey.addEventListener('input', () => {
-        const p = ui.provider.value;
-        localStorage.setItem(`api_key_${p}`, ui.apiKey.value);
-        ui.keyWarn.classList.toggle('hidden', !ui.apiKey.value);
-    });
+    for (const [el, ev] of [[ui.apiKey, 'input'], [ui.remember, 'change']])
+        el.addEventListener(ev, () => storeKey(ui.provider.value, ui.apiKey.value));
     ui.model.addEventListener('input', () => {
         const p = ui.provider.value, v = ui.model.value.trim();
         v ? localStorage.setItem(`model_${p}`, v) : localStorage.removeItem(`model_${p}`);
     });
     // apagar a chave salva deste provedor
     $('key-forget').addEventListener('click', () => {
-        localStorage.removeItem(`api_key_${ui.provider.value}`);
         ui.apiKey.value = '';
-        ui.keyWarn.classList.add('hidden');
+        storeKey(ui.provider.value, '');
         TB.toast(I18N.t('agent.keyGone'));
     });
-    const _initKey = localStorage.getItem(`api_key_${ui.provider.value}`) || '';
-    ui.apiKey.value = _initKey;
-    if (_initKey) ui.keyWarn.classList.remove('hidden');
+    const _initKey = syncKeyField(ui.provider.value);
     syncModelField(ui.provider.value);
     // vindo da tela vazia da biblioteca (?q=): já preenche a busca
     const _q = new URLSearchParams(location.search).get('q');
@@ -206,7 +222,7 @@
     // ── load precomputed embeddings from build-time JSON ──────────────────
     async function loadPrecomputed() {
         try {
-            const r = await fetch('data/embeddings.json');
+            const r = await fetch('data/embeddings.json?v=ce63c634');
             if (!r.ok) return null;
             const { dim, urls, q } = await r.json();
             const bytes = new Int8Array(Uint8Array.from(atob(q), c => c.charCodeAt(0)).buffer);
@@ -223,23 +239,20 @@
 
     // modelo que transforma a pergunta em vetor (~25 MB, fica no cache do navegador): baixa na primeira vez que for
     // preciso, seja para indexar repos novos ou para pesquisar. Se falhar, a próxima pesquisa tenta de novo
-    const getExtractor = () => (extractorReq ||= pipeline('feature-extraction', MODEL_NAME, {
+    const getExtractor = () => (extractorReq ||= loadTransformers().then(pipeline => pipeline('feature-extraction', MODEL_NAME, {
         progress_callback: p => {
             if ((p.status === 'progress' || p.status === 'download') && p.progress != null) showProg(p.progress);
             else if (p.status === 'done') showProg(100);
         }
-    }).catch(err => { extractorReq = null; throw err; }));
+    })).catch(err => { extractorReq = null; throw err; }));
 
     // ── init ──────────────────────────────────────────────────────────────
     async function init() {
         try {
             setStatus(I18N.t('st.loading'), 'info');
 
-            let response;
-            for (const path of ['data/repos.json', 'data/repos_enriched.json']) {
-                try { const r = await fetch(path); if (r.ok) { response = r; break; } } catch {}
-            }
-            if (!response) throw new Error(I18N.t('st.loadErr'));
+            const response = await fetch('data/repos.json?v=dfe8d747').catch(() => null);
+            if (!response?.ok) throw new Error(I18N.t('st.loadErr'));
 
             const reposText  = await response.text();
             const currHash   = await hashStr(reposText);
@@ -310,7 +323,6 @@
             isReady = true;
             hideProg();
             setStatus(I18N.t('st.ready'), 'success');
-            renderHistory();
         } catch (err) {
             hideProg();
             setStatus(I18N.t('st.error') + err.message, 'error');
@@ -393,7 +405,7 @@
     async function runAgent(query) {
         const provider = ui.provider.value;
         const apiKey   = ui.apiKey.value.trim();
-        if (!apiKey) { setStatus(I18N.t('st.needKey'), 'warn'); ui.apiKey.focus(); return; }
+        if (!apiKey) { setStatus(I18N.t('st.needKey'), 'warn'); if (_aiConfig) _aiConfig.open = true; ui.apiKey.focus(); return; }
 
         ui.overlay.classList.remove('hidden');
         ui.results.innerHTML = '';
@@ -494,13 +506,19 @@ Return ONLY a valid JSON array with up to 6 objects in this format:
             </div>`).join('');
     }
 
+    // a base (~3 MB comprimidos) só é baixada quando a pessoa vai usar a busca. Se falhar, a próxima tentativa baixa de novo
+    const ensureReady = () => (initReq ||= init().then(() => { if (!isReady) initReq = null; }));
+
     // ── events ────────────────────────────────────────────────────────────
-    ui.searchBtn.addEventListener('click', () => {
+    ui.searchBtn.addEventListener('click', async () => {
         const q = ui.query.value.trim();
-        if (!q) return;
-        if (!isReady) { setStatus(I18N.t('st.wait'), 'warn'); return; }
-        runAgent(q);
+        if (!q || busy) return;
+        if (!ui.apiKey.value.trim()) return runAgent(q);   // sem chave: só pede a chave, sem baixar nada
+        busy = true;
+        try { await ensureReady(); if (isReady) await runAgent(q); } finally { busy = false; }
     });
     ui.query.addEventListener('keypress', e => { if (e.key === 'Enter') ui.searchBtn.click(); });
 
-    init();
+    ui.query.addEventListener('focus', ensureReady);
+    renderHistory();
+    if (document.activeElement === ui.query) ensureReady();   // veio com ?q= e o campo já está em foco

@@ -152,6 +152,7 @@
   padding:var(--s4) var(--s3) var(--s5) var(--s4);border-right:1px solid var(--line);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
 .index h2{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--muted);margin-bottom:var(--s2)}
 .index ol{list-style:none}
+.index .misc{margin-top:var(--s2);padding-top:var(--s2);border-top:1px solid var(--line)}
 .index button{display:grid;grid-template-columns:1fr auto;gap:6px;width:100%;text-align:left;
   padding:7px 8px;font-size:14px;border-radius:var(--r);color:var(--fg-2)}
 .index button:hover{background:var(--bg-2);color:var(--fg)}
@@ -422,6 +423,7 @@
   .index{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:var(--s2) var(--s3)}
   .index h2{display:none}
   .index ol{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .index .misc{margin:0 0 0 var(--s2);padding:0 0 0 var(--s3);border-top:0;border-left:1px solid var(--line)}
   .index button{display:flex;white-space:nowrap;border:1px solid var(--line-2);border-radius:999px;min-height:36px;align-items:center;padding:0 12px}
 
   .index button[aria-current="true"]{background:var(--fg);color:var(--bg);box-shadow:none}

@@ -52,7 +52,7 @@ img{display:block;max-width:100%}
 ::selection{background:var(--fg);color:var(--bg)}
 .mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-mark{background:var(--mark);color:inherit;padding:0 1px}
+mark{background:var(--mark);color:var(--fg);padding:0 1px}
 
 /* entrada e saída de página */
 body{transition:opacity .25s ease}

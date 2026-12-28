@@ -6,8 +6,10 @@
   const pickT = () => t('stamp');
 
   // ── categorias ─────────────────────────────────────────────────────────────
+  const MISC = 'Useful Sites';   // o que não cabe nas outras: fica no fim da lista, separada
   const CATS = ['AI', 'Developer', 'Game dev', 'Internet & Search', 'Privacy & Security', 'Files & PDF', 'Text & Writing',
-    'Image & Design', 'Video', 'Audio', 'Social Media', 'System', 'Linux & macOS', 'Mobile', 'Learning', 'Business', 'Useful Sites'];
+    'Image & Design', 'Video', 'Audio', 'Social Media', 'System', 'Linux & macOS', 'Mobile', 'Learning', 'Business', MISC]
+    .sort((a, b) => (a === MISC) - (b === MISC) || catName(a).localeCompare(catName(b), I18N.lang, { sensitivity: 'base' }));   // de A a Z, pelo nome no idioma da página
   // categoria do repo (pipeline) → categoria comum
   const REPO_CAT = {
     'Claude Skills': 'AI', 'Agentic AI': 'AI', 'LLMs & Models': 'AI', 'Machine Learning': 'AI', 'Image & Video': 'Image & Design',
@@ -75,7 +77,7 @@
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=d01712aa').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=a4824cf9').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -358,7 +360,7 @@
     work: [['Business', 'Text & Writing', 'Files & PDF'], ['trabalho', 'texto']], code: [['Developer', 'AI', 'Game dev'], ['codigo', 'programar', 'ia-local', 'site-proprio', 'diagrama', 'ia', 'remoto']], privacy: [['Privacy & Security'], ['seguranca']],
   };
   const topics = () => (PRO.topics || []).filter(k => TOPIC[k]);
-  const catsForMe = () => {
+  const catsForMe = () => {   // só os blocos da home; a lista de categorias fica sempre de A a Z
     if (!PRO.level) return CATS;
     const mine = topics().flatMap(k => TOPIC[k][0]), extra = { ai: ['AI'], code: ['Developer'] }[PRO.level] || [], last = PRO.level === 'ready' ? ['Developer', 'Game dev'] : [];
     const first = [...new Set([...mine, ...extra])];
@@ -506,7 +508,7 @@
     return out + esc(s.slice(end));
   };
   const getData = () => Promise.all([
-    fetch('tools.json?v=8110c344').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('tools.json?v=a67d50cd').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]);
 
@@ -582,7 +584,7 @@
     total = N.t + N.r; CATS.forEach(c => { const n = N.cats[c]; if (n) counts[c] = n.t + n.r; });
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
       <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
-      catsForMe().filter(c => counts[c]).map((c, i) => `<li><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
+      CATS.filter(c => counts[c]).map(c => `<li${c === MISC ? ' class="misc"' : ''}><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
     // celular: a faixa rola de lado; a categoria aberta fica à vista
     const ol = $('index').querySelector?.('ol'), on = ol?.querySelector('[aria-current="true"]');
     if (on && S.cat && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
@@ -1343,7 +1345,7 @@
     const get = f => f.then(r => r.ok ? r.json() : {}).catch(() => ({}));   // se um arquivo falhar, o outro ainda entra
     // as notas em português entram junto com as descrições
     const tagsPt = I18N.lang === 'pt' ? get(fetch('tags_pt.json?v=e3def809')).then(I18N.addTags) : null;
-    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=e8d18cb3')), get(fetch('desc_pt_tools.json?v=8ab55f30'))]
+    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=b8f53f03')), get(fetch('desc_pt_tools.json?v=b2652ec1'))]
       : [get(fetch('desc_en.json?v=268dd540'))]).then(async maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
       const map = Object.assign({}, ...maps);
       await tagsPt;
@@ -1382,7 +1384,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=489c1ab6').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=00ab9a8a').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();
