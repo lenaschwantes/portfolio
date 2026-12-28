@@ -4,209 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Helena Gonçalves Schwantes</title>
-  <meta name="description" content="Helena Gonçalves Schwantes, Data Engineer & LLM Integration Specialist in Florianópolis, Brazil. Data pipelines at scale, GraphRAG and multi-agent AI in production.">
+  <meta name="description" content="Helena Gonçalves Schwantes, Data Engineer &amp; LLM Integration Specialist in Florianópolis, Brazil. This portfolio is under construction.">
   <meta name="theme-color" content="#0B0E14">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.css">
   <link rel="stylesheet" href="style.css">
+  <!-- Temporary page. The full portfolio is in the git tag portfolio-antes-da-obra. -->
+  <style>
+    .construction {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px var(--gutter);
+      text-align: center;
+    }
+    .construction .logo { margin: 0; }
+    .barrier { width: min(300px, 76vw); height: auto; margin: 48px 0 40px; }
+    .construction h1 { margin-bottom: 16px; }
+    .construction .lead { text-wrap: balance; }
+  </style>
 </head>
 <body>
-  <!-- Top bar with section links and scroll progress -->
-  <nav class="topbar">
-    <a class="logo" href="#top">helena<span class="pink">.</span>schwantes</a>
-    <ul class="nav-links">
-      <li><a href="#what">What I do</a></li>
-      <li><a href="#work">Work</a></li>
-      <li><a href="#experience">Experience</a></li>
-      <li><a href="#about">About</a></li>
+  <main class="construction">
+    <a class="logo" href="/">helena<span class="pink">.</span>schwantes</a>
+
+    <svg class="barrier" viewBox="0 0 300 190" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="boards">
+          <rect x="10" y="48" width="280" height="46" rx="6"/>
+          <rect x="10" y="112" width="280" height="30" rx="6"/>
+        </clipPath>
+      </defs>
+      <!-- Legs and feet -->
+      <g fill="#1F2633">
+        <rect x="50" y="36" width="14" height="146"/>
+        <rect x="236" y="36" width="14" height="146"/>
+        <rect x="30" y="176" width="54" height="10" rx="5"/>
+        <rect x="216" y="176" width="54" height="10" rx="5"/>
+      </g>
+      <!-- Warning lights -->
+      <g fill="#FF6FA5">
+        <circle cx="57" cy="24" r="14"/>
+        <circle cx="243" cy="24" r="14"/>
+      </g>
+      <!-- Striped boards -->
+      <g clip-path="url(#boards)">
+        <rect width="300" height="190" fill="#FF6FA5"/>
+        <path d="M-40 190 70 0M20 190 130 0M80 190 190 0M140 190 250 0M200 190 310 0M260 190 370 0" stroke="#8B5CF6" stroke-width="26"/>
+      </g>
+    </svg>
+
+    <h1>Under construction</h1>
+    <p class="lead">I'm rebuilding this portfolio. Come back soon.</p>
+    <a class="btn" href="mailto:helena@schwantes.com.br">Get in touch</a>
+    <ul class="links">
+      <li><a href="https://github.com/lenaschwantes">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/schwanteshelena">LinkedIn</a></li>
     </ul>
-    <a class="nav-cta" href="#contact">Contact</a>
-    <span class="progress" aria-hidden="true"></span>
-  </nav>
-
-  <!-- Robot: one canvas, flies from the hero to the corner on scroll -->
-  <div class="mascot" aria-hidden="true">
-    <div class="glow"></div>
-    <canvas id="robot" width="420" height="420"></canvas>
-  </div>
-
-  <main id="top">
-    <!-- 1. Hero -->
-    <header class="hero">
-      <div class="hero-text">
-        <p class="prompt"><span class="caret">&gt;</span> <span class="verb">EMBEDDING</span> <span class="object">documents</span><span class="cursor">_</span></p>
-        <h1 class="split">Data that becomes <span class="pink">intelligence</span> that becomes <span class="purple">product</span>.</h1>
-        <p class="lead">I'm Helena Gonçalves Schwantes (Lena), a Data Engineer &amp; LLM Integration Specialist. I've pushed 100M+ records a day through dbt and Snowflake, and these days I'm all in on studying and building automations and AI agents. Rule of thumb: if I do something by hand twice, I'm probably already automating it.</p>
-        <div class="hero-actions">
-          <a class="btn" href="mailto:helena@schwantes.com.br">Get in touch</a>
-          <a class="btn ghost" href="#work">See my work</a>
-        </div>
-      </div>
-      <a class="scroll-cue" href="#stats">Scroll</a>
-    </header>
-
-    <!-- Numbers -->
-    <section class="stats" id="stats" aria-label="In numbers">
-      <div class="stat"><span class="stat-num" data-count="100" data-suffix="M+">100M+</span><span class="stat-label">records a day through my dbt + Snowflake pipelines</span></div>
-      <div class="stat"><span class="stat-num" data-count="2" data-suffix="+ yrs">2+ yrs</span><span class="stat-label">of enterprise data engineering at EY</span></div>
-      <div class="stat"><span class="stat-num" data-count="4">4</span><span class="stat-label">AI and data products built end to end</span></div>
-    </section>
-
-    <!-- 2. What I do: pinned on desktop, three steps swap while scrolling -->
-    <section class="pillars" id="what" aria-labelledby="what-title">
-      <div class="pillars-inner">
-        <h2 id="what-title" class="label">What I do</h2>
-        <div class="pillar-track">
-          <article class="pillar">
-            <span class="pillar-num">01 / 03</span>
-            <h3>Data</h3>
-            <p>Pipelines that hold up at scale, from dbt models over 100M+ daily records to vectorization flows that turn messy documents into clean, searchable data.</p>
-            <ul class="tags"><li>Python</li><li>Pandas</li><li>dbt</li><li>Snowflake</li></ul>
-          </article>
-          <article class="pillar">
-            <span class="pillar-num">02 / 03</span>
-            <h3 class="pink">Intelligence</h3>
-            <p>GraphRAG, knowledge graphs and multi-agent systems, including local LLMs for sensitive data that cannot leave the company.</p>
-            <ul class="tags"><li>LangChain</li><li>GraphRAG</li><li>Weaviate</li><li>FalkorDB</li><li>Prompt engineering</li></ul>
-          </article>
-          <article class="pillar">
-            <span class="pillar-num">03 / 03</span>
-            <h3 class="purple">Product</h3>
-            <p>Shipping it: SaaS, automations and agents that real people use. Favorite hobby: automating things that never asked to be automated.</p>
-            <ul class="tags"><li>FastAPI</li><li>SaaS</li><li>Agents</li><li>Automation</li></ul>
-          </article>
-        </div>
-        <div class="pillar-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-      </div>
-    </section>
-
-    <!-- 3. Selected work: hover or tap opens details -->
-    <section class="work" id="work" aria-labelledby="work-title">
-      <h2 id="work-title" class="label">Selected work</h2>
-
-      <article class="card" data-expression="1">
-        <button class="card-head" aria-expanded="false">
-          <span class="num">01</span>
-          <span class="title">GraphRAG Document Pipeline <small>CERTI</small></span>
-          <span class="plus" aria-hidden="true">+</span>
-        </button>
-        <div class="details">
-          <div>
-            <p>Vectorization pipeline plus GraphRAG over large document sets, combining embeddings with a knowledge graph for grounded answers.</p>
-            <ul class="tags"><li>tiktoken</li><li>Voyage AI</li><li>Weaviate</li><li>FalkorDB</li></ul>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" data-expression="3">
-        <button class="card-head" aria-expanded="false">
-          <span class="num">02</span>
-          <span class="title">AI Fiscal Audit <small>CERTI</small></span>
-          <span class="plus" aria-hidden="true">+</span>
-        </button>
-        <div class="details">
-          <div>
-            <p>Fiscal audit with local multi-agent AI, cross-checking NF-e and DANFE against purchase orders, e-mails and ERP records.</p>
-            <ul class="tags"><li>Local LLMs</li><li>Multi-agent</li><li>NF-e</li><li>ERP</li></ul>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" data-expression="2">
-        <button class="card-head" aria-expanded="false">
-          <span class="num">03</span>
-          <span class="title">Zenfluss <small>Personal SaaS</small></span>
-          <span class="plus" aria-hidden="true">+</span>
-        </button>
-        <div class="details">
-          <div>
-            <p>Automation of affiliate offers from Shopee, Mercado Livre and Amazon, published to WhatsApp groups.</p>
-            <ul class="tags"><li>SaaS</li><li>Automation</li><li>WhatsApp</li></ul>
-          </div>
-        </div>
-      </article>
-
-      <article class="card" data-expression="4">
-        <button class="card-head" aria-expanded="false">
-          <span class="num">04</span>
-          <span class="title">GitHub Trending Site</span>
-          <span class="plus" aria-hidden="true">+</span>
-        </button>
-        <div class="details">
-          <div>
-            <p>A curated collection of trending Python and JavaScript repos from 2023 to 2026, with a recommendation agent on top.</p>
-            <ul class="tags"><li>Python</li><li>JavaScript</li><li>Agents</li></ul>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <!-- 4. Experience timeline -->
-    <section class="experience" id="experience" aria-labelledby="exp-title">
-      <h2 id="exp-title" class="label">Experience</h2>
-      <ol class="timeline">
-        <li class="reveal">
-          <span class="when">Now</span>
-          <h3>Applied AI R&amp;D <small>Fundação CERTI</small></h3>
-          <p>Applied research projects that turn LLMs into working systems: a GraphRAG and vectorization pipeline over large document sets, and a multi-agent fiscal audit running on local LLMs, so sensitive data never leaves the building.</p>
-        </li>
-        <li class="reveal">
-          <span class="when">Aug 2022 to Nov 2024</span>
-          <h3>Data Engineer <small>EY Consulting</small></h3>
-          <p>Owned large-scale dbt + Snowflake pipelines processing 100M+ records a day. Contributed to the data architecture of a transactional financial data project.</p>
-        </li>
-        <li class="reveal">
-          <span class="when">Before tech</span>
-          <h3>Early Childhood Teacher</h3>
-          <p>Where I learned to explain complex things simply, and to stay patient with systems and people that do not behave as documented.</p>
-        </li>
-        <li class="reveal">
-          <span class="when">In progress</span>
-          <h3>Technologist in Big Data &amp; Analytical Intelligence <small>UNISUL</small></h3>
-        </li>
-      </ol>
-    </section>
-
-    <!-- 5. About + stack marquee -->
-    <section class="about" id="about" aria-labelledby="about-title">
-      <h2 id="about-title" class="label">About</h2>
-      <p class="about-quote split">Systems need to be <span class="pink">useful</span>, not just technically correct.</p>
-      <div class="about-text reveal">
-        <p>I started my career teaching kindergarten, which turned out to be solid training for data engineering: both involve unpredictable inputs, a lot of patience and explaining the same thing in three different ways until it clicks. Then I moved to tech and spent over two years at EY keeping 100M+ records a day flowing through dbt and Snowflake.</p>
-        <p>These days I'm happily obsessed with studying and building automations: GraphRAG, vector pipelines, multi-agent systems on local LLMs, and side projects like a SaaS that posts affiliate offers to WhatsApp all by itself. I'm looking for Python, LLM and AI Specialist roles where shipping something useful matters more than the buzzwords around it.</p>
-      </div>
-      <dl class="facts reveal">
-        <div><dt>Based in</dt><dd>Florianópolis, Brazil</dd></div>
-        <div><dt>Looking for</dt><dd>Python, LLM and AI Specialist roles</dd></div>
-        <div><dt>Currently</dt><dd>Studying and building automations (my to-do list is next)</dd></div>
-      </dl>
-    </section>
-
-    <div class="marquee" aria-label="Stack">
-      <div class="marquee-track">
-        <span>Python</span><span>FastAPI</span><span>LangChain</span><span>Pandas</span><span>dbt</span><span>Snowflake</span><span>Weaviate</span><span>FalkorDB</span><span>RAG</span><span>GraphRAG</span><span>Prompt engineering</span>
-        <span aria-hidden="true">Python</span><span aria-hidden="true">FastAPI</span><span aria-hidden="true">LangChain</span><span aria-hidden="true">Pandas</span><span aria-hidden="true">dbt</span><span aria-hidden="true">Snowflake</span><span aria-hidden="true">Weaviate</span><span aria-hidden="true">FalkorDB</span><span aria-hidden="true">RAG</span><span aria-hidden="true">GraphRAG</span><span aria-hidden="true">Prompt engineering</span>
-      </div>
-    </div>
-
-    <!-- 6. Contact -->
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="split">Got a process that should <span class="pink">run itself</span>? Let's talk.</h2>
-      <a class="btn big" href="mailto:helena@schwantes.com.br">helena@schwantes.com.br</a>
-      <ul class="links">
-        <li><a href="https://github.com/lenaschwantes">GitHub</a></li>
-        <li><a href="https://www.linkedin.com/in/schwanteshelena">LinkedIn</a></li>
-      </ul>
-    </section>
   </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@rive-app/canvas@2.45.0/rive.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
-  <script src="main.js"></script>
 </body>
 </html>
