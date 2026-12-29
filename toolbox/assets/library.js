@@ -334,6 +334,7 @@
 
   // ── filtro e ordem ─────────────────────────────────────────────────────────
   let words = [], HL = null, ALT_INTENT = false, QID = 0, LOOSE = false;
+  let PART = '';   // o tipo que ainda está chegando ('t' ou 'r'), quando a página já mostra o outro; vazio = base inteira
   // casa com a busca? guardado por consulta: a página pergunta isso três vezes por item (lista, índice e abas)
   function textMatch(x) {
     if (!words.length) return true;
@@ -484,6 +485,7 @@
   }
   const browsing = () => !S.why && !S.q && !S.cat && !S.pick && !S.fav && !S.list && S.type === 'all' && !S.only && !repoFilters();
   function matches(x, ignoreType, ignoreCost) {
+    if (PART && x.kind === PART) return false;
     if (!ignoreType && S.type === 'tools' && x.kind !== 't') return false;
     if (!ignoreType && S.type === 'repos' && x.kind !== 'r') return false;
     if (S.cat && x.cat !== S.cat) return false;
@@ -523,11 +525,6 @@
     for (const m of flat.matchAll(HL)) { const a = at[m.index], b = at[m.index + m[0].length]; if (b <= a || a < end) continue; out += esc(s.slice(end, a)) + `<mark>${esc(s.slice(a, b))}</mark>`; end = b; }
     return out + esc(s.slice(end));
   };
-  const getData = () => Promise.all([
-    fetch('tools.json?v=1c3ee614').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-    fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
-  ]);
-
   // ── cartões ────────────────────────────────────────────────────────────────
   const saveBtn = x => `<button class="save" data-save="${esc(x.id)}" aria-pressed="${saved.has(x.id)}" aria-label="${saved.has(x.id) ? t('card.unsave') : t('card.save')} ${esc(x.name)}">${saved.has(x.id) ? '★' : '☆'}</button>`;
   const avatar = (name, size) => `<span class="ico avatar" style="width:${size}px;height:${size}px"><img src="https://github.com/${esc(name.split('/')[0])}.png?size=${size * 2}" alt="" loading="lazy" width="${size}" height="${size}"></span>`;
@@ -579,6 +576,7 @@
   // ── índice lateral ─────────────────────────────────────────────────────────
   // casa com a busca e os filtros atuais, menos a categoria/seção (pra poder trocar de categoria pela lateral)
   function matchNoCat(x) {
+    if (PART && x.kind === PART) return false;
     if (S.type === 'tools' && x.kind !== 't') return false;
     if (S.type === 'repos' && x.kind !== 'r') return false;
     if (S.pick && !(x.mine || x.pick || (x.kind === 'r' && x.rating === 'High'))) return false;
@@ -596,11 +594,12 @@
   }
   function renderIndex() {
     const counts = {}; let total = 0;
-    const N = HOME ? { t: HOME.counts.tools, r: HOME.counts.repos, cats: HOME.counts.cats } : tally(matchNoCat);
+    const N = homeNow() ? { t: HOME.counts.tools, r: HOME.counts.repos, cats: HOME.counts.cats } : tally(matchNoCat);
     total = N.t + N.r; CATS.forEach(c => { const n = N.cats[c]; if (n) counts[c] = n.t + n.r; });
+    const ct = n => PART && !homeNow() ? '' : num(n);   // com metade da base, o total ainda não é conhecido
     $('index').innerHTML = `<h2>${t('idx.title')}</h2><ol>
-      <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${num(total)}</span></button></li>` +
-      CATS.filter(c => counts[c]).map(c => `<li${c === MISC ? ' class="misc"' : ''}><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${num(counts[c])}</span></button></li>`).join('') + '</ol>';
+      <li><button data-cat="" aria-current="${!S.cat}"><span>${t('idx.all')}</span><span class="ct">${ct(total)}</span></button></li>` +
+      CATS.filter(c => counts[c]).map(c => `<li${c === MISC ? ' class="misc"' : ''}><button data-cat="${esc(c)}" aria-current="${S.cat === c}"><span>${esc(catName(c))}</span><span class="ct">${ct(counts[c])}</span></button></li>`).join('') + '</ol>';
     // celular: a faixa rola de lado; a categoria aberta fica à vista
     const ol = $('index').querySelector?.('ol'), on = ol?.querySelector('[aria-current="true"]');
     if (on && S.cat && ol.scrollWidth > ol.clientWidth) ol.scrollLeft = on.getBoundingClientRect().left - ol.getBoundingClientRect().left - 12;
@@ -718,6 +717,7 @@
   // home leve (home.json): poucos itens mais os totais; os cartões saem dela enquanto a base inteira carrega
   let HOME = null;
   const setHome = h => { HOME = h; };
+  const homeNow = () => HOME && (!PART || browsing());   // os números da home valem até a base (ou metade dela, numa busca) chegar
   function homeCounts() {
     const { t: tools, r: repos, cats } = tally(x => !x.archived);
     for (const x of ITEMS) { if (x.kind !== 't') continue; const l = cats[x.cat].secs ||= []; if (l.length < 8 && !l.includes(x.section)) l.push(x.section); }
@@ -812,10 +812,13 @@
     if (S.why) return renderCause();
     list = dedup(order(ITEMS.filter(x => matches(x))));
     if (AUTO && S.only === 'simple' && list.length < 3) { AUTO = false; S.only = ''; writeURL(true); return renderExplore(); }   // ligado por mim e quase nada sobrou ("docker"): desligo
+    if (PART && !list.length) return renderWaiting();   // pode estar no tipo que ainda não chegou: nunca "nada encontrado" antes da hora
+    DRAWN = true; $('main').removeAttribute('aria-busy');
     const nt = list.filter(x => x.kind === 't').length, nr = list.length - nt;
+    const wait = FAIL ? t('load.errRepos') : t('load.repos');
     const osint = /Intelligence/.test(S.sec) || /\bosint\b/i.test(S.q);
     let html = `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${S.q && !list.length ? `“${esc(S.q)}”` : title()}</h2>
-      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].join(', ') : S.type === 'tools' ? t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }) : t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })}</span>
+      <span class="count">${S.type === 'all' ? [t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }), PART ? '' : t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })].filter(Boolean).join(', ') : S.type === 'tools' ? t(nt === 1 ? 'res.t1' : 'res.tn', { n: num(nt) }) : t(nr === 1 ? 'res.r1' : 'res.rn', { n: num(nr) })}</span>
       ${list.length ? `<button class="link clear" data-clear>${t(S.fav ? 'res.back' : 'res.clear')}</button>` : ''}</div>` + shareBar(list) + sectionChips() + facetBar(list) +
       (LOOSE && list.length ? `<p class="note">${t('res.loose')}</p>` : '') +
       (onlyOn().some(k => k !== 'open' && k !== 'simple') && list.length ? `<p class="note">${t('cost.note')}</p>` : '') +
@@ -832,7 +835,7 @@
       const T = list.filter(x => x.kind === 't'), R = list.filter(x => x.kind === 'r');
       html += `<div class="results">` +
         (T.length ? `<div class="group"><div class="block-h"><span class="kind">${t('grp.tools', { n: num(T.length) })}</span>${T.length > 12 ? `<button data-type="tools">${t('grp.allTools', { n: num(T.length) })}</button>` : ''}</div><div class="grid">${T.slice(0, 12).map(card).join('')}</div></div>` : '') +
-        (R.length ? `<div class="group"><div class="block-h"><span class="kind r">${t('grp.repos', { n: num(R.length) })}</span>${R.length > 12 ? `<button data-type="repos">${t('grp.allRepos', { n: num(R.length) })}</button>` : ''}</div><div class="grid">${R.slice(0, 12).map(card).join('')}</div></div>` : '') + `</div>`;
+        (R.length ? `<div class="group"><div class="block-h"><span class="kind r">${t('grp.repos', { n: num(R.length) })}</span>${R.length > 12 ? `<button data-type="repos">${t('grp.allRepos', { n: num(R.length) })}</button>` : ''}</div><div class="grid">${R.slice(0, 12).map(card).join('')}</div></div>` : '') + (PART ? `<p class="more-line" role="status">${wait}</p>` : '') + `</div>`;
       $('main').innerHTML = html; shown = list.length; $('more').textContent = '';
       return;
     }
@@ -851,11 +854,13 @@
   // ── controles ──────────────────────────────────────────────────────────────
   // antes de os dados chegarem: mostra que está carregando (nunca "nada encontrado") e guarda a busca na URL,
   // que o boot lê quando os dados chegam
-  let DATA = 'loading';   // loading → home (só os itens da home) → ready (base inteira); ou error
+  // loading → home (só os itens da home) → partial (um dos tipos; o que falta está em PART) → ready (base inteira); ou error
+  let DATA = 'loading', DRAWN = false, FAIL = false;   // DRAWN: há resultados na tela · FAIL: metade chegou, a outra falhou
   const homeReady = () => HOME && browsing() && S.sort === 'rec';
   function renderWaiting() {
     if (S.why) { renderCause(); phrase.sync(); return; }   // não depende da base: aparece na hora
-    const m = $('main'), err = DATA === 'error';
+    DRAWN = false;
+    const m = $('main'), err = DATA === 'error' || FAIL;
     if (homeReady()) { renderIndex(); updateTypeCounts(); m.removeAttribute('aria-busy'); renderChapters(); if (err) m.insertAdjacentHTML('afterbegin', `<p class="more-line" role="status">${t('load.err')}</p>`); return syncDrawer(); }
     m.setAttribute('aria-busy', String(!err));
     m.innerHTML = (browsing() ? kitsHome() : `<div class="results-head${heroOn() ? ' sub' : ''}"><h2>${err ? '' : title()}</h2></div>`) + `
@@ -869,6 +874,7 @@
     for (const [k, v] of Object.entries(patch)) v && v !== 'all' && v !== 'rec' ? p.set(k, v === true ? '1' : v) : p.delete(k);
     history[replace ? 'replaceState' : 'pushState'](null, '', p.toString() ? `?${p}` : location.pathname);
     readURL(); syncControls(); renderWaiting();
+    if (HERE.t && soon() === 't') startPartial('t').catch(() => {});   // começou a buscar na home com as ferramentas já baixadas
   }
   function syncControls() {
     document.dispatchEvent(new Event('toolbox:where'));   // antes mesmo de a base chegar: as perguntas (quiz.js) saem da frente de uma busca
@@ -887,10 +893,11 @@
   // contagem das abas (Tudo / Ferramentas / Projetos) sobre a busca e os filtros atuais, ignorando só o tipo
   function updateTypeCounts() {
     let nt = 0, nr = 0;
-    if (HOME) ({ tools: nt, repos: nr } = HOME.counts);
+    const half = PART && !homeNow();
+    if (homeNow()) ({ tools: nt, repos: nr } = HOME.counts);
     else ({ t: nt, r: nr } = tally(x => matches(x, true)));
     const map = { all: nt + nr, tools: nt, repos: nr };
-    document.querySelectorAll('#type .n').forEach(el => el.textContent = num(map[el.dataset.n] ?? 0));
+    document.querySelectorAll('#type .n').forEach(el => el.textContent = half && el.dataset.n !== (PART === 'r' ? 'tools' : 'repos') ? '' : num(map[el.dataset.n] ?? 0));
   }
   // a busca é a primeira coisa da página: mostrar resultados novos é voltar ao topo
   const toLibrary = immediate => TB.scrollTo(0, { immediate, offset: 0 });
@@ -906,7 +913,7 @@
     // nenhum item tem tudo o que foi digitado: tira primeiro o que não existe na base, depois o que o dicionário não conhece, depois o termo mais comum
     // (o raro é o que diz o assunto), até achar algo. A página avisa
     LOOSE = false; QID++;
-    while (words.length > 1 && !ALT_INTENT && !ITEMS.some(x => matches(x, false, true))) {
+    while (!PART && words.length > 1 && !ALT_INTENT && !ITEMS.some(x => matches(x, false, true))) {
       const freq = words.map(g => ITEMS.reduce((n, x) => n + (hit(x.hay, g) ? 1 : 0), 0));
       const unk = words.findIndex(g => g.length === 1);   // palavra fora do dicionário ("controle" em "controle de gastos")
       words.splice(!Math.min(...freq) ? freq.indexOf(0) : unk >= 0 ? unk : freq.indexOf(Math.max(...freq)), 1); LOOSE = true; QID++;
@@ -916,15 +923,16 @@
   }
   const TITLE = document.title;
   function render(opts = {}) {
-    if (DATA !== 'ready') { syncControls(); return renderWaiting(); }
+    if (DATA !== 'ready' && !(PART && soon() === (PART === 'r' ? 't' : 'r'))) { syncControls(); return renderWaiting(); }
     setQuery();
     syncControls();
     if (!opts.keepHome) { renderIndex(); updateTypeCounts(); }   // mantida: refazer o índice zeraria a rolagem dele
     if (!browsing()) renderExplore();
     else { if (!opts.keepHome) renderChapters(); $('more').textContent = ''; }
+    if (PART && !DRAWN) return;
     // o leitor de tela ouve só o total: com aria-live na lista, cada busca lia todos os cartões
     $('srCount').textContent = browsing() ? '' : (document.querySelector('#main .count')?.textContent || '') + (S.type === 'all' ? '' : ' ' + t(S.type === 'tools' ? 'type.tools' : 'type.repos'));
-    if (!opts.keepHome) syncDrawer();
+    if (!opts.keepHome && !opts.keepPanel) syncDrawer();
     if (opts.top) toLibrary(TB.reduced);
     phrase.sync();
     document.title = browsing() ? TITLE : `${S.q || title().replace(/&amp;/g, '&')} | ravena's toolbox`;
@@ -942,7 +950,7 @@
       window.scrollTo({ top: b.getBoundingClientRect().top + scrollY - innerHeight * .4, behavior: 'instant' }); b.focus({ preventScroll: true });
     }));
   }
-  const update = (patch, opts = {}) => { patch = withProfile(patch); if (DATA !== 'ready') return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.only = ''; writeURL(opts.replace); render(opts); };
+  const update = (patch, opts = {}) => { patch = withProfile(patch); if (DATA !== 'ready' && !PART) return updateEarly(patch, opts.replace); Object.assign(S, patch); if (S.type !== 'repos') S.lang = S.lic = S.st = ''; else S.only = ''; writeURL(opts.replace); render(opts); };
 
   // ── painel de detalhes ─────────────────────────────────────────────────────
   let SIMILAR = null;
@@ -1118,7 +1126,7 @@
   $('scrim').addEventListener('click', closeItem);
   // só o painel mudou: não redesenha a lista (perderia a rolagem e os cartões já carregados)
   const view = () => JSON.stringify({ ...S, open: null });
-  addEventListener('popstate', () => { const was = view(); readURL(); if (DATA === 'ready' && was === view()) syncDrawer(); else render(); });
+  addEventListener('popstate', () => { const was = view(); readURL(); if ((DATA === 'ready' || PART && DRAWN) && was === view()) syncDrawer(); else render(); });
 
   // ── abertura: "Eu preciso [juntar um PDF]" e a resposta, na fala da Helena ──
   // Um <select> transparente cobre a parte que muda: teclado, leitor de tela e o seletor do próprio celular.
@@ -1354,49 +1362,131 @@
     const open = DATA === 'home' && S.open;
     DATA = 'ready'; $('main').removeAttribute('aria-busy');
     readURL();
-    const keepHome = !!document.querySelector('#main .kits') && browsing() && S.sort === 'rec';
+    const keepHome = !!document.querySelector('#main .kits') && !document.querySelector('#main .skeleton') && browsing() && S.sort === 'rec';
     HOME = null;
     render({ keepHome }); firstShow();
     // painel: se já estava aberto, só completa as listas (mais como esta, parecidos), sem mexer no foco nem na rolagem
     if (keepHome && (!open || open !== S.open)) syncDrawer();
     else if (keepHome && S.open) { const b = $('dBody'), y = b.scrollTop, f = b.contains(document.activeElement); if (!f) { b.innerHTML = drawerHtml(BY_ID.get(S.open)); b.scrollTop = y; } if (S.open.startsWith('r:')) fillSimilar(BY_ID.get(S.open)); }
   };
-  // descrições PT/EN percorrem ITEMS, então rodam depois de initData/indexItems
-  // os arquivos PT são grandes (projetos e ferramentas em arquivos separados): os cartões aparecem antes e as descrições entram quando ele chega
-  const bootWithDesc = () => {
-    boot();
-    const get = f => f.then(r => r.ok ? r.json() : {}).catch(() => ({}));   // se um arquivo falhar, o outro ainda entra
-    // as notas em português entram junto com as descrições
-    const tagsPt = I18N.lang === 'pt' ? get(fetch('tags_pt.json?v=30964de2')).then(I18N.addTags) : null;
-    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=b8f53f03')), get(fetch('desc_pt_tools.json?v=7dd94d71'))]
-      : [get(fetch('desc_en.json?v=268dd540'))]).then(async maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
-      const map = Object.assign({}, ...maps);
-      await tagsPt;
-      applyPt(map);
-      if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
-      document.querySelectorAll('#main [data-open]').forEach(el => {
-        const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
-        if (x && tagsPt) { const sp = el.querySelectorAll('.c-meta .tg'); cardTags(x).forEach((tg, i) => { if (sp[i]) sp[i].innerHTML = hl(note(x, tg)); }); }
-        if (!d || !x?.en) return;
-        if (x.kind === 't' && !showDesc(x)) d.remove(); else d.innerHTML = hl(x.desc);
-      });
-      const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
-      if (o?.en && dd) dd.textContent = tidy(o.desc);
-      const dt = document.querySelector('#dBody .d-tags');
-      if (o && dt && tagsPt) dt.textContent = plainTags(o.tags).map(tg => note(o, tg, true)).join(', ');
-      // "mais como esta" no painel
-      if (o) document.querySelectorAll('#dBody [data-open]').forEach(el => { const d = el.querySelector('.r-desc'), x = BY_ID.get(el.dataset.open); if (d && x?.en) d.textContent = tidy(x.desc); });
-    }).catch(() => {});
+  // ── carga da base ──────────────────────────────────────────────────────────
+  // Numa busca, as ferramentas aparecem assim que chegam e os projetos entram depois; em ?type=repos, o contrário.
+  // As traduções vêm em pt_tools.json e pt_repos.json: só os textos, na ordem da lista (build_home.js). A assinatura
+  // confirma que são da mesma lista; se não forem, valem os dicionários completos (desc_pt*.json)
+  const PTBR = I18N.lang === 'pt', HERE = {}, GOT = {};
+  const json = r => r.ok ? r.json() : Promise.reject(r.status), soft = f => f.then(json).catch(() => null);
+  const GET = {
+    t: () => fetch('tools.json?v=1c3ee614').then(json),
+    r: () => fetch('repos.json?v=eadf35b7').then(json),
+    ptt: () => soft(fetch('pt_tools.json?v=bf0806c6')),
+    ptr: () => soft(fetch('pt_repos.json?v=3afc9f82')),
+    tags: () => soft(fetch('tags_pt.json?v=30964de2')).then(m => m && I18N.addTags(m)),
+    old: () => Promise.all([soft(fetch('desc_pt.json?v=b8f53f03')), soft(fetch('desc_pt_tools.json?v=7dd94d71'))]).then(m => Object.assign({}, ...m)),
   };
-  // a base inteira (~5 MB de JSON) é preparada em fatias, para não travar a rolagem e os toques
+  const need = k => GOT[k] ||= GET[k]().then(v => { HERE[k] = true; return v; });
+  function signOf(raw) {
+    let h = raw.length;
+    for (const o of raw) h = Math.imul(h ^ o.name.length * 7919 ^ o.name.charCodeAt(0) ^ (o.desc || '').length << 8, 16777619) >>> 0;
+    return h.toString(36);
+  }
+  async function ptMap(k, raw) {
+    const f = await need('pt' + k);
+    if (f?.s !== signOf(raw)) return need('old');
+    const map = Object.create(null);
+    raw.forEach((o, i) => { if (f.d[i]) map[o.desc || o.sub || o.section] = f.d[i]; });
+    return map;
+  }
+  // qual tipo basta para a tela atual ('t', 'r'); vazio = só com a base inteira
+  function soon() {
+    const p = new URLSearchParams(location.search), id = p.get('open') || (p.get('tool') ? 't:' : p.get('repo') ? 'r:' : '');
+    if (S.why || S.fav || S.list || p.get('list')) return '';
+    if (S.type === 'repos') return S.q || id.startsWith('t:') ? '' : 'r';
+    return (S.q || S.type === 'tools') && !id.startsWith('r:') ? 't' : '';
+  }
+  // a base (~5 MB de JSON) é preparada em fatias, para não travar a rolagem e os toques
   const breathe = () => new Promise(r => setTimeout(r));
-  const loadAll = () => getData().then(async ([TOOLS, REPOS]) => {
-    const old = ITEMS.splice(0);   // a home continua clicável: BY_ID só troca no fim
-    try { initData(TOOLS, REPOS); } catch (e) { ITEMS.splice(0, Infinity, ...old); throw e; }
-    if (HOME) { const small = I18N.lang === 'pt' ? HOME.pt : HOME.en; for (let i = 0; i < ITEMS.length; i += 1500) { await breathe(); indexItems(i, i + 1500); } applyPt(small); }
-    else indexItems();
-    bootWithDesc();
-  }).catch(err => { console.error('toolbox: falha ao carregar os dados', err); DATA = 'error'; renderWaiting(); });
+  async function indexSlow(from) {
+    const n = ITEMS.length;
+    for (let i = from; i < n; i += 1500) { await breathe(); indexItems(i, Math.min(i + 1500, n - 1)); }
+    indexItems(n - 1, n);   // o último item fecha o índice por id
+  }
+  let running = null, closing = false;
+  const startPartial = k => running ||= (async () => {
+    if (PTBR) { need('pt' + k); need('tags'); }   // a tela espera por eles também: já começam junto
+    const raw = await need(k), [map] = await Promise.all([PTBR ? ptMap(k, raw) : null, PTBR ? need('tags') : null]);
+    const other = k === 't' ? 'r' : 't';
+    need(other).catch(() => {}); if (PTBR) need('pt' + other);   // baixam enquanto esta metade é preparada
+    if (closing || soon() !== k) return void (running = null);   // a pessoa mudou de tela: segue o caminho comum
+    const rest = ITEMS.splice(0).filter(x => x.kind !== k);       // da home: continua à mão até a outra metade chegar
+    initData(k === 't' ? raw : [], k === 'r' ? raw : []); ITEMS.unshift(...rest);
+    await indexSlow(rest.length);
+    if (map) applyPt(map);
+    if (qt) typed();   // digitado há menos de 180 ms: também conta
+    PART = other; DATA = 'partial';
+    readURL(); render();
+  })();
+  async function addRest(T, R) {
+    const k = PART, raw = k === 't' ? T : R, map = PTBR ? await ptMap(k, raw) : null;
+    ITEMS.splice(0, Infinity, ...ITEMS.filter(x => x.kind !== k));
+    const from = ITEMS.length;
+    initData(k === 't' ? raw : [], k === 'r' ? raw : []);
+    await indexSlow(from);
+    if (map) applyPt(map);
+    ITEMS.sort((a, b) => a.ord - b.ord);
+    PART = '';
+    if (!DRAWN) return boot();
+    DATA = 'ready'; HOME = null;
+    if (qt) typed();
+    else if (S.type === 'all') {   // entram os projetos; foco, painel e rolagem ficam onde estavam
+      const a = document.activeElement, id = a?.closest?.('#main .card')?.dataset.open, at = id && [...a.closest('.card').querySelectorAll('a,button')].indexOf(a);
+      render({ keepPanel: true });
+      if (id) [...document.querySelectorAll('#main .card')].find(c => c.dataset.open === id)?.querySelectorAll('a,button')[at]?.focus({ preventScroll: true });
+    } else { renderIndex(); updateTypeCounts(); }
+    firstShow();
+  }
+  // descrições que entram depois dos cartões: em português, quando a tela esperou os dois tipos; em inglês, só as que vieram em chinês, coreano ou japonês
+  const describe = maps => maps.then(m => {
+    applyPt(Object.assign({}, ...m));
+    if (S.q && !S.open && PTBR) return render();   // a busca também procura no texto em português
+    document.querySelectorAll('#main [data-open]').forEach(el => {
+      const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
+      if (x && PTBR) { const sp = el.querySelectorAll('.c-meta .tg'); cardTags(x).forEach((tg, i) => { if (sp[i]) sp[i].innerHTML = hl(note(x, tg)); }); }
+      if (!d || !x?.en) return;
+      if (x.kind === 't' && !showDesc(x)) d.remove(); else d.innerHTML = hl(x.desc);
+    });
+    const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
+    if (o?.en && dd) dd.textContent = tidy(o.desc);
+    const dt = document.querySelector('#dBody .d-tags');
+    if (o && dt && PTBR) dt.textContent = plainTags(o.tags).map(tg => note(o, tg, true)).join(', ');
+    // "mais como esta" no painel
+    if (o) document.querySelectorAll('#dBody [data-open]').forEach(el => { const d = el.querySelector('.r-desc'), x = BY_ID.get(el.dataset.open); if (d && x?.en) d.textContent = tidy(x.desc); });
+  }).catch(() => {});
+  async function loadAll() {
+    try {
+      const k = soon();
+      if (k) await startPartial(k);   // o outro tipo só começa a baixar depois: os dois juntos dividiriam a conexão
+      else if (early) { await need('t'); if (soon() === 't') await startPartial('t'); }
+      const [T, R] = await Promise.all([need('t'), need('r')]);
+      while (running && !PART) await running;
+      closing = true;
+      const half = !!PART;
+      if (half) await addRest(T, R);
+      else {
+        const old = ITEMS.splice(0);   // a home continua clicável: BY_ID só troca no fim
+        try { initData(T, R); } catch (e) { ITEMS.splice(0, Infinity, ...old); throw e; }
+        await indexSlow(0);
+        if (HOME) applyPt(PTBR ? HOME.pt : HOME.en);
+        boot();
+      }
+      if (!PTBR) describe(soft(fetch('desc_en.json?v=268dd540')).then(m => [m]));
+      else if (!half) describe(Promise.all([ptMap('t', T), ptMap('r', R), need('tags')]).then(m => m.slice(0, 2)));
+    } catch (err) {
+      console.error('toolbox: falha ao carregar os dados', err);
+      if (!PART) { DATA = 'error'; return renderWaiting(); }
+      FAIL = true;   // metade já está na tela: ela fica, com o aviso no lugar da outra
+      const w = DRAWN && document.querySelector('#main .results > .more-line'); if (w) w.textContent = t('load.errRepos'); else if (!DRAWN) renderWaiting();
+    }
+  }
   // links da home anterior: #q=busca, #t=tarefa, #explore
   const hash = /^#(q|t)=(.+)/.exec(location.hash);
   if (hash || location.hash === '#explore') {
