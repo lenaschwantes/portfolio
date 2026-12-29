@@ -92,7 +92,7 @@
       const el = document.getElementById(key + '-lists');
       if (!el) return;
       el.innerHTML = items.map((x, i) => `<a class="list-card${i < (REC[key] || 0) ? ' rec' : ''}" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">
-        <span class="lc-icon"><img src="https://icons.duckduckgo.com/ip3/${esc(new URL(x.url).hostname)}.ico" alt="" width="24" height="24" loading="lazy"></span>
+        <span class="lc-icon">${TB.icon(x.url, x.name, 24)}</span>
         <span class="lc-body"><strong>${esc(x.name)}</strong><span class="lc-desc">${esc(pt && x.descPt ? x.descPt : x.desc)}</span></span>
         <span class="lc-arrow">↗</span>
       </a>`).join('');

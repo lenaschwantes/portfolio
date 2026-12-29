@@ -16,8 +16,9 @@ if (window.top !== window.self) { document.documentElement.textContent = ''; win
     const t = k => window.I18N ? I18N.t(k) : ({ 'toast.copied': 'Copied', 'toast.copyFail': 'Could not copy' })[k];
     try { await navigator.clipboard.writeText(text); toast(msg || t('toast.copied')); } catch { toast(t('toast.copyFail')); }
   }
-  // ícone real do site (serviço de favicons do Google). Sem ícone, o Google devolve um globo genérico de 16 px:
-  // nesse caso, e se der erro, mostra a inicial do nome.
+  // ícone real do site, guardado em docs/ico/ por scripts/fetch_icons.js: o navegador não pede nada a terceiros.
+  // Sem ícone, ou se ele for pequeno demais, mostra a inicial do nome.
+  const ICO = new URL('../ico/', document.currentScript.src).href;
   window.__icoCheck = img => { if (img.naturalWidth && img.naturalWidth <= 16) __icoMono(img); };
   window.__icoMono = img => { const p = img.parentNode; if (!p) return; p.classList.add('mono-ico'); p.textContent = p.dataset.l; };
   // load/error não sobem pelo DOM, mas dá pra ouvir na captura; a CSP bloqueia onload="" no HTML
@@ -28,7 +29,7 @@ if (window.top !== window.self) { document.documentElement.textContent = ''; win
     try { host = new URL(url).hostname; } catch {}
     const letter = esc((name || host || '?').trim()[0]?.toUpperCase() || '?');
     if (!host) return `<span class="ico mono-ico" style="width:${size}px;height:${size}px">${letter}</span>`;
-    return `<span class="ico" data-l="${letter}" style="width:${size}px;height:${size}px"><img src="https://www.google.com/s2/favicons?domain=${esc(host)}&amp;sz=64" alt="" loading="lazy" width="${size}" height="${size}"></span>`;
+    return `<span class="ico" data-l="${letter}" style="width:${size}px;height:${size}px"><img src="${ICO}${esc(host)}.png" alt="" loading="lazy" width="${size}" height="${size}"></span>`;
   }
 
   // scroll suave (Lenis) ligado ao relógio do GSAP, desligado para quem reduz movimento
