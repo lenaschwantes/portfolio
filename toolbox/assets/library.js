@@ -41,6 +41,21 @@
     return 0;                                                                         // conta de outro serviço ou opcional
   }
 
+  // ── avisos "antes de abrir": nascem das notas da FMHY. Só a nota exata: "Built-in Adblock" descreve um bloqueador, não é aviso ──
+  const FLAG_TAG = { adult: /^some nsfw$/i, ads: /^use adblock(er)?$/i };
+  const flagTag = tg => Object.keys(FLAG_TAG).find(k => FLAG_TAG[k].test(tg.trim()));
+  // a FMHY pôs uma nota só para uma linha com 7 sites de plugins; nestes não há anúncio (conferido em 28/12/2026)
+  const NO_ADS = /^https?:\/\/(www\.)?(kilohearts\.com|fx\.amee\.ee|calf-studio-gear\.org|airwindows\.com)(\/|$)/i;
+  const ADULT = /^https?:\/\/(www\.)?stashapp\.cc(\/|$)/i;   // organiza mídia adulta e veio sem nota
+  function flagsOf(x) {
+    const f = new Set((x.tags || []).map(flagTag).filter(Boolean));
+    if (NO_ADS.test(x.url)) f.delete('ads');
+    if (ADULT.test(x.url)) f.add('adult');
+    return Object.keys(FLAG_TAG).filter(k => f.has(k));
+  }
+  const plainTags = tags => tags.filter(tg => !flagTag(tg));   // a nota que virou aviso não se repete
+  const cardTags = x => plainTags(x.tags.slice(0, 2));
+
   const MINE_REPOS = new Set((TOOLS_META.mineRepos || []).map(n => n.toLowerCase()));
 
   // ── dados unificados ───────────────────────────────────────────────────────
@@ -50,14 +65,14 @@
   function initData(TOOLS, REPOS) {
   TOOLS.forEach((t, i) => ITEMS.push({
     kind: 't', id: 't:' + t.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') + '#' + t.section,
-    name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [],
+    name: t.name, url: t.url, desc: t.desc || t.sub || t.section, tags: t.tags || [], flags: flagsOf(t),
     cat: t.cat, section: t.section, sub: t.sub || '', pick: !!t.pick, starred: !!t.starred, mine: !!t.mine, ord: i,
     alt: t.alt || [], was: t.was, oss: !!t.oss, via: t.via, stars: t.stars, kw: t.kw || [],
     // open source do OpenAlternative: dá pra usar sem conta (ou hospedar), leva o mesmo empurrão de "No Sign-Up"
     score: (t.mine ? 60 : 0) + (t.pick ? 30 : 0) + (t.starred ? 20 : 0) + (t.oss ? 5 : accountPenalty(t.tags || [])),
   }));
   REPOS.forEach((r, i) => ITEMS.push({
-    kind: 'r', id: 'r:' + r.name, name: r.name, url: r.url || 'https://github.com/' + r.name, desc: r.desc || '', tags: [],
+    kind: 'r', id: 'r:' + r.name, name: r.name, url: r.url || 'https://github.com/' + r.name, desc: r.desc || '', tags: [], flags: [],
     cat: repoCat(r), section: r.category || 'Other', sub: '',
     lang: r.lang, stars: r.stars, days: r.days || 0, rating: r.rating, license: r.license, pushed: r.pushed,
     archived: !!r.archived, last_seen: r.last_seen, ord: 100000 + i, mine: MINE_REPOS.has(r.name.toLowerCase()),
@@ -389,7 +404,7 @@
     return out;
   };
   // botões acima dos resultados: podem ser combinados (a ferramenta precisa atender a todos)
-  const FACETS = { mobile: 'on.mobile', windows: 'on.windows', mac: 'on.mac', linux: 'on.linux', web: 'on.web', simple: 'on.simple', 'free-access': 'cost.noacc', open: 'cost.open', server: 'on.server', paid: 'cost.paid', account: 'cost.acc' };
+  const FACETS = { mobile: 'on.mobile', windows: 'on.windows', mac: 'on.mac', linux: 'on.linux', web: 'on.web', simple: 'on.simple', 'free-access': 'cost.noacc', open: 'cost.open', server: 'on.server', paid: 'cost.paid', account: 'cost.acc', clear: 'flag.hide' };
   const PAID = /^(free & )?paid$|^freemium$|\bfree plan\b|^~?\$[\d.]+( |$)(?!account)/i;
   const PAID_TASK = /\bpaid\b(?! sites)|\bfree plan\b|\bpay for\b/i;
   const NO_ACC = /\b(no|without)( an?| any)? (sign-?\s?up|signup|accounts?\b|registration|log-?in)/i;
@@ -438,6 +453,7 @@
     if (x._f) return x._f;
     const f = x._f = {};
     for (const k of ['paid', 'open', 'free-access', 'account']) if (hasCost(x, k)) f[k] = true;
+    if (!x.flags.length) f.clear = true;
     if (x.kind === 'r') return f;
     const known = KNOWN.get(normUrl(x.url)) || {}, desc = x.en || x.desc, all = [desc, ...x.tags, x.sub].join(' | ');
     for (const g of [...x.tags, desc]) if (OS_LIST.test(g.trim())) addOS(f, g);
@@ -538,7 +554,7 @@
         <h3 class="c-name"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${hl(x.name)}</a></h3>
         ${x.alt.length ? `<p class="c-alt">${t('card.alt', { x: '<b>' + x.alt.slice(0, 2).map(hl).join(', ') + '</b>' })}</p>` : ''}
         ${showDesc(x) ? `<p class="c-desc">${hl(x.desc)}</p>` : ''}
-        <div class="c-meta">${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${x.tags.slice(0, 2).map(tg => `<span class="tg">${hl(note(x, tg))}</span>`).join('')}</div>
+        <div class="c-meta">${x.flags.map(k => `<span class="flag">${t('flag.' + k)}</span>`).join('')}${x.mine ? `<span class="mine">${t('card.mine')}</span>` : ''}${x.starred ? `<span>${t('card.fmhy')}</span>` : ''}${cardTags(x).map(tg => `<span class="tg">${hl(note(x, tg))}</span>`).join('')}</div>
         <button class="c-hit" data-open="${esc(x.id)}" aria-label="${t('card.open')} ${esc(x.name)}"></button>
       </article>`;
     }
@@ -954,7 +970,8 @@
           ${x.mine ? `<dt>${t('d.mine')}</dt><dd class="mine">${t('card.mine')}</dd>` : ''}${x.pick || x.starred ? `<dt>${t('d.by')}</dt><dd>${[x.pick && t('d.byMe'), x.starred && t('d.byFmhy')].filter(Boolean).join(', ')}</dd>` : ''}
           ${x.alt.length ? `<dt>${t('d.alt')}</dt><dd>${x.alt.map(esc).join(', ')}</dd>` : ''}
           ${x.oss ? `<dt>${t('d.oss')}</dt><dd>${t('d.ossYes', { x: esc(x.via || 'OpenAlternative') })}${x.stars ? `, ★ ${fmtK(x.stars)}` : ''}</dd>` : ''}
-          ${x.tags.length ? `<dt>${t('d.notes')}</dt><dd class="d-tags">${x.tags.map(tg => esc(note(x, tg, true))).join(', ')}</dd>` : ''}</dl>
+          ${plainTags(x.tags).length ? `<dt>${t('d.notes')}</dt><dd class="d-tags">${plainTags(x.tags).map(tg => esc(note(x, tg, true))).join(', ')}</dd>` : ''}</dl>
+        ${x.flags.length ? `<div class="d-flags">${x.flags.map(k => `<p><b>${t('flag.' + k)}.</b> ${t('flag.' + k + 'P')}</p>`).join('')}</div>` : `<p class="d-noflag">${t('flag.none')}</p>`}
         ${actions}
         ${TB.report?.html(x.id, x.name) || ''}
         ${toolLinks(x).length ? `<div class="d-h">${t('d.links')}</div><ul class="links">${toolLinks(x).map(l => `<li><span>${esc(l.label)}</span><a class="link" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></li>`).join('')}</ul>` : ''}
@@ -1359,14 +1376,14 @@
       if (S.q && !S.open && I18N.lang === 'pt') return render();   // a busca também procura no texto em português
       document.querySelectorAll('#main [data-open]').forEach(el => {
         const d = el.querySelector('.c-desc, .r-desc'), x = BY_ID.get(el.dataset.open);
-        if (x && tagsPt) { const sp = el.querySelectorAll('.c-meta .tg'); x.tags.slice(0, 2).forEach((tg, i) => { if (sp[i]) sp[i].innerHTML = hl(note(x, tg)); }); }
+        if (x && tagsPt) { const sp = el.querySelectorAll('.c-meta .tg'); cardTags(x).forEach((tg, i) => { if (sp[i]) sp[i].innerHTML = hl(note(x, tg)); }); }
         if (!d || !x?.en) return;
         if (x.kind === 't' && !showDesc(x)) d.remove(); else d.innerHTML = hl(x.desc);
       });
       const o = S.open && BY_ID.get(S.open), dd = document.querySelector('#dBody .d-desc');
       if (o?.en && dd) dd.textContent = tidy(o.desc);
       const dt = document.querySelector('#dBody .d-tags');
-      if (o && dt && tagsPt) dt.textContent = o.tags.map(tg => note(o, tg, true)).join(', ');
+      if (o && dt && tagsPt) dt.textContent = plainTags(o.tags).map(tg => note(o, tg, true)).join(', ');
       // "mais como esta" no painel
       if (o) document.querySelectorAll('#dBody [data-open]').forEach(el => { const d = el.querySelector('.r-desc'), x = BY_ID.get(el.dataset.open); if (d && x?.en) d.textContent = tidy(x.desc); });
     }).catch(() => {});

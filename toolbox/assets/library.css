@@ -213,6 +213,7 @@
 @media (max-width:760px){.d-esc{display:none}}
 .c-meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 12px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .c-meta .picked{color:var(--me)}
+.c-meta .flag{color:color-mix(in srgb,var(--warn) 78%,var(--fg));font-weight:600}
 /* selo "eu uso": o que está nos meus projetos */
 .c-meta .mine{background:var(--me-ink);color:#fff;padding:1px 6px;font-weight:500;letter-spacing:.03em}
 .d-facts dd{min-width:0;overflow-wrap:anywhere}
@@ -306,6 +307,10 @@
 .d-facts dd button{text-decoration:underline;text-decoration-color:var(--line-2);text-underline-offset:3px}
 .d-facts dd button:hover{text-decoration-color:var(--accent)}
 .d-h{font-family:var(--mono);font-size:12px;color:var(--muted);margin:var(--s4) 0 var(--s2)}
+.d-flags{margin-top:var(--s4);padding:var(--s2) var(--s3);border:1px solid var(--warn);border-radius:var(--r);font-size:14px}
+.d-flags p+p{margin-top:var(--s2)}
+.d-flags b{color:color-mix(in srgb,var(--warn) 78%,var(--fg))}
+.d-noflag{margin-top:var(--s3);font-size:12px;color:var(--muted)}
 .d-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
 .code{display:flex;border:1px solid var(--line-2);border-radius:var(--r);background:var(--card)}
 .code code{flex:1;padding:10px 12px;font:13px var(--code);overflow-x:auto;white-space:nowrap}
