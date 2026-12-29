@@ -7,7 +7,7 @@
 
   // ── categorias ─────────────────────────────────────────────────────────────
   const MISC = 'Useful Sites';   // o que não cabe nas outras: fica no fim da lista, separada
-  const CATS = ['AI', 'Developer', 'Game dev', 'Internet & Search', 'Privacy & Security', 'Files & PDF', 'Text & Writing',
+  const CATS = ['AI', 'Developer', 'Games', 'Game dev', 'Internet & Search', 'Privacy & Security', 'Files & PDF', 'Text & Writing',
     'Image & Design', 'Video', 'Audio', 'Social Media', 'System', 'Linux & macOS', 'Mobile', 'Learning', 'Business', MISC]
     .sort((a, b) => (a === MISC) - (b === MISC) || catName(a).localeCompare(catName(b), I18N.lang, { sensitivity: 'base' }));   // de A a Z, pelo nome no idioma da página
   // categoria do repo (pipeline) → categoria comum
@@ -92,7 +92,7 @@
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=a4824cf9').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=dcc2d267').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -524,7 +524,7 @@
     return out + esc(s.slice(end));
   };
   const getData = () => Promise.all([
-    fetch('tools.json?v=a67d50cd').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    fetch('tools.json?v=1c3ee614').then(r => r.ok ? r.json() : Promise.reject(r.status)),
     fetch('repos.json?v=eadf35b7').then(r => r.ok ? r.json() : Promise.reject(r.status)),
   ]);
 
@@ -1367,8 +1367,8 @@
     boot();
     const get = f => f.then(r => r.ok ? r.json() : {}).catch(() => ({}));   // se um arquivo falhar, o outro ainda entra
     // as notas em português entram junto com as descrições
-    const tagsPt = I18N.lang === 'pt' ? get(fetch('tags_pt.json?v=e3def809')).then(I18N.addTags) : null;
-    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=b8f53f03')), get(fetch('desc_pt_tools.json?v=b2652ec1'))]
+    const tagsPt = I18N.lang === 'pt' ? get(fetch('tags_pt.json?v=30964de2')).then(I18N.addTags) : null;
+    Promise.all(I18N.lang === 'pt' ? [get(fetch('desc_pt.json?v=b8f53f03')), get(fetch('desc_pt_tools.json?v=7dd94d71'))]
       : [get(fetch('desc_en.json?v=268dd540'))]).then(async maps => {   // EN: só as descrições que vieram em chinês/coreano/japonês
       const map = Object.assign({}, ...maps);
       await tagsPt;
@@ -1407,7 +1407,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=00ab9a8a').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=40dd7074').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();

@@ -37,7 +37,7 @@ Se a resposta puder ser ferramenta ou lib, junte `--tools` com `--local`/`--gh` 
 - `--gh`: até 3 queries, em inglês, no máximo 3 palavras cada, sem aspas.
 - `--sem-cadastro`: só ferramentas que declaram não exigir conta. Muitas não informam: se vier pouco, rode sem o filtro e avise.
 - `--gratis`: tira as marcadas como pagas ou com plano pago. Sem marcação não é garantia de que é grátis.
-- `--tcat` (categoria da ferramenta, basta parte do nome): AI, Developer, Game dev, Business, Internet & Search, Privacy & Security, Files & PDF, Text & Writing, Image & Design, Video, Audio, Social Media, System, Linux & macOS, Mobile, Learning, Useful Sites. Geradores de imagem, vídeo e voz por IA ficam em `AI`.
+- `--tcat` (categoria da ferramenta, basta parte do nome): AI, Developer, Games, Game dev, Business, Internet & Search, Privacy & Security, Files & PDF, Text & Writing, Image & Design, Video, Audio, Social Media, System, Linux & macOS, Mobile, Learning, Useful Sites. Geradores de imagem, vídeo e voz por IA ficam em `AI`.
 - `--lang`: o compilado de repos só tem Python e JavaScript; pra outra linguagem, só o GitHub responde.
 - `--top N` (padrão 12) e `--downloads N` (padrão 12, `0` desliga e fica mais rápido).
 - **Máximo de 2 rodadas por peça.** Não achou? Diga isso e sugira reformular ou construir do zero.

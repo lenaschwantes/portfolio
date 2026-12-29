@@ -330,7 +330,7 @@
   };
   // nomes das categorias (os dados vêm em inglês)
   const CAT_PT = {
-    'AI': 'IA', 'Developer': 'Desenvolvimento', 'Game dev': 'Desenvolvimento de jogos', 'Internet & Search': 'Internet e busca', 'Privacy & Security': 'Privacidade e segurança',
+    'AI': 'IA', 'Developer': 'Desenvolvimento', 'Games': 'Jogos', 'Game dev': 'Desenvolvimento de jogos', 'Internet & Search': 'Internet e busca', 'Privacy & Security': 'Privacidade e segurança',
     'Files & PDF': 'Arquivos e PDF', 'Text & Writing': 'Texto e escrita', 'Image & Design': 'Imagem e design', 'Video': 'Vídeo',
     'Audio': 'Áudio', 'Social Media': 'Redes sociais', 'System': 'Sistema', 'Linux & macOS': 'Linux e macOS', 'Mobile': 'Celular',
     'Learning': 'Aprendizado', 'Business': 'Negócios', 'Useful Sites': 'Sites úteis',
@@ -359,7 +359,7 @@
     'Markup Tools': 'Markdown e LaTeX', 'PDF Tools': 'Ferramentas de PDF', 'Adblocking': 'Bloqueio de anúncios', 'Windows ISOs': 'ISOs do Windows', 'Android Camera': 'Câmera no Android',
     'VPN': 'VPN', 'RSS Tools': 'Ferramentas de RSS', 'Open Source Intelligence': 'Pesquisa em fontes abertas (OSINT)', 'Twitter/X Tools': 'Ferramentas para Twitter/X',
     'File Transfer': 'Transferência de arquivos', 'Startpages / New Tab Pages': 'Páginas iniciais e nova aba', 'Antivirus': 'Antivírus', 'AI Benchmarks': 'Benchmarks de IA',
-    'Browser Bookmarks': 'Favoritos do navegador', 'Emulators': 'Emuladores', '4chan Tools': 'Ferramentas para 4chan', 'Linux Guides': 'Guias de Linux',
+    'Browser Bookmarks': 'Favoritos do navegador', 'Emulators': 'Emuladores', 'Gaming Tools': 'Ferramentas para jogos', 'Game Mods': 'Mods e trainers', 'Game Saves': 'Saves de jogos', 'Memory Editors': 'Editores de memória', '4chan Tools': 'Ferramentas para 4chan', 'Linux Guides': 'Guias de Linux',
     'Social Media Tools': 'Ferramentas de redes sociais', 'Documentaries': 'Documentários', 'Royalty Free Music': 'Música livre de royalties', 'Video Generation': 'Geração de vídeo',
     'TikTok Tools': 'Ferramentas para TikTok', 'Blogging Tools': 'Ferramentas para blogs', 'Dynamic DNS & Subdomains': 'DNS dinâmico e subdomínios', 'Dev Communities': 'Comunidades dev',
     'Tumblr Tools': 'Ferramentas para Tumblr', 'Linux Communities': 'Comunidades Linux', 'Unix-Like': 'Sistemas tipo Unix', 'AI Indexes': 'Índices de IA',
