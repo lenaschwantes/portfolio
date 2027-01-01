@@ -222,7 +222,7 @@
     // ── load precomputed embeddings from build-time JSON ──────────────────
     async function loadPrecomputed() {
         try {
-            const r = await fetch('data/embeddings.json?v=ce63c634');
+            const r = await fetch('data/embeddings.json?v=abe82c95');
             if (!r.ok) return null;
             const { dim, urls, q } = await r.json();
             const bytes = new Int8Array(Uint8Array.from(atob(q), c => c.charCodeAt(0)).buffer);
@@ -251,7 +251,7 @@
         try {
             setStatus(I18N.t('st.loading'), 'info');
 
-            const response = await fetch('data/repos.json?v=dfe8d747').catch(() => null);
+            const response = await fetch('data/repos.json?v=ea6f6af2').catch(() => null);
             if (!response?.ok) throw new Error(I18N.t('st.loadErr'));
 
             const reposText  = await response.text();

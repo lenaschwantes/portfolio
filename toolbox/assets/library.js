@@ -92,7 +92,7 @@
   }
   // links de cada tool só aparecem no drawer → carregam sob demanda (tool_links.json), não no load inicial
   let TOOL_LINKS = null, toolLinksReq = null;
-  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=f6898fc8').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
+  const loadToolLinks = () => (toolLinksReq ||= fetch('tool_links.json?v=c0eb7dc0').then(r => r.ok ? r.json() : {}).then(m => (TOOL_LINKS = m)).catch(() => (TOOL_LINKS = {})));
   const toolLinks = x => (TOOL_LINKS && TOOL_LINKS[x.id]) || [];
 
   // palavras genéricas descartadas na busca (PT e EN), já sem acento
@@ -1376,10 +1376,10 @@
   const PTBR = I18N.lang === 'pt', HERE = {}, GOT = {};
   const json = r => r.ok ? r.json() : Promise.reject(r.status), soft = f => f.then(json).catch(() => null);
   const GET = {
-    t: () => fetch('tools.json?v=419b4d7f').then(json),
-    r: () => fetch('repos.json?v=eadf35b7').then(json),
-    ptt: () => soft(fetch('pt_tools.json?v=7188c1e6')),
-    ptr: () => soft(fetch('pt_repos.json?v=3afc9f82')),
+    t: () => fetch('tools.json?v=35424fb3').then(json),
+    r: () => fetch('repos.json?v=9b347a3a').then(json),
+    ptt: () => soft(fetch('pt_tools.json?v=366a3514')),
+    ptr: () => soft(fetch('pt_repos.json?v=6aa5c099')),
     tags: () => soft(fetch('tags_pt.json?v=d954b296')).then(m => m && I18N.addTags(m)),
     old: () => Promise.all([soft(fetch('desc_pt.json?v=b8f53f03')), soft(fetch('desc_pt_tools.json?v=d4f84b34'))]).then(m => Object.assign({}, ...m)),
   };
@@ -1497,7 +1497,7 @@
   }
   readURL(); render();   // já mostra a busca do link e o aviso de carregando
   const early = browsing() && S.sort === 'rec';   // entrou pela home
-  if (early) fetch('home.json?v=355d9dfc').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
+  if (early) fetch('home.json?v=e5432fa5').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(bootHome)
     .catch(err => console.warn('toolbox: home.json falhou, esperando a base inteira', err)).then(loadAll);
   else loadAll();
 })();
